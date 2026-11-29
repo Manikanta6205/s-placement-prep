@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OOP Cheat Sheet — D. E. Shaw SDE Interview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1220;
+  --bg-panel:#0f1830;
+  --bg-card:#111c38;
+  --bg-elevated:#152245;
+  --border:#22335c;
+  --text:#e8edf9;
+  --text-dim:#9fb0d3;
+  --text-faint:#6d7fa8;
+  --c1:#ff7a59; --c1-soft:rgba(255,122,89,.12);
+  --c2:#4fd1c5; --c2-soft:rgba(79,209,197,.12);
+  --c3:#f6c453; --c3-soft:rgba(246,196,83,.12);
+  --c4:#8b7cf6; --c4-soft:rgba(139,124,246,.12);
+  --c5:#4f9dff; --c5-soft:rgba(79,157,255,.12);
+  --c6:#ff6ec7; --c6-soft:rgba(255,110,199,.12);
+  --fire:#ff5a5f;
+  --star:#f6c453;
+  --bolt:#4fd1c5;
+  --sidebar-w:280px;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Nunito',sans-serif;
+  font-size:15.5px;
+  line-height:1.55;
+}
+h1,h2,h3,h4{
+  font-family:'Bebas Neue',sans-serif;
+  letter-spacing:0.02em;
+  font-weight:400;
+  color:#fff;
+  margin:0 0 .3em 0;
+}
+code, .code, .tag, .qnum, .card-num{font-family:'Fira Code',monospace;}
+a{color:var(--c5);}
+
+/* LAYOUT */
+.layout{display:flex;min-height:100vh;}
+.sidebar{
+  width:var(--sidebar-w);
+  min-width:var(--sidebar-w);
+  background:var(--bg-panel);
+  border-right:1px solid var(--border);
+  position:sticky;
+  top:0;
+  height:100vh;
+  overflow-y:auto;
+  padding:1.2rem 1rem 3rem 1rem;
+}
+.sidebar h1{
+  font-size:1.9rem;
+  line-height:1;
+  margin-bottom:.15rem;
+  color:#fff;
+}
+.sidebar .subtitle{
+  font-size:.78rem;
+  color:var(--text-faint);
+  margin-bottom:1rem;
+  display:block;
+}
+#search{
+  width:100%;
+  padding:.55rem .7rem;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:var(--bg-card);
+  color:var(--text);
+  font-family:'Nunito',sans-serif;
+  font-size:.85rem;
+  margin-bottom:1rem;
+}
+#search:focus{outline:2px solid var(--c5);}
+.nav-group{margin-bottom:.4rem;}
+.nav-group > a{
+  display:block;
+  font-family:'Fira Code',monospace;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  color:var(--text-faint);
+  padding:.5rem .4rem .2rem .4rem;
+  text-decoration:none;
+  border-top:1px solid var(--border);
+  margin-top:.4rem;
+}
+.nav-group ul{list-style:none;margin:0;padding:0;}
+.nav-group li a{
+  display:block;
+  padding:.28rem .5rem .28rem .6rem;
+  font-size:.86rem;
+  color:var(--text-dim);
+  text-decoration:none;
+  border-radius:6px;
+  border-left:2px solid transparent;
+}
+.nav-group li a:hover{background:var(--bg-card);color:#fff;}
+.print-btn{
+  width:100%;margin-top:1rem;padding:.55rem;border-radius:8px;border:1px solid var(--border);
+  background:var(--bg-elevated);color:var(--text);font-family:'Fira Code',monospace;font-size:.78rem;cursor:pointer;
+}
+.print-btn:hover{border-color:var(--c5);}
+
+.main{flex:1;padding:2rem 2.5rem 6rem 2.5rem;max-width:1100px;}
+.mainsection{margin-bottom:3.2rem;scroll-margin-top:1rem;}
+.mainsection > h2{
+  font-size:2.4rem;
+  border-bottom:2px solid var(--border);
+  padding-bottom:.3rem;
+  margin-bottom:.5rem;
+}
+.section-sub{color:var(--text-dim);margin-bottom:1.2rem;font-size:.95rem;max-width:75ch;}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1rem;}
+.grid.single{grid-template-columns:1fr;}
+
+.card{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-left:4px solid var(--c1);
+  border-radius:10px;
+  padding:1rem 1.1rem;
+}
+.card.c1{border-left-color:var(--c1);}
+.card.c2{border-left-color:var(--c2);}
+.card.c3{border-left-color:var(--c3);}
+.card.c4{border-left-color:var(--c4);}
+.card.c5{border-left-color:var(--c5);}
+.card.c6{border-left-color:var(--c6);}
+.card-head{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin-bottom:.5rem;}
+.card-num{color:var(--text-faint);font-size:.78rem;background:var(--bg-elevated);padding:.1rem .4rem;border-radius:5px;}
+.card-head h3{font-size:1.35rem;margin:0;flex:1;min-width:120px;}
+.badge{font-family:'Fira Code',monospace;font-size:.66rem;padding:.2rem .5rem;border-radius:20px;white-space:nowrap;}
+.badge-fire{background:rgba(255,90,95,.15);color:var(--fire);border:1px solid rgba(255,90,95,.4);}
+.badge-star{background:rgba(246,196,83,.15);color:var(--star);border:1px solid rgba(246,196,83,.4);}
+.badge-bolt{background:rgba(79,209,197,.15);color:var(--bolt);border:1px solid rgba(79,209,197,.4);}
+
+.defbox,.simplebox,.whybox,.internalbox,.scenariobox,.followupbox,.trapbox,.rememberbox{
+  margin:.55rem 0;padding:.6rem .75rem;border-radius:8px;font-size:.92rem;
+}
+.defbox{background:var(--c5-soft);border:1px solid rgba(79,157,255,.3);}
+.simplebox{background:var(--bg-elevated);border:1px solid var(--border);}
+.whybox{background:var(--c3-soft);border:1px solid rgba(246,196,83,.3);}
+.internalbox{background:var(--c4-soft);border:1px solid rgba(139,124,246,.3);}
+.scenariobox{background:var(--c2-soft);border:1px solid rgba(79,209,197,.3);}
+.followupbox{background:var(--bg-elevated);border:1px dashed var(--text-faint);}
+.trapbox{background:rgba(255,90,95,.1);border:1px solid rgba(255,90,95,.35);}
+.rememberbox{background:rgba(255,255,255,.03);border:1px solid var(--border);}
+.tag{display:block;font-family:'Fira Code',monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-faint);margin-bottom:.2rem;}
+
+dl.kv{margin:.4rem 0;}
+dl.kv dt{font-family:'Fira Code',monospace;font-size:.72rem;text-transform:uppercase;color:var(--text-faint);margin-top:.5rem;}
+dl.kv dd{margin:.1rem 0 0 0;}
+
+ul{margin:.3rem 0;padding-left:1.2rem;}
+li{margin:.15rem 0;}
+
+pre.code{
+  background:#060b16;border:1px solid var(--border);border-radius:8px;padding:.7rem .85rem;
+  overflow-x:auto;font-size:.82rem;color:#c9d6f5;margin:.5rem 0;white-space:pre;
+}
+
+.tablewrap{overflow-x:auto;margin:.6rem 0;}
+table{border-collapse:collapse;width:100%;font-size:.87rem;}
+th,td{border:1px solid var(--border);padding:.45rem .6rem;text-align:left;vertical-align:top;}
+th{background:var(--bg-elevated);color:#fff;font-family:'Fira Code',monospace;font-size:.72rem;text-transform:uppercase;letter-spacing:.03em;}
+tr:nth-child(even) td{background:rgba(255,255,255,.02);}
+
+.qa-list{display:flex;flex-direction:column;gap:.4rem;}
+.qa-item{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:.15rem .8rem;}
+.qa-item summary{cursor:pointer;padding:.6rem 0;font-weight:700;color:#fff;list-style:none;}
+.qa-item summary::-webkit-details-marker{display:none;}
+.qa-item summary::before{content:"▸ ";color:var(--c5);}
+.qa-item[open] summary::before{content:"▾ ";}
+.qnum{color:var(--text-faint);font-weight:400;margin-right:.3rem;}
+.qa-answer{padding:0 0 .8rem 1.2rem;color:var(--text-dim);border-top:1px solid var(--border);margin-top:.1rem;padding-top:.5rem;}
+
+.steps{counter-reset:step;list-style:none;padding:0;margin:0;}
+.steps li{
+  counter-increment:step;position:relative;padding:.5rem 0 .5rem 2.4rem;border-left:2px solid var(--border);margin-left:.9rem;
+}
+.steps li::before{
+  content:counter(step);position:absolute;left:-1rem;top:.35rem;width:1.8rem;height:1.8rem;border-radius:50%;
+  background:var(--c5);color:#04122b;font-family:'Fira Code',monospace;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.85rem;
+}
+.steps li:last-child{border-left:2px solid transparent;}
+
+.priority-key{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0 2rem 0;}
+.priority-key span{font-family:'Fira Code',monospace;font-size:.82rem;padding:.35rem .7rem;border-radius:8px;background:var(--bg-card);border:1px solid var(--border);}
+
+.finalbox{background:linear-gradient(135deg,var(--bg-elevated),var(--bg-card));border:1px solid var(--c5);border-radius:12px;padding:1.5rem;}
+.remember-line{
+  text-align:center;font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:.04em;
+  padding:1.2rem;margin-top:2rem;border:2px dashed var(--c3);border-radius:12px;color:var(--c3);
+}
+.design-diagram{background:#060b16;border:1px solid var(--border);border-radius:8px;padding:.8rem 1rem;font-family:'Fira Code',monospace;font-size:.78rem;color:#8fd1c5;overflow-x:auto;white-space:pre;margin:.5rem 0;}
+
+.hidden{display:none !important;}
+mark{background:var(--c3);color:#1a1300;padding:0 .1em;border-radius:2px;}
+
+footer{color:var(--text-faint);font-size:.8rem;text-align:center;padding:2rem 0;border-top:1px solid var(--border);margin-top:2rem;}
+
+@media (max-width:900px){
+  .layout{flex-direction:column;}
+  .sidebar{position:relative;width:100%;min-width:0;height:auto;max-height:none;}
+  .main{padding:1.2rem;}
+}
+
+@media print{
+  .sidebar{display:none;}
+  .layout{display:block;}
+  .main{max-width:100%;padding:0;}
+  body{background:#fff;color:#000;font-size:11px;}
+  .card{background:#fff;border:1px solid #999;break-inside:avoid;}
+  .mainsection{break-before:page;}
+  .defbox,.simplebox,.whybox,.internalbox,.scenariobox,.followupbox,.trapbox,.rememberbox{background:#f5f5f5 !important;border:1px solid #ccc !important;color:#000;}
+  h1,h2,h3,h4{color:#000 !important;}
+  .qa-answer{display:block !important;}
+  a{color:#000;}
+  .badge{border:1px solid #666;color:#000 !important;background:#eee !important;}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <h1>OOP // DESHAW</h1>
+  <span class="subtitle">SDE interview revision sheet</span>
+  <input type="text" id="search" placeholder="Search topics, terms, questions...">
+  <button class="print-btn" onclick="window.print()">🖨 Print / Save as PDF</button>
+<div class="nav-group"><ul><li><a href="#fundamentals">OOP Fundamentals</a></li><li><a href="#pillars">Four Pillars</a></li><li><a href="#polymorphism">Polymorphism Deep-Dive</a></li><li><a href="#inheritance">Inheritance Deep-Dive</a></li><li><a href="#abstraction">Abstraction Deep-Dive</a></li><li><a href="#encapsulation">Encapsulation Deep-Dive</a></li><li><a href="#cpp">C++ Interview Concepts</a></li><li><a href="#relationships">Relationships</a></li><li><a href="#solid">SOLID Principles</a></li><li><a href="#framework">Design Framework</a></li><li><a href="#designs">15 Practical Designs</a></li><li><a href="#patterns">Design Patterns</a></li><li><a href="#otherprinciples">Other Principles</a></li><li><a href="#advanced">Advanced / Less Likely</a></li><li><a href="#comparisons">Comparison Tables</a></li><li><a href="#tricky">Tricky Questions</a></li><li><a href="#q-fire">🔥 40 Must-Know Qs</a></li><li><a href="#q-star">⭐ 30 Important Qs</a></li><li><a href="#q-bolt">⚡ 20 Advanced Qs</a></li><li><a href="#q-design">🔥 20 Design Qs</a></li><li><a href="#final">Last 15-Min Revision</a></li></ul></div></nav><main class="main"><section id="fundamentals" class="mainsection"><h2>OOP Fundamentals</h2><p class="section-sub">The absolute base layer — if you fumble these, everything else collapses. Answer each in one crisp sentence.</p><div class="grid"><div class="card c2 " data-search="what is oop?">
+  <div class="card-head">
+    <span class="card-num">01</span>
+    <h3>What is OOP?</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A programming paradigm that organizes software as a collection of <b>objects</b> — each bundling <b>data (state)</b> and the <b>functions that operate on that data (behavior)</b> — rather than as a sequence of functions acting on separate data.</div></div></div><div class="card c3 " data-search="why oop?">
+  <div class="card-head">
+    <span class="card-num">02</span>
+    <h3>Why OOP?</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>It maps naturally to real-world entities, and gives us <b>encapsulation, reuse (inheritance), and flexibility (polymorphism)</b> so large codebases stay maintainable, testable, and extensible as requirements grow.</div></div></div><div class="card c4 " data-search="class">
+  <div class="card-head">
+    <span class="card-num">03</span>
+    <h3>Class</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A <b>blueprint/template</b> that defines the attributes and methods an object of that type will have. No memory is allocated for data until an object is created (except static members).</div></div></div><div class="card c5 " data-search="object">
+  <div class="card-head">
+    <span class="card-num">04</span>
+    <h3>Object</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A <b>concrete instance of a class</b> with its own actual memory allocated for its attributes; it is a runtime entity.</div></div></div><div class="card c6 " data-search="instance">
+  <div class="card-head">
+    <span class="card-num">05</span>
+    <h3>Instance</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Another word for object — <i>'instance of a class'</i> literally means an object created from that class's blueprint.</div></div></div><div class="card c1 " data-search="attribute">
+  <div class="card-head">
+    <span class="card-num">06</span>
+    <h3>Attribute</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A <b>data member / field</b> of a class that stores part of an object's state, e.g. <code>balance</code> in a <code>BankAccount</code>.</div></div></div><div class="card c2 " data-search="method">
+  <div class="card-head">
+    <span class="card-num">07</span>
+    <h3>Method</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A <b>function defined inside a class</b> that operates on an object's attributes and defines its behavior, e.g. <code>withdraw()</code>.</div></div></div><div class="card c3 " data-search="constructor">
+  <div class="card-head">
+    <span class="card-num">08</span>
+    <h3>Constructor</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A special method, same name as the class (in C++/Java), automatically invoked when an object is created, used to <b>initialize state</b>.</div></div></div><div class="card c4 " data-search="destructor">
+  <div class="card-head">
+    <span class="card-num">09</span>
+    <h3>Destructor</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A special method automatically invoked when an object goes out of scope / is deleted, used to <b>release resources</b> (memory, file handles, locks).</div></div></div><div class="card c5 " data-search="state">
+  <div class="card-head">
+    <span class="card-num">10</span>
+    <h3>State</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>The <b>current values of an object's attributes</b> at any point in time — what the object 'knows'.</div></div></div><div class="card c6 " data-search="behavior">
+  <div class="card-head">
+    <span class="card-num">11</span>
+    <h3>Behavior</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>What an object <b>can do</b> — the set of operations exposed through its methods.</div></div></div></div></section><section id="pillars" class="mainsection"><h2>The Four Pillars</h2><p class="section-sub">The centerpiece of every OOP theory round. Expect at least one pillar to come up directly, and all four to be probed indirectly via design questions.</p><div class="grid single"><div class="card c1 " data-search="encapsulation">
+  <div class="card-head">
+    <span class="card-num">12</span>
+    <h3>Encapsulation</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Bundling data and the methods that operate on it into a single unit (a class), and restricting direct access to internal state so it can only be changed through controlled, well-defined methods.</div><div class="simplebox"><span class="tag">EXPLAIN SIMPLY</span>Think of a capsule (medicine) — the ingredients are sealed inside and you interact with the capsule as a whole, not the raw chemicals.</div><div class="whybox"><span class="tag">WHY NEEDED?</span>Without it, any part of a program can mutate an object's internals directly, breaking invariants (e.g. setting a negative balance) and making bugs impossible to trace.</div><div class="internalbox"><span class="tag">EXAMPLE</span><code>class BankAccount { private: double balance; public: void deposit(double amt); double getBalance(); };</code> — <code>balance</code> can't be touched directly from outside.</div><div class="followupbox"><span class="tag">SAY THIS IN THE INTERVIEW</span>"Encapsulation is about hiding implementation details behind a stable public interface, so the class can change its internals without breaking client code."</div><div class="scenariobox"><span class="tag">REAL SCENARIO</span>Any class with private fields + public getters/setters; a <code>Car</code> class exposing <code>accelerate()</code> instead of letting you set <code>speed</code> directly.</div><div class="trapbox"><span class="tag">⚠ COMMON TRAP</span>Confusing encapsulation with abstraction — encapsulation is about <b>access control / bundling</b>, abstraction is about <b>hiding complexity behind a simpler interface</b>.</div></div></div><div class="card c2 " data-search="abstraction">
+  <div class="card-head">
+    <span class="card-num">13</span>
+    <h3>Abstraction</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Exposing only the essential features of an object while hiding the complex implementation details from the user.</div><div class="simplebox"><span class="tag">EXPLAIN SIMPLY</span>Driving a car: you use the steering wheel and pedals (interface) without knowing how the engine's combustion cycle works (implementation).</div><div class="whybox"><span class="tag">WHY NEEDED?</span>It reduces cognitive load and decouples 'what' from 'how', so implementations can change without affecting callers.</div><div class="internalbox"><span class="tag">EXAMPLE</span>An abstract class <code>Shape</code> with a pure virtual <code>area()</code> — callers call <code>shape->area()</code> without knowing if it's a Circle or Square underneath.</div><div class="followupbox"><span class="tag">SAY THIS IN THE INTERVIEW</span>"Abstraction is a design-level concept — modeling only the relevant attributes/behavior for the problem at hand and hiding the rest."</div><div class="scenariobox"><span class="tag">REAL SCENARIO</span>An interface <code>PaymentMethod</code> with <code>pay()</code>; the caller doesn't care if it's <code>CreditCard</code> or <code>UPI</code> underneath.</div><div class="trapbox"><span class="tag">⚠ COMMON TRAP</span>Thinking abstraction = interfaces only. Abstraction is a broader design idea; interfaces/abstract classes are just <b>tools</b> to achieve it.</div></div></div><div class="card c3 " data-search="inheritance">
+  <div class="card-head">
+    <span class="card-num">14</span>
+    <h3>Inheritance</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A mechanism where a new class (derived/child) acquires the attributes and methods of an existing class (base/parent), enabling code reuse and an IS-A relationship.</div><div class="simplebox"><span class="tag">EXPLAIN SIMPLY</span>A <code>Dog</code> IS-A <code>Animal</code> — it automatically gets everything an <code>Animal</code> has, plus can add or override its own behavior.</div><div class="whybox"><span class="tag">WHY NEEDED?</span>Avoids duplicating shared logic across related classes and models natural hierarchies / lets you write polymorphic code against the base type.</div><div class="internalbox"><span class="tag">EXAMPLE</span><code>class Dog : public Animal { void makeSound() override; };</code></div><div class="followupbox"><span class="tag">SAY THIS IN THE INTERVIEW</span>"Inheritance models an IS-A relationship and enables code reuse plus runtime polymorphism via base-class pointers/references."</div><div class="scenariobox"><span class="tag">REAL SCENARIO</span><code>SavingsAccount</code> and <code>CurrentAccount</code> both extending a common <code>Account</code> base class.</div><div class="trapbox"><span class="tag">⚠ COMMON TRAP</span>Overusing inheritance for code reuse when there's no true IS-A relationship — leads to fragile hierarchies. Prefer composition when it's really a HAS-A.</div></div></div><div class="card c4 " data-search="polymorphism">
+  <div class="card-head">
+    <span class="card-num">15</span>
+    <h3>Polymorphism</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>The ability of the same interface/method call to behave differently depending on the actual object/type it is invoked on — 'one interface, many forms.'</div><div class="simplebox"><span class="tag">EXPLAIN SIMPLY</span>A <code>speak()</code> call sounds different for a <code>Dog</code> vs a <code>Cat</code>, even though you call it the exact same way.</div><div class="whybox"><span class="tag">WHY NEEDED?</span>Lets you write code against a base type/interface and have it work correctly for any subtype without if/else chains checking concrete types.</div><div class="internalbox"><span class="tag">EXAMPLE</span><code>Animal* a = new Dog(); a->makeSound();</code> calls Dog's version at runtime via the vtable.</div><div class="followupbox"><span class="tag">SAY THIS IN THE INTERVIEW</span>"Polymorphism comes in two flavors: compile-time (overloading) resolved by the compiler, and runtime (overriding via virtual functions) resolved via dynamic dispatch."</div><div class="scenariobox"><span class="tag">REAL SCENARIO</span>A <code>NotificationService</code> that calls <code>send()</code> on any <code>Notifier</code> — Email, SMS, Push — without knowing which.</div><div class="trapbox"><span class="tag">⚠ COMMON TRAP</span>Forgetting that overriding requires a <code>virtual</code> function in the base class in C++ — without it you get static binding and silently call the base version (object slicing risk too).</div></div></div></div></section><section id="polymorphism" class="mainsection"><h2>Polymorphism — Deep Dive</h2><div class="grid"><div class="card c5 " data-search="compile-time polymorphism">
+  <div class="card-head">
+    <span class="card-num">16</span>
+    <h3>Compile-time Polymorphism</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Resolved by the compiler at compile time based on function signature (name + parameters). Achieved via <b>function/operator overloading</b>. Also called static/early binding.</div></div></div><div class="card c6 " data-search="runtime polymorphism">
+  <div class="card-head">
+    <span class="card-num">17</span>
+    <h3>Runtime Polymorphism</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Resolved at runtime based on the actual object type, via a <b>vtable lookup</b>. Achieved via <b>function overriding + virtual functions</b>. Also called dynamic/late binding.</div></div></div><div class="card c1 " data-search="function overloading">
+  <div class="card-head">
+    <span class="card-num">18</span>
+    <h3>Function Overloading</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Multiple functions with the <b>same name but different parameter lists</b> (number/type) in the same scope. Compiler picks the right one at compile time based on arguments.</div></div></div><div class="card c2 " data-search="function overriding">
+  <div class="card-head">
+    <span class="card-num">19</span>
+    <h3>Function Overriding</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A derived class provides its <b>own implementation of a base class's virtual function</b> with the identical signature; resolved at runtime via dynamic dispatch.</div></div></div><div class="card c3 " data-search="dynamic binding">
+  <div class="card-head">
+    <span class="card-num">20</span>
+    <h3>Dynamic Binding</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>The decision of <b>which function implementation to call is deferred to runtime</b>, based on the actual object type — implemented via a vtable/vptr in C++.</div></div></div><div class="card c4 " data-search="static binding">
+  <div class="card-head">
+    <span class="card-num">21</span>
+    <h3>Static Binding</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>The function call is <b>resolved at compile time</b> — applies to non-virtual functions, overloaded functions, and normal variable/function calls.</div></div></div><div class="card c5 " data-search="virtual functions">
+  <div class="card-head">
+    <span class="card-num">22</span>
+    <h3>Virtual Functions</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A member function declared with the <code>virtual</code> keyword in the base class, telling the compiler to use <b>dynamic dispatch</b> (vtable lookup) instead of static binding when called through a base pointer/reference.</div></div></div></div><div class="tablewrap"><table><thead><tr><th>Aspect</th><th>Compile-time (Overloading)</th><th>Runtime (Overriding)</th></tr></thead><tbody><tr><td>Resolved by</td><td>Compiler, at compile time</td><td>vtable, at runtime</td></tr><tr><td>Requires</td><td>Same name, different signature</td><td>Same name & signature, base class virtual</td></tr><tr><td>Binding type</td><td>Static / early binding</td><td>Dynamic / late binding</td></tr><tr><td>Performance</td><td>Faster (no indirection)</td><td>Slight overhead (vtable lookup)</td></tr><tr><td>C++ mechanism</td><td>Overloaded functions, templates</td><td><code>virtual</code> keyword + base pointer/ref</td></tr></tbody></table></div><pre class="code">class Animal {
+public:
+    virtual void speak() { cout << "..."; }   // runtime polymorphism
+    void info(int x) { }                       // compile-time: overload below
+    void info(string x) { }
+    virtual ~Animal() {}                        // ALWAYS make base dtor virtual
+};
+class Dog : public Animal {
+public:
+    void speak() override { cout << "Woof"; }  // overriding
+};
+Animal* a = new Dog();
+a->speak();   // "Woof" -> resolved at RUNTIME via vtable</pre></section><section id="inheritance" class="mainsection"><h2>Inheritance — Deep Dive</h2><div class="grid"><div class="card c6 " data-search="is-a">
+  <div class="card-head">
+    <span class="card-num">23</span>
+    <h3>IS-A</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>The relationship inheritance models: a <code>Dog</code> IS-A <code>Animal</code>. If you can't honestly say 'X IS-A Y', don't use inheritance.</div></div></div><div class="card c1 " data-search="single inheritance">
+  <div class="card-head">
+    <span class="card-num">24</span>
+    <h3>Single Inheritance</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>One derived class inherits from exactly one base class. <code>class Dog : public Animal</code>.</div></div></div><div class="card c2 " data-search="multilevel inheritance">
+  <div class="card-head">
+    <span class="card-num">25</span>
+    <h3>Multilevel Inheritance</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A chain: <code>class Puppy : public Dog</code> where <code>Dog : public Animal</code> — grandparent → parent → child.</div></div></div><div class="card c3 " data-search="hierarchical inheritance">
+  <div class="card-head">
+    <span class="card-num">26</span>
+    <h3>Hierarchical Inheritance</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Multiple derived classes inherit from the <b>same single base class</b>: <code>Dog</code>, <code>Cat</code> both extend <code>Animal</code>.</div></div></div><div class="card c4 " data-search="multiple inheritance">
+  <div class="card-head">
+    <span class="card-num">27</span>
+    <h3>Multiple Inheritance</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A derived class inherits from <b>more than one base class</b> at once: <code>class FlyingCar : public Car, public Aircraft</code>. Supported in C++, not in Java/C# (use interfaces there).</div></div></div><div class="card c5 " data-search="diamond problem">
+  <div class="card-head">
+    <span class="card-num">28</span>
+    <h3>Diamond Problem</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>When class D inherits from both B and C, which both inherit from A — D ends up with <b>two copies of A's members</b>, causing ambiguity. Solved in C++ using <b>virtual inheritance</b> (<code>class B : virtual public A</code>).</div></div></div><div class="card c6 " data-search="composition vs inheritance">
+  <div class="card-head">
+    <span class="card-num">29</span>
+    <h3>Composition vs Inheritance</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Inheritance = IS-A, tight coupling, compile-time relationship, exposes base's interface. Composition = HAS-A, loose coupling, can change at runtime, only exposes what you delegate. <b>Prefer composition</b> unless a true IS-A + polymorphic use exists.</div></div></div></div><div class="design-diagram">Hierarchical:              Multilevel:              Diamond Problem:
+      Animal                     Animal                        A
+      /    \\                       |                        /     \\
+   Dog      Cat                  Dog                       B       C
+                                   |                        \\     /
+                                 Puppy                         D
+                                                   (D gets 2 copies of A without `virtual`)</div><div class="trapbox"><span class="tag">⚠ COMMON TRAP</span>Diamond problem is a <b>C++ multiple-inheritance</b> issue — Java/C# sidestep it entirely by disallowing multiple class inheritance (only multiple interface inheritance, which has no state to duplicate).</div></section><section id="abstraction" class="mainsection"><h2>Abstraction — Deep Dive</h2><div class="grid"><div class="card c1 " data-search="abstract class">
+  <div class="card-head">
+    <span class="card-num">30</span>
+    <h3>Abstract Class</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A class that <b>cannot be instantiated</b> and contains at least one pure virtual function; it may also have concrete (implemented) methods and data members, serving as a partial blueprint.</div></div></div><div class="card c2 " data-search="pure virtual function">
+  <div class="card-head">
+    <span class="card-num">31</span>
+    <h3>Pure Virtual Function</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A virtual function with <b>no implementation</b> in the base class, declared as <code>virtual void draw() = 0;</code> — forces every concrete derived class to implement it.</div></div></div><div class="card c3 " data-search="interface">
+  <div class="card-head">
+    <span class="card-num">32</span>
+    <h3>Interface</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A fully abstract type containing <b>only method declarations, no state and no implementation</b> (in C++, simulated as a class with only pure virtual functions and no data members).</div></div></div><div class="card c4 " data-search="abstract class vs interface">
+  <div class="card-head">
+    <span class="card-num">33</span>
+    <h3>Abstract Class vs Interface</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Abstract class can have state + partial implementation + constructors; interface is a pure contract with no state. A class extends one abstract class but can implement many interfaces.</div></div></div></div><pre class="code">class Shape {                    // abstract class
+public:
+    virtual double area() = 0;   // pure virtual -> forces override
+    virtual ~Shape() {}
+    void printInfo() { cout << "Area: " << area(); } // concrete method
+};
+class Circle : public Shape {
+    double r;
+public:
+    Circle(double r): r(r) {}
+    double area() override { return 3.14159 * r * r; }
+};
+// Shape s; -> COMPILE ERROR: cannot instantiate abstract class</pre></section><section id="encapsulation" class="mainsection"><h2>Encapsulation — Deep Dive</h2><div class="grid"><div class="card c5 " data-search="data hiding">
+  <div class="card-head">
+    <span class="card-num">34</span>
+    <h3>Data Hiding</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Making internal fields <code>private</code> so they cannot be accessed or modified directly from outside the class — a core mechanism of encapsulation.</div></div></div><div class="card c6 " data-search="access modifiers">
+  <div class="card-head">
+    <span class="card-num">35</span>
+    <h3>Access Modifiers</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Keywords that control visibility of members: <code>public</code> (everyone), <code>private</code> (only the class itself), <code>protected</code> (class + derived classes).</div></div></div><div class="card c1 " data-search="public / private / protected">
+  <div class="card-head">
+    <span class="card-num">36</span>
+    <h3>public / private / protected</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span><b>public</b>: accessible anywhere. <b>private</b>: accessible only within the same class. <b>protected</b>: accessible within the class and its subclasses, not from outside.</div></div></div><div class="card c2 " data-search="getters/setters">
+  <div class="card-head">
+    <span class="card-num">37</span>
+    <h3>Getters/Setters</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Public methods that provide <b>controlled read/write access</b> to a private field, letting you add validation (e.g. reject a negative <code>setAge(-5)</code>) that direct field access can't.</div></div></div><div class="card c3 " data-search="why exposing data directly is bad">
+  <div class="card-head">
+    <span class="card-num">38</span>
+    <h3>Why exposing data directly is bad</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>It lets any external code silently violate the class's invariants (set invalid state), removes any hook for validation/logging, and hard-couples callers to your internal representation, making refactors breaking changes.</div></div></div></div></section><section id="cpp" class="mainsection"><h2>C++ Interview Concepts</h2><p class="section-sub">Rapid-fire definitions — D. E. Shaw is C++-heavy for SDE interviews. Know each in one breath.</p><div class="grid"><div class="card c4 " data-search="constructor">
+  <div class="card-head">
+    <span class="card-num">39</span>
+    <h3>Constructor</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Special function auto-called on object creation to initialize state; same name as class, no return type; can be overloaded.</div></div></div><div class="card c5 " data-search="destructor">
+  <div class="card-head">
+    <span class="card-num">40</span>
+    <h3>Destructor</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Special function <code>~ClassName()</code> auto-called when an object is destroyed, used to free resources; exactly one per class, cannot be overloaded.</div></div></div><div class="card c6 " data-search="copy constructor">
+  <div class="card-head">
+    <span class="card-num">41</span>
+    <h3>Copy Constructor</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span><code>ClassName(const ClassName&)</code> — constructs a new object as a copy of an existing one; compiler auto-generates a shallow one if you don't define it.</div></div></div><div class="card c1 " data-search="static members">
+  <div class="card-head">
+    <span class="card-num">42</span>
+    <h3>Static Members</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Fields shared across <b>all instances</b> of a class — one copy exists regardless of object count, accessed via <code>ClassName::member</code>.</div></div></div><div class="card c2 " data-search="static functions">
+  <div class="card-head">
+    <span class="card-num">43</span>
+    <h3>Static Functions</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Member functions that don't need an object to be called, can't access non-static members, and have no <code>this</code> pointer.</div></div></div><div class="card c3 " data-search="const member functions">
+  <div class="card-head">
+    <span class="card-num">44</span>
+    <h3>const Member Functions</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Functions marked <code>void foo() const</code> that promise not to modify the object's state — can be called on const objects.</div></div></div><div class="card c4 " data-search="virtual functions">
+  <div class="card-head">
+    <span class="card-num">45</span>
+    <h3>virtual Functions</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Enable runtime polymorphism via a vtable; overridable in derived classes.</div></div></div><div class="card c5 " data-search="pure virtual functions">
+  <div class="card-head">
+    <span class="card-num">46</span>
+    <h3>Pure virtual Functions</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span><code>= 0</code> — no base implementation, makes the class abstract, forces derived classes to implement it.</div></div></div><div class="card c6 " data-search="virtual destructor">
+  <div class="card-head">
+    <span class="card-num">47</span>
+    <h3>virtual Destructor</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A destructor marked <code>virtual</code> in the base class so that <code>delete basePtr</code> correctly calls the <b>derived</b> destructor too, preventing resource leaks / undefined behavior.</div></div></div><div class="card c1 " data-search="override">
+  <div class="card-head">
+    <span class="card-num">48</span>
+    <h3>override</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>C++11 keyword marking that a function is intended to override a base virtual function; compiler errors if signatures don't actually match — catches typos.</div></div></div><div class="card c2 " data-search="final">
+  <div class="card-head">
+    <span class="card-num">49</span>
+    <h3>final</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Prevents a virtual function from being overridden further, or a class from being inherited from at all.</div></div></div><div class="card c3 " data-search="friend function">
+  <div class="card-head">
+    <span class="card-num">50</span>
+    <h3>friend Function</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A non-member function granted access to a class's private/protected members; breaks strict encapsulation deliberately for tightly-coupled helper operations (e.g. operator<<).</div></div></div><div class="card c4 " data-search="operator overloading">
+  <div class="card-head">
+    <span class="card-num">51</span>
+    <h3>Operator Overloading</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Redefining how built-in operators (<code>+</code>, <code>==</code>, <code>&lt;&lt;</code>) behave for user-defined types.</div></div></div><div class="card c5 " data-search="object slicing">
+  <div class="card-head">
+    <span class="card-num">52</span>
+    <h3>Object Slicing</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>When a derived object is assigned/copied into a base-class object <b>by value</b>, the derived-specific parts are 'sliced off' — only the base part remains. Avoided by using pointers/references.</div></div></div><div class="card c6 " data-search="deep copy">
+  <div class="card-head">
+    <span class="card-num">53</span>
+    <h3>Deep Copy</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Copies an object <b>and</b> the memory its pointers reference, so the copy is fully independent.</div></div></div><div class="card c1 " data-search="shallow copy">
+  <div class="card-head">
+    <span class="card-num">54</span>
+    <h3>Shallow Copy</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Copies an object's fields as-is, including raw pointer values — both objects then point to the <b>same</b> underlying memory, risking double-free/dangling pointers.</div></div></div><div class="card c2 " data-search="rule of 3">
+  <div class="card-head">
+    <span class="card-num">55</span>
+    <h3>Rule of 3</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>If you define any one of destructor, copy constructor, or copy assignment operator, you almost certainly need to define <b>all three</b> — because it signals the class manages a resource.</div></div></div><div class="card c3 " data-search="rule of 5">
+  <div class="card-head">
+    <span class="card-num">56</span>
+    <h3>Rule of 5</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>C++11 extension of Rule of 3: also define move constructor and move assignment operator for efficient resource transfer.</div></div></div><div class="card c4 " data-search="move semantics">
+  <div class="card-head">
+    <span class="card-num">57</span>
+    <h3>Move Semantics</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Allows 'stealing' resources from a temporary (rvalue) object instead of deep-copying, via <code>&&</code> rvalue references and <code>std::move</code> — big performance win.</div></div></div><div class="card c5 " data-search="smart pointers">
+  <div class="card-head">
+    <span class="card-num">58</span>
+    <h3>Smart Pointers</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>RAII wrapper objects around raw pointers that automatically free memory when they go out of scope, eliminating manual <code>delete</code> and most leaks.</div></div></div><div class="card c6 " data-search="unique_ptr">
+  <div class="card-head">
+    <span class="card-num">59</span>
+    <h3>unique_ptr</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Smart pointer with <b>exclusive/sole ownership</b> — cannot be copied, only moved; zero overhead vs a raw pointer.</div></div></div><div class="card c1 " data-search="shared_ptr">
+  <div class="card-head">
+    <span class="card-num">60</span>
+    <h3>shared_ptr</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Smart pointer with <b>shared ownership</b> via reference counting; memory freed when the last owner is destroyed. Slight overhead from the control block.</div></div></div><div class="card c2 " data-search="weak_ptr">
+  <div class="card-head">
+    <span class="card-num">61</span>
+    <h3>weak_ptr</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A <b>non-owning</b> reference to an object managed by <code>shared_ptr</code>, used to break reference cycles (e.g. parent↔child) without affecting the ref count.</div></div></div><div class="card c3 " data-search="raii">
+  <div class="card-head">
+    <span class="card-num">62</span>
+    <h3>RAII</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Resource Acquisition Is Initialization — tie a resource's lifetime to an object's scope (acquire in constructor, release in destructor) so cleanup is automatic and exception-safe.</div></div></div><div class="card c4 " data-search="vtable / vptr">
+  <div class="card-head">
+    <span class="card-num">63</span>
+    <h3>vtable / vptr</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Each polymorphic class has one <b>vtable</b> (array of function pointers to its virtual functions); each object of that class carries a hidden <b>vptr</b> pointing to its class's vtable — this is the mechanism behind dynamic dispatch.</div></div></div></div><pre class="code">// Rule of 5 skeleton
+class Buffer {
+    int* data; size_t size;
+public:
+    Buffer(size_t n): data(new int[n]), size(n) {}
+    ~Buffer() { delete[] data; }                                  // destructor
+    Buffer(const Buffer& o): data(new int[o.size]), size(o.size)  // copy ctor (deep copy)
+        { std::copy(o.data, o.data+size, data); }
+    Buffer& operator=(const Buffer& o) { /* deep copy + self-check */ return *this; }
+    Buffer(Buffer&& o) noexcept : data(o.data), size(o.size)      // move ctor
+        { o.data = nullptr; }
+    Buffer& operator=(Buffer&& o) noexcept { /* steal, null out o */ return *this; }
+};</pre></section><section id="relationships" class="mainsection"><h2>Relationships Between Classes</h2><div class="grid"><div class="card c5 " data-search="association">
+  <div class="card-head">
+    <span class="card-num">64</span>
+    <h3>Association</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A general 'uses' relationship between two independent classes with no ownership implied, e.g. a <code>Teacher</code> and a <code>Student</code> know about each other.</div></div></div><div class="card c6 " data-search="aggregation">
+  <div class="card-head">
+    <span class="card-num">65</span>
+    <h3>Aggregation</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A weak HAS-A relationship — the contained object can <b>exist independently</b> of the container. E.g. a <code>Department</code> has <code>Professor</code>s, but a Professor still exists if the Department is dissolved.</div></div></div><div class="card c1 " data-search="composition">
+  <div class="card-head">
+    <span class="card-num">66</span>
+    <h3>Composition</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A strong HAS-A relationship — the contained object's <b>lifecycle is owned by</b> the container; when the container dies, so do its parts. E.g. a <code>House</code> owns its <code>Room</code>s.</div></div></div><div class="card c2 " data-search="dependency">
+  <div class="card-head">
+    <span class="card-num">67</span>
+    <h3>Dependency</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A weaker, usually <b>temporary</b> relationship where one class uses another, typically as a method parameter or local variable, not a stored field.</div></div></div><div class="card c3 " data-search="delegation">
+  <div class="card-head">
+    <span class="card-num">68</span>
+    <h3>Delegation</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>An object handles a request by <b>forwarding it to another (internal) object</b> instead of implementing the behavior itself — the mechanism composition uses to 'reuse' code.</div></div></div><div class="card c4 " data-search="is-a">
+  <div class="card-head">
+    <span class="card-num">69</span>
+    <h3>IS-A</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Inheritance relationship — a Dog IS-A Animal.</div></div></div><div class="card c5 " data-search="has-a">
+  <div class="card-head">
+    <span class="card-num">70</span>
+    <h3>HAS-A</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Composition/aggregation relationship — a Car HAS-A Engine.</div></div></div></div><div class="tablewrap"><table><thead><tr><th>Relationship</th><th>Strength</th><th>Lifecycle tie?</th><th>Example</th></tr></thead><tbody><tr><td>Association</td><td>Weakest</td><td>No</td><td>Teacher ↔ Student</td></tr><tr><td>Dependency</td><td>Weak, transient</td><td>No</td><td>Method uses a parameter object</td></tr><tr><td>Aggregation</td><td>HAS-A (weak)</td><td>No — parts outlive whole</td><td>Department has Professors</td></tr><tr><td>Composition</td><td>HAS-A (strong)</td><td>Yes — parts die with whole</td><td>House has Rooms</td></tr><tr><td>Inheritance</td><td>IS-A</td><td>Yes (compile-time)</td><td>Dog is an Animal</td></tr></tbody></table></div></section><section id="solid" class="mainsection"><h2>SOLID Principles</h2><p class="section-sub">Almost guaranteed to come up when discussing design extensibility — tie each back to your practical designs.</p><div class="grid"><div class="card c6 " data-search="srp — single responsibility">
+  <div class="card-head">
+    <span class="card-num">71</span>
+    <h3>SRP — Single Responsibility</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A class should have <b>only one reason to change</b> — one job/responsibility.</div><div class="scenariobox"><span class="tag">EXAMPLE</span>A <code>Report</code> class that both formats AND saves-to-disk should be split into <code>ReportFormatter</code> + <code>ReportSaver</code>.</div></div></div><div class="card c1 " data-search="ocp — open/closed">
+  <div class="card-head">
+    <span class="card-num">72</span>
+    <h3>OCP — Open/Closed</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Classes should be <b>open for extension, closed for modification</b> — add new behavior via new code, not by editing existing tested code.</div><div class="scenariobox"><span class="tag">EXAMPLE</span>Adding a new <code>PaymentMethod</code> subclass instead of adding another <code>if (type == 'X')</code> branch in a payment processor.</div></div></div><div class="card c2 " data-search="lsp — liskov substitution">
+  <div class="card-head">
+    <span class="card-num">73</span>
+    <h3>LSP — Liskov Substitution</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Objects of a subclass should be <b>usable wherever the base class is expected</b>, without breaking correctness.</div><div class="scenariobox"><span class="tag">EXAMPLE</span>A classic violation: <code>Square extends Rectangle</code> and overrides <code>setWidth</code> to also change height — breaks code that assumes Rectangle's width/height are independent.</div></div></div><div class="card c3 " data-search="isp — interface segregation">
+  <div class="card-head">
+    <span class="card-num">74</span>
+    <h3>ISP — Interface Segregation</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Clients shouldn't be forced to depend on methods they don't use — prefer <b>many small, focused interfaces</b> over one fat one.</div><div class="scenariobox"><span class="tag">EXAMPLE</span>Split a bloated <code>Worker</code> interface with <code>work()</code> and <code>eat()</code> into <code>Workable</code> and <code>Eatable</code> so a <code>RobotWorker</code> doesn't need to implement <code>eat()</code>.</div></div></div><div class="card c4 " data-search="dip — dependency inversion">
+  <div class="card-head">
+    <span class="card-num">75</span>
+    <h3>DIP — Dependency Inversion</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>High-level modules shouldn't depend on low-level modules directly — <b>both should depend on abstractions</b> (interfaces).</div><div class="scenariobox"><span class="tag">EXAMPLE</span>An <code>OrderService</code> should depend on a <code>PaymentGateway</code> interface, not directly on a concrete <code>StripeGateway</code> class, so gateways can be swapped/mocked.</div></div></div></div><div class="rememberbox"><span class="tag">MUST REMEMBER</span><ul><li>S-O-L-I-D = Single, Open/Closed, Liskov, Interface Segregation, Dependency Inversion</li><li>OCP and Strategy pattern go hand-in-hand — mention both together</li><li>DIP is *why* you code to interfaces in every design question</li></ul></div></section><section id="framework" class="mainsection"><h2>The General Design Framework</h2><p class="section-sub">Use this 10-step script out loud for ANY 'design a system' question. Narrating these steps shows structured thinking even before you draw a single class.</p><ol class="steps"><li><b>Clarify requirements</b><br><span style="color:var(--text-dim)">Ask scope questions before designing anything: single-floor or multi-floor? single user or concurrent? What operations must it support? What can be skipped (payments, persistence)?</span></li><li><b>Identify entities</b><br><span style="color:var(--text-dim)">List the real-world nouns in the problem: Parking Lot, Spot, Vehicle, Ticket, Gate.</span></li><li><b>Convert nouns to classes</b><br><span style="color:var(--text-dim)">Each significant, stateful noun becomes a candidate class. Not every noun needs a class (e.g. 'time' might just be a field).</span></li><li><b>Convert verbs to methods</b><br><span style="color:var(--text-dim)">Actions in the problem ('park', 'pay', 'unlock') become methods on the class that owns that responsibility.</span></li><li><b>Assign responsibilities</b><br><span style="color:var(--text-dim)">For each class, decide exactly what it owns (Single Responsibility) — who tracks free spots? Who calculates fees?</span></li><li><b>Identify relationships</b><br><span style="color:var(--text-dim)">Decide IS-A (inheritance) vs HAS-A (composition/aggregation) vs uses (association/dependency) between your classes.</span></li><li><b>Identify abstractions/interfaces</b><br><span style="color:var(--text-dim)">Find the axes of variation (payment types, vehicle types, pricing strategies) and make them interfaces/abstract classes so new variants plug in without touching existing code.</span></li><li><b>Apply SOLID</b><br><span style="color:var(--text-dim)">Sanity-check the design against SRP/OCP/LSP/ISP/DIP — this is often asked explicitly ('how would you make this extensible?').</span></li><li><b>Consider extensibility</b><br><span style="color:var(--text-dim)">State out loud what would change if a new requirement showed up (e.g. 'adding electric vehicle charging would just mean adding a new SpotType + Strategy, no existing code changes').</span></li><li><b>Discuss edge cases</b><br><span style="color:var(--text-dim)">Concurrency (two cars grabbing the same spot), full capacity, invalid input, failure/rollback scenarios.</span></li></ol><div class="rememberbox"><span class="tag">MUST REMEMBER</span><ul><li>Say the steps out loud — interviewers grade the *process*, not just the final class diagram</li><li>Always ask 1-2 clarifying questions before writing a single class</li><li>End every design answer with 'here's how I'd extend this for X' — shows OCP thinking unprompted</li></ul></div></section><section id="designs" class="mainsection"><h2>15 Practical OOP Designs</h2><p class="section-sub">The heart of a D. E. Shaw practical round. For each: requirements → classes → relationships → diagram → key methods → interfaces → SOLID → extensions → follow-ups → common mistakes.</p><div class="card c5 design-card" data-search="1. parking lot">
+  <div class="card-head">
+    <span class="card-num">76</span>
+    <h3>1. Parking Lot</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="scenariobox"><span class="tag">Requirements</span><ul><li>Multiple floors, multiple spot types (compact/large/bike)</li><li>Entry gate issues a ticket, exit gate calculates fee</li><li>Track free/occupied spots per type</li><li>Support multiple vehicle types</li></ul></div><div class="defbox"><span class="tag">Classes</span>ParkingLot (singleton), Floor, ParkingSpot (abstract: CompactSpot, LargeSpot, BikeSpot), Vehicle (abstract: Car, Bike, Truck), Ticket, Gate (EntryGate, ExitGate), PricingStrategy (interface), Payment</div><div class="whybox"><span class="tag">Responsibilities</span><ul><li>ParkingLot: owns floors, finds nearest free spot</li><li>Floor: owns its spots</li><li>Spot: knows if it's free & what size fits</li><li>Ticket: timestamps + spot reference</li><li>PricingStrategy: computes fee given duration+spot type</li></ul></div><div class="internalbox"><span class="tag">Relationships</span><ul><li>ParkingLot HAS-A list of Floors (composition)</li><li>Floor HAS-A list of Spots (composition)</li><li>Spot IS-A abstract type per size (inheritance)</li><li>ParkingLot USES PricingStrategy (dependency/strategy pattern)</li></ul></div><div class="tag" style="margin-top:.6rem">Class Diagram</div><div class="design-diagram">ParkingLot (Singleton)
+   |-- Floor[]
+   |      |-- ParkingSpot[]  (Compact / Large / Bike)
+   |-- EntryGate --> issues --> Ticket
+   |-- ExitGate  --> uses PricingStrategy --> Payment</div><dl class="kv"><dt>Key Methods</dt><dd>parkVehicle(Vehicle), unparkVehicle(Ticket), findAvailableSpot(VehicleType), calculateFee(Ticket)</dd><dt>Interfaces / Strategy Points</dt><dd>PricingStrategy (Hourly, FlatRate, WeekendRate)</dd><dt>Example Usage</dt><dd><code>lot.parkVehicle(car) -> Ticket t; ... lot.unparkVehicle(t) -> Payment</code></dd><dt>SOLID Applied</dt><dd>OCP via PricingStrategy interface (new pricing = new class); SRP splits Gate vs Spot vs Pricing</dd><dt>Possible Extensions</dt><dd><ul><li>Add EV charging spots as new SpotType</li><li>Add reservation system</li><li>Add multiple-lot support</li></ul></dd></dl><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> How do you avoid two cars getting the same spot concurrently?<br><b>A:</b> Lock at the spot level (mutex/atomic CAS) or use a concurrent-safe free-spot pool per type.</div><div class="trapbox"><span class="tag">⚠ COMMON TRAP</span>Common mistakes: Making ParkingLot know pricing logic directly (violates SRP); Using vehicle type as a string/enum with if-else instead of polymorphism</div></div></div><div class="card c6 design-card" data-search="2. library management system">
+  <div class="card-head">
+    <span class="card-num">77</span>
+    <h3>2. Library Management System</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="scenariobox"><span class="tag">Requirements</span><ul><li>Members can search, borrow, return books</li><li>Track multiple copies of a title</li><li>Enforce borrow limits and due dates, fines for late return</li></ul></div><div class="defbox"><span class="tag">Classes</span>Library, Book (title/ISBN metadata), BookCopy (physical item, status), Member (abstract: Student, Faculty), Librarian, Loan/BorrowRecord, FineCalculator</div><div class="whybox"><span class="tag">Responsibilities</span><ul><li>Library: catalog + search</li><li>BookCopy: tracks its own status (available/loaned)</li><li>Member: has borrowing limit & current loans</li><li>Loan: links Member+BookCopy+dates</li><li>FineCalculator: computes overdue fines</li></ul></div><div class="internalbox"><span class="tag">Relationships</span><ul><li>Library HAS-A Books (composition)</li><li>Book HAS-A BookCopies (composition, 1-to-many)</li><li>Member IS-A abstract type (Student/Faculty differ in loan limit)</li><li>Loan associates Member and BookCopy (association)</li></ul></div><div class="tag" style="margin-top:.6rem">Class Diagram</div><div class="design-diagram">Library --- catalog ---> Book (1) --- copies ---> BookCopy (N)
+Member <--- Loan ---> BookCopy
+Member (abstract) <|-- Student, Faculty  (different loan limits)</div><dl class="kv"><dt>Key Methods</dt><dd>searchBook(title), borrowBook(member, copy), returnBook(loan), calculateFine(loan)</dd><dt>Interfaces / Strategy Points</dt><dd>FineCalculator (could vary by member type)</dd><dt>Example Usage</dt><dd><code>library.borrowBook(student, copy) -> creates Loan, marks copy unavailable</code></dd><dt>SOLID Applied</dt><dd>SRP: Book(catalog data) vs BookCopy(inventory) kept separate; OCP: new Member type just extends base with its own limit</dd><dt>Possible Extensions</dt><dd><ul><li>Add reservations/holds queue</li><li>Add e-books as a different BookCopy subtype</li><li>Multi-branch libraries</li></ul></dd></dl><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> Why separate Book and BookCopy?<br><b>A:</b> Book is catalog metadata (title/author) shared by all copies; BookCopy is the physical/loanable unit with its own status — separates identity from inventory.</div><div class="trapbox"><span class="tag">⚠ COMMON TRAP</span>Common mistakes: Merging Book and BookCopy into one class (breaks when a title has multiple physical copies)</div></div></div><div class="card c1 design-card" data-search="3. atm">
+  <div class="card-head">
+    <span class="card-num">78</span>
+    <h3>3. ATM</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="scenariobox"><span class="tag">Requirements</span><ul><li>Authenticate card+PIN</li><li>Withdraw, deposit, check balance</li><li>Dispense correct currency denominations</li><li>Handle insufficient funds/cash</li></ul></div><div class="defbox"><span class="tag">Classes</span>ATM, CardReader, Screen, CashDispenser, Bank/Server (external), Account, Transaction (abstract: Withdrawal, Deposit, BalanceInquiry), ATMState (Idle, HasCard, Authenticated) — State pattern</div><div class="whybox"><span class="tag">Responsibilities</span><ul><li>ATM: orchestrates hardware + state transitions</li><li>CashDispenser: computes denomination breakdown</li><li>Bank: validates PIN, updates account balance (external system)</li><li>Transaction: encapsulates one operation's logic</li></ul></div><div class="internalbox"><span class="tag">Relationships</span><ul><li>ATM HAS-A CardReader, Screen, CashDispenser (composition)</li><li>Transaction IS-A abstract type (Withdrawal/Deposit/BalanceInquiry)</li><li>ATM USES Bank (association/dependency, likely a remote service)</li></ul></div><div class="tag" style="margin-top:.6rem">Class Diagram</div><div class="design-diagram">ATM --- state machine ---> [Idle] -> [CardInserted] -> [PinVerified] -> [TransactionInProgress]
+ATM HAS-A CardReader, CashDispenser, Screen
+Transaction (abstract) <|-- Withdrawal, Deposit, BalanceInquiry</div><dl class="kv"><dt>Key Methods</dt><dd>insertCard(), enterPin(pin), selectTransaction(), dispenseCash(amount)</dd><dt>Interfaces / Strategy Points</dt><dd>Transaction (execute())</dd><dt>Example Usage</dt><dd><code>atm.insertCard(); atm.enterPin(1234); atm.withdraw(500);</code></dd><dt>SOLID Applied</dt><dd>State pattern for ATM lifecycle keeps if/else out of ATM class (OCP); Transaction hierarchy isolates each operation (SRP)</dd><dt>Possible Extensions</dt><dd><ul><li>Add mobile-check deposit as a new Transaction type</li><li>Multi-currency support</li><li>Contactless card support</li></ul></dd></dl><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> How would you handle a power failure mid-dispense?<br><b>A:</b> Log transaction state before dispensing (write-ahead), so on restart the ATM can reconcile with the bank server rather than double-dispense or silently drop cash.</div><div class="trapbox"><span class="tag">⚠ COMMON TRAP</span>Common mistakes: Putting all screen/menu logic and hardware control into one giant ATM class</div></div></div><div class="card c2 design-card" data-search="4. banking system">
+  <div class="card-head">
+    <span class="card-num">79</span>
+    <h3>4. Banking System</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="scenariobox"><span class="tag">Requirements</span><ul><li>Multiple account types with different rules</li><li>Deposits, withdrawals, transfers</li><li>Interest calculation</li><li>Transaction history/audit</li></ul></div><div class="defbox"><span class="tag">Classes</span>Bank, Customer, Account (abstract: SavingsAccount, CurrentAccount), Transaction, InterestStrategy</div><div class="whybox"><span class="tag">Responsibilities</span><ul><li>Account: enforces its own withdrawal rules (min balance, overdraft)</li><li>InterestStrategy: computes interest per account type</li><li>Transaction: immutable audit log entry</li></ul></div><div class="internalbox"><span class="tag">Relationships</span><ul><li>Bank HAS-A Customers and Accounts (composition)</li><li>Account IS-A abstract type (Savings/Current)</li><li>Account USES InterestStrategy (strategy pattern)</li></ul></div><div class="tag" style="margin-top:.6rem">Class Diagram</div><div class="design-diagram">Bank --- owns ---> Customer --- owns ---> Account (abstract)
+Account <|-- SavingsAccount, CurrentAccount
+Account --- uses ---> InterestStrategy</div><dl class="kv"><dt>Key Methods</dt><dd>deposit(amount), withdraw(amount), transfer(toAccount, amount), applyInterest()</dd><dt>Interfaces / Strategy Points</dt><dd>InterestStrategy</dd><dt>Example Usage</dt><dd><code>account.transfer(other, 1000) -> two Transaction records, atomic</code></dd><dt>SOLID Applied</dt><dd>OCP: new account type = new subclass, no changes to Bank; SRP: Transaction is a pure log, Account holds business rules</dd><dt>Possible Extensions</dt><dd><ul><li>Add joint accounts (multiple owners)</li><li>Add loan accounts</li><li>Add scheduled/recurring transfers</li></ul></dd></dl><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> How do you make transfer atomic?<br><b>A:</b> Wrap debit+credit in a single transaction boundary (DB transaction or a two-phase in-memory lock ordering by account ID to avoid deadlock).</div><div class="trapbox"><span class="tag">⚠ COMMON TRAP</span>Common mistakes: Letting Bank directly manipulate account balances instead of going through Account's own validated methods</div></div></div><div class="card c3 design-card" data-search="5. vending machine">
+  <div class="card-head">
+    <span class="card-num">80</span>
+    <h3>5. Vending Machine</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="scenariobox"><span class="tag">Requirements</span><ul><li>Select item, insert money, dispense item + change</li><li>Track inventory per slot</li><li>Handle insufficient funds/out of stock</li></ul></div><div class="defbox"><span class="tag">Classes</span>VendingMachine, Inventory, Item, Slot, Coin/Currency, VendingMachineState (Idle, HasMoney, Dispensing, OutOfStock) — State pattern</div><div class="whybox"><span class="tag">Responsibilities</span><ul><li>Inventory: tracks quantity per slot</li><li>VendingMachine: orchestrates state transitions</li><li>State: defines what actions are valid in that state</li></ul></div><div class="internalbox"><span class="tag">Relationships</span><ul><li>VendingMachine HAS-A Inventory (composition)</li><li>VendingMachine delegates to current State object (State pattern)</li></ul></div><div class="tag" style="margin-top:.6rem">Class Diagram</div><div class="design-diagram">[Idle] --insertCoin--> [HasMoney] --selectItem--> [Dispensing] --> [Idle]
+                                      \--insufficientStock--> [OutOfStock]</div><dl class="kv"><dt>Key Methods</dt><dd>insertCoin(coin), selectItem(code), dispense(), returnChange()</dd><dt>Interfaces / Strategy Points</dt><dd>VendingMachineState (insertCoin/selectItem/dispense behave differently per state)</dd><dt>Example Usage</dt><dd><code>machine.insertCoin(coin); machine.selectItem('A1'); // dispenses + returns change</code></dd><dt>SOLID Applied</dt><dd>State pattern removes nested if(state==X) chains (OCP); Inventory kept separate from machine control flow (SRP)</dd><dt>Possible Extensions</dt><dd><ul><li>Add card payments as new payment strategy</li><li>Add remote inventory monitoring</li><li>Support multiple currencies</li></ul></dd></dl><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> How do you compute change with minimum coins?<br><b>A:</b> Greedy algorithm over available denominations (works for canonical coin systems); fall back to DP if denominations aren't canonical.</div><div class="trapbox"><span class="tag">⚠ COMMON TRAP</span>Common mistakes: Encoding machine state as a raw enum checked everywhere instead of a State object hierarchy</div></div></div><div class="card c4 design-card" data-search="6. elevator system">
+  <div class="card-head">
+    <span class="card-num">81</span>
+    <h3>6. Elevator System</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="scenariobox"><span class="tag">Requirements</span><ul><li>Multiple elevators, multiple floors</li><li>Optimally dispatch the best elevator to a request</li><li>Handle up/down requests and internal floor selection</li></ul></div><div class="defbox"><span class="tag">Classes</span>ElevatorController, Elevator, ElevatorState (Idle, Moving, DoorOpen), Request (ExternalRequest, InternalRequest), SchedulingStrategy</div><div class="whybox"><span class="tag">Responsibilities</span><ul><li>ElevatorController: picks which elevator serves a request</li><li>Elevator: tracks current floor, direction, door state</li><li>SchedulingStrategy: dispatch algorithm (nearest elevator, look-algorithm)</li></ul></div><div class="internalbox"><span class="tag">Relationships</span><ul><li>ElevatorController HAS-A Elevators (composition)</li><li>ElevatorController USES SchedulingStrategy (strategy pattern)</li><li>Elevator HAS-A current State (state pattern)</li></ul></div><div class="tag" style="margin-top:.6rem">Class Diagram</div><div class="design-diagram">ElevatorController --- dispatch(Request) ---> SchedulingStrategy --picks--> Elevator
+Elevator: state IDLE/MOVING_UP/MOVING_DOWN/DOOR_OPEN</div><dl class="kv"><dt>Key Methods</dt><dd>requestElevator(floor, direction), selectFloor(elevatorId, floor), step()/move()</dd><dt>Interfaces / Strategy Points</dt><dd>SchedulingStrategy (NearestCarStrategy, LookStrategy)</dd><dt>Example Usage</dt><dd><code>controller.requestElevator(5, UP) -> controller picks best idle/nearby elevator</code></dd><dt>SOLID Applied</dt><dd>OCP: swap dispatch algorithm without touching Elevator or Controller classes</dd><dt>Possible Extensions</dt><dd><ul><li>Add express/VIP elevators</li><li>Add capacity/weight limits</li><li>Add maintenance mode</li></ul></dd></dl><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> How do you avoid starvation (a far floor never getting served)?<br><b>A:</b> Use a SCAN/LOOK-style algorithm that services requests in sweep order rather than always nearest-first, guaranteeing bounded wait.</div><div class="trapbox"><span class="tag">⚠ COMMON TRAP</span>Common mistakes: Hardcoding a single elevator's logic instead of designing for N elevators + a controller from the start</div></div></div><div class="card c5 design-card" data-search="7. chess game">
+  <div class="card-head">
+    <span class="card-num">82</span>
+    <h3>7. Chess Game</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="scenariobox"><span class="tag">Requirements</span><ul><li>Standard 8x8 board, all piece movement rules</li><li>Turn-based play, check/checkmate detection</li><li>Move validation and history</li></ul></div><div class="defbox"><span class="tag">Classes</span>Game, Board, Square, Piece (abstract: King, Queen, Rook, Bishop, Knight, Pawn), Player, Move, MoveValidator</div><div class="whybox"><span class="tag">Responsibilities</span><ul><li>Piece: knows its own legal move pattern (polymorphic)</li><li>Board: holds 64 Squares, current piece placement</li><li>Game: turn management, check/checkmate detection</li><li>MoveValidator: checks a move against board state + check rules</li></ul></div><div class="internalbox"><span class="tag">Relationships</span><ul><li>Board HAS-A Squares (composition), each Square HAS-A (optional) Piece</li><li>Piece IS-A abstract type per piece kind (inheritance + polymorphism showcase)</li><li>Game HAS-A two Players (composition)</li></ul></div><div class="tag" style="margin-top:.6rem">Class Diagram</div><div class="design-diagram">Game --- Board --- Square[8][8] --- (0 or 1) Piece
+Piece (abstract) <|-- King, Queen, Rook, Bishop, Knight, Pawn
+   each overrides: getValidMoves(board)</div><dl class="kv"><dt>Key Methods</dt><dd>makeMove(from,to), isValidMove(move), isInCheck(player), isCheckmate(player)</dd><dt>Interfaces / Strategy Points</dt><dd>Piece.getValidMoves() — classic polymorphism interview showcase</dd><dt>Example Usage</dt><dd><code>game.makeMove(e2, e4) -> validates via Pawn's getValidMoves(), updates board</code></dd><dt>SOLID Applied</dt><dd>Polymorphism (each Piece computes its own moves) avoids one giant switch on piece type — direct pillar tie-in</dd><dt>Possible Extensions</dt><dd><ul><li>Add chess variants (Chess960) by changing setup only</li><li>Add AI player as a new Player subtype</li><li>Add move undo/redo via Command pattern</li></ul></dd></dl><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> Why is Piece a great example of polymorphism?<br><b>A:</b> Every subclass implements getValidMoves() differently, and Board just calls piece.getValidMoves() without any type-checking — textbook runtime dispatch.</div><div class="trapbox"><span class="tag">⚠ COMMON TRAP</span>Common mistakes: Putting all movement logic inside Board with a switch on piece type instead of on Piece itself</div></div></div><div class="card c6 design-card" data-search="8. deck of cards">
+  <div class="card-head">
+    <span class="card-num">83</span>
+    <h3>8. Deck of Cards</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="scenariobox"><span class="tag">Requirements</span><ul><li>Standard 52-card deck, shuffle, deal</li><li>Support building different card games on top</li></ul></div><div class="defbox"><span class="tag">Classes</span>Deck, Card, Suit (enum), Rank (enum), Player, Hand, GameRules (interface, per game)</div><div class="whybox"><span class="tag">Responsibilities</span><ul><li>Deck: owns 52 Cards, shuffle/deal logic</li><li>Card: immutable value object (suit+rank)</li><li>Hand: cards held by a player</li><li>GameRules: defines a specific game's win/deal logic (Strategy)</li></ul></div><div class="internalbox"><span class="tag">Relationships</span><ul><li>Deck HAS-A Cards (composition)</li><li>Card HAS-A Suit and Rank (composition of enums, value object)</li><li>Game USES GameRules (strategy) to stay game-agnostic</li></ul></div><div class="tag" style="margin-top:.6rem">Class Diagram</div><div class="design-diagram">Deck --- Card[52] (Suit x Rank)
+Game --- Players --- Hand --- Card[]
+Game --- uses ---> GameRules (Poker, Blackjack, ...)</div><dl class="kv"><dt>Key Methods</dt><dd>shuffle(), dealCard(), dealHand(numCards), compareHands(GameRules)</dd><dt>Interfaces / Strategy Points</dt><dd>GameRules (evaluateHand, determineWinner)</dd><dt>Example Usage</dt><dd><code>deck.shuffle(); Hand h = deck.dealHand(5);</code></dd><dt>SOLID Applied</dt><dd>Making Card immutable avoids accidental shared-state bugs; GameRules as an interface lets you build many games atop one Deck/Card model (OCP)</dd><dt>Possible Extensions</dt><dd><ul><li>Add jokers/wildcards</li><li>Support multiple decks (casino shoe)</li><li>Add different game variants via new GameRules implementations</li></ul></dd></dl><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> Why make Card immutable?<br><b>A:</b> A card's suit/rank never changes after creation, so immutability prevents accidental mutation bugs and lets Cards be safely shared/cached.</div><div class="trapbox"><span class="tag">⚠ COMMON TRAP</span>Common mistakes: Baking a specific game's rules (like Poker hand ranking) directly into Deck or Card</div></div></div><div class="card c1 design-card" data-search="9. food delivery system">
+  <div class="card-head">
+    <span class="card-num">84</span>
+    <h3>9. Food Delivery System</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="scenariobox"><span class="tag">Requirements</span><ul><li>Customers browse restaurants/menus and place orders</li><li>Restaurants manage menu + accept/reject orders</li><li>Delivery agents get assigned and update status</li></ul></div><div class="defbox"><span class="tag">Classes</span>Customer, Restaurant, MenuItem, Order, OrderStatus (state), DeliveryAgent, Payment, NotificationService</div><div class="whybox"><span class="tag">Responsibilities</span><ul><li>Order: tracks items, status, timestamps</li><li>Restaurant: owns menu, accepts/rejects</li><li>DeliveryAgent: tied to at most one active order</li><li>NotificationService: notifies customer on status change (Observer)</li></ul></div><div class="internalbox"><span class="tag">Relationships</span><ul><li>Restaurant HAS-A MenuItems (composition)</li><li>Order HAS-A MenuItems ordered + one Customer + one DeliveryAgent (association)</li><li>Order HAS-A OrderStatus (state pattern)</li><li>Customer/Restaurant/Agent OBSERVE Order status changes (Observer)</li></ul></div><div class="tag" style="margin-top:.6rem">Class Diagram</div><div class="design-diagram">Customer --places--> Order --contains--> MenuItem[]
+Order --- assigned to ---> DeliveryAgent
+Order --- state ---> PLACED -> ACCEPTED -> PREPARING -> OUT_FOR_DELIVERY -> DELIVERED</div><dl class="kv"><dt>Key Methods</dt><dd>placeOrder(items), acceptOrder()/rejectOrder(), assignDeliveryAgent(), updateStatus(status)</dd><dt>Interfaces / Strategy Points</dt><dd>NotificationChannel (SMS, Push, Email) — strategy/observer</dd><dt>Example Usage</dt><dd><code>order = customer.placeOrder(cart); restaurant.acceptOrder(order); dispatcher.assign(order);</code></dd><dt>SOLID Applied</dt><dd>Observer pattern decouples status changes from notification logic (SRP+OCP); new notification channel = new class</dd><dt>Possible Extensions</dt><dd><ul><li>Add order scheduling for later delivery</li><li>Add real-time GPS tracking as a new service</li><li>Add ratings/reviews</li></ul></dd></dl><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> How do you notify multiple parties (customer + restaurant + agent) on status change?<br><b>A:</b> Observer pattern — Order maintains a list of Observers and calls notify() on each status transition, so any number of listeners can react without Order knowing about them.</div><div class="trapbox"><span class="tag">⚠ COMMON TRAP</span>Common mistakes: Coupling Order directly to a specific notification implementation instead of an interface</div></div></div><div class="card c2 design-card" data-search="10. ride sharing (uber-like)">
+  <div class="card-head">
+    <span class="card-num">85</span>
+    <h3>10. Ride Sharing (Uber-like)</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="scenariobox"><span class="tag">Requirements</span><ul><li>Riders request rides, drivers accept</li><li>Match nearest available driver</li><li>Fare calculation, trip lifecycle</li></ul></div><div class="defbox"><span class="tag">Classes</span>Rider, Driver, Ride, Location, MatchingStrategy, FareCalculator, RideState (Requested, Accepted, InProgress, Completed)</div><div class="whybox"><span class="tag">Responsibilities</span><ul><li>MatchingStrategy: finds best driver for a request (Strategy)</li><li>FareCalculator: computes fare (distance, time, surge)</li><li>Ride: tracks state, rider, driver, route</li></ul></div><div class="internalbox"><span class="tag">Relationships</span><ul><li>Ride associates one Rider and one Driver (association)</li><li>Ride HAS-A RideState (state pattern)</li><li>RideRequest USES MatchingStrategy and FareCalculator (strategy)</li></ul></div><div class="tag" style="margin-top:.6rem">Class Diagram</div><div class="design-diagram">Rider --requests--> Ride <--accepts-- Driver
+Ride --- state ---> REQUESTED -> ACCEPTED -> IN_PROGRESS -> COMPLETED
+System --- uses ---> MatchingStrategy, FareCalculator</div><dl class="kv"><dt>Key Methods</dt><dd>requestRide(pickup,drop), matchDriver(request), startTrip(), completeTrip(), calculateFare()</dd><dt>Interfaces / Strategy Points</dt><dd>MatchingStrategy (NearestDriver, LeastETA), FareCalculator (Normal, Surge)</dd><dt>Example Usage</dt><dd><code>ride = system.requestRide(loc1, loc2); system.matchDriver(ride);</code></dd><dt>SOLID Applied</dt><dd>OCP via pluggable MatchingStrategy/FareCalculator; SRP separates matching from fare logic from trip state</dd><dt>Possible Extensions</dt><dd><ul><li>Add pooled rides (multiple riders per trip)</li><li>Add different vehicle tiers (economy/premium) as new pricing strategies</li><li>Add driver ratings</li></ul></dd></dl><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> How do you efficiently find the nearest driver among thousands?<br><b>A:</b> Use a spatial index (geohash / quad-tree) over driver locations instead of scanning all drivers linearly.</div><div class="trapbox"><span class="tag">⚠ COMMON TRAP</span>Common mistakes: Hardcoding fare formula inside Ride instead of extracting FareCalculator</div></div></div><div class="card c3 design-card" data-search="11. notification system">
+  <div class="card-head">
+    <span class="card-num">86</span>
+    <h3>11. Notification System</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="scenariobox"><span class="tag">Requirements</span><ul><li>Send notifications via multiple channels (SMS/Email/Push)</li><li>Support templates and user preferences</li><li>Decouple triggering event from delivery</li></ul></div><div class="defbox"><span class="tag">Classes</span>NotificationService, Notification, NotificationChannel (interface: SMSChannel, EmailChannel, PushChannel), NotificationTemplate, User, UserPreference</div><div class="whybox"><span class="tag">Responsibilities</span><ul><li>NotificationService: orchestrates which channels to use per user preference</li><li>Channel: knows how to actually deliver (implementation detail)</li><li>Template: formats the message content</li></ul></div><div class="internalbox"><span class="tag">Relationships</span><ul><li>NotificationService HAS-A list of Channels (composition)</li><li>Notification USES Template (strategy-ish) to render content</li><li>User HAS-A UserPreference (which channels they allow)</li></ul></div><div class="tag" style="margin-top:.6rem">Class Diagram</div><div class="design-diagram">NotificationService --- sends via ---> NotificationChannel (interface)
+                                        <|-- SMSChannel, EmailChannel, PushChannel
+NotificationService --- checks ---> UserPreference</div><dl class="kv"><dt>Key Methods</dt><dd>send(user, event), registerChannel(channel), renderTemplate(event)</dd><dt>Interfaces / Strategy Points</dt><dd>NotificationChannel.send(user, message)</dd><dt>Example Usage</dt><dd><code>service.send(user, OrderShippedEvent) -> picks allowed channels, renders template, delivers</code></dd><dt>SOLID Applied</dt><dd>Adding WhatsApp = new Channel class implementing the interface, zero changes elsewhere (OCP); this is the textbook Strategy/Observer combo question</dd><dt>Possible Extensions</dt><dd><ul><li>Add retry/fallback channel ordering</li><li>Add batching/rate-limiting per user</li><li>Add A/B tested templates</li></ul></dd></dl><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> How would you avoid spamming a user across channels for the same event?<br><b>A:</b> Deduplicate at the NotificationService level using an idempotency key (event ID + user ID) before dispatching to channels.</div><div class="trapbox"><span class="tag">⚠ COMMON TRAP</span>Common mistakes: A single send() method with if/else per channel type instead of an interface + polymorphism</div></div></div><div class="card c4 design-card" data-search="12. file system">
+  <div class="card-head">
+    <span class="card-num">87</span>
+    <h3>12. File System</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="scenariobox"><span class="tag">Requirements</span><ul><li>Files and directories in a tree structure</li><li>Common operations: read, write, delete, list, size</li><li>Support nested directories of arbitrary depth</li></ul></div><div class="defbox"><span class="tag">Classes</span>FileSystemEntry (abstract: File, Directory) — Composite pattern, Directory, File, Path</div><div class="whybox"><span class="tag">Responsibilities</span><ul><li>FileSystemEntry: common interface (getSize, getName, delete)</li><li>Directory: contains children (Files or other Directories) recursively</li><li>File: leaf node holding actual content/size</li></ul></div><div class="internalbox"><span class="tag">Relationships</span><ul><li>Directory HAS-A list of FileSystemEntry (composition — classic Composite pattern)</li><li>File and Directory both IS-A FileSystemEntry (inheritance)</li></ul></div><div class="tag" style="margin-top:.6rem">Class Diagram</div><div class="design-diagram">FileSystemEntry (abstract)
+   <|-- File            (leaf: has content, fixed size)
+   <|-- Directory        (composite: has children[])
+Directory.getSize() = sum(child.getSize() for child in children)  // recursive polymorphism</div><dl class="kv"><dt>Key Methods</dt><dd>getSize(), delete(), list(), addChild(entry)</dd><dt>Interfaces / Strategy Points</dt><dd>FileSystemEntry (Composite pattern — File is a leaf, Directory is a composite)</dd><dt>Example Usage</dt><dd><code>root.addChild(file1); root.addChild(subdir); root.getSize(); // recurses automatically</code></dd><dt>SOLID Applied</dt><dd>Composite pattern lets client code call getSize()/delete() uniformly on a File or a whole Directory tree without type-checking (OCP + polymorphism)</dd><dt>Possible Extensions</dt><dd><ul><li>Add symbolic links as another FileSystemEntry subtype</li><li>Add permissions/ACLs per entry</li><li>Add versioning</li></ul></dd></dl><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> How does getSize() work on a Directory without knowing its contents type?<br><b>A:</b> Composite pattern — Directory.getSize() just loops its children and calls child.getSize() polymorphically, letting recursion handle arbitrary nesting.</div><div class="trapbox"><span class="tag">⚠ COMMON TRAP</span>Common mistakes: Using a single File class with an isDirectory boolean flag instead of a proper Composite hierarchy</div></div></div><div class="card c5 design-card" data-search="13. payment system">
+  <div class="card-head">
+    <span class="card-num">88</span>
+    <h3>13. Payment System</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="scenariobox"><span class="tag">Requirements</span><ul><li>Support multiple payment methods (card, wallet, UPI, netbanking)</li><li>Process, validate, and record transactions</li><li>Handle failures/retries/refunds</li></ul></div><div class="defbox"><span class="tag">Classes</span>PaymentProcessor, PaymentMethod (interface: CreditCard, Wallet, UPI), Transaction, PaymentGateway (external, adapter), RefundService</div><div class="whybox"><span class="tag">Responsibilities</span><ul><li>PaymentProcessor: orchestrates validate -> charge -> record</li><li>PaymentMethod: knows how to validate+charge itself</li><li>PaymentGateway: 3rd-party integration wrapped via Adapter pattern</li></ul></div><div class="internalbox"><span class="tag">Relationships</span><ul><li>PaymentProcessor USES PaymentMethod (strategy, DIP)</li><li>PaymentMethod USES PaymentGateway (adapter pattern to normalize different vendor APIs)</li><li>Transaction records the outcome (association)</li></ul></div><div class="tag" style="margin-top:.6rem">Class Diagram</div><div class="design-diagram">PaymentProcessor --- pay(amount, method) ---> PaymentMethod (interface)
+                                       <|-- CreditCardPayment, WalletPayment, UPIPayment
+PaymentMethod --- adapts to ---> 3rd-party PaymentGateway SDK</div><dl class="kv"><dt>Key Methods</dt><dd>pay(amount), validate(), refund(transactionId)</dd><dt>Interfaces / Strategy Points</dt><dd>PaymentMethod.pay(amount), PaymentGateway (adapter target)</dd><dt>Example Usage</dt><dd><code>processor.pay(500, new UPIPayment()) -> validates, charges via gateway, logs Transaction</code></dd><dt>SOLID Applied</dt><dd>DIP: PaymentProcessor depends on the PaymentMethod abstraction, not concrete gateways — enables mocking in tests and adding new methods without touching processor (OCP)</dd><dt>Possible Extensions</dt><dd><ul><li>Add BNPL (buy now pay later) as a new PaymentMethod</li><li>Add multi-currency support</li><li>Add fraud-detection as a decorator around pay()</li></ul></dd></dl><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> How do you handle a payment that times out mid-transaction?<br><b>A:</b> Idempotency keys per transaction attempt + a reconciliation job that queries the gateway's status API rather than blindly retrying (avoids double-charging).</div><div class="trapbox"><span class="tag">⚠ COMMON TRAP</span>Common mistakes: PaymentProcessor directly calling vendor SDKs instead of going through the PaymentMethod/Adapter abstraction</div></div></div><div class="card c6 design-card" data-search="14. movie ticket booking">
+  <div class="card-head">
+    <span class="card-num">89</span>
+    <h3>14. Movie Ticket Booking</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="scenariobox"><span class="tag">Requirements</span><ul><li>Browse shows by movie/theatre/time</li><li>Select seats, hold temporarily, confirm booking + payment</li><li>Prevent double-booking of the same seat</li></ul></div><div class="defbox"><span class="tag">Classes</span>Movie, Theatre, Screen, Show, Seat (with SeatStatus), Booking, Payment</div><div class="whybox"><span class="tag">Responsibilities</span><ul><li>Show: links Movie+Screen+time, owns seat availability for that showing</li><li>Seat: tracks status (AVAILABLE/HELD/BOOKED) — State pattern</li><li>Booking: groups selected seats + payment for one transaction</li></ul></div><div class="internalbox"><span class="tag">Relationships</span><ul><li>Theatre HAS-A Screens (composition)</li><li>Screen HAS-A Seats (composition)</li><li>Show associates a Movie with a Screen at a time (association)</li><li>Booking HAS-A selected Seats for a specific Show (composition/association)</li></ul></div><div class="tag" style="margin-top:.6rem">Class Diagram</div><div class="design-diagram">Theatre --- Screen[] --- Seat[]
+Show --- (Movie, Screen, time) --- seatStatusMap
+Booking --- Show + Seat[] + Payment
+Seat state: AVAILABLE -> HELD(timeout) -> BOOKED</div><dl class="kv"><dt>Key Methods</dt><dd>searchShows(movie, city), holdSeats(show, seats), confirmBooking(hold, payment), releaseExpiredHolds()</dd><dt>Interfaces / Strategy Points</dt><dd>SeatLockStrategy (in-memory lock vs distributed lock for scale)</dd><dt>Example Usage</dt><dd><code>hold = show.holdSeats([A1,A2]); booking = confirmBooking(hold, payment);</code></dd><dt>SOLID Applied</dt><dd>SRP splits Show (availability) from Booking (transaction) from Payment; temporary HELD state prevents race conditions cleanly via explicit state modeling</dd><dt>Possible Extensions</dt><dd><ul><li>Add dynamic pricing per seat category</li><li>Add group/family seating discounts</li><li>Support multiple theatre chains</li></ul></dd></dl><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> How do you stop two users from booking the same seat simultaneously?<br><b>A:</b> Put seats in a HELD state with a short TTL the instant one user selects them (pessimistic lock or DB row lock), released automatically on payment timeout so it becomes AVAILABLE again.</div><div class="trapbox"><span class="tag">⚠ COMMON TRAP</span>Common mistakes: Marking a seat BOOKED immediately on selection instead of a temporary HELD state, causing lost sales when users abandon checkout</div></div></div><div class="card c1 design-card" data-search="15. hotel booking">
+  <div class="card-head">
+    <span class="card-num">90</span>
+    <h3>15. Hotel Booking</h3>
+    <span class="badge badge-fire">🔥 SUPER SUPER IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="scenariobox"><span class="tag">Requirements</span><ul><li>Multiple hotels, room types, availability by date range</li><li>Search, reserve, check-in/check-out</li><li>Pricing varies by room type + season</li></ul></div><div class="defbox"><span class="tag">Classes</span>Hotel, Room (abstract: StandardRoom, DeluxeRoom, Suite), Reservation, Guest, PricingStrategy, Inventory (date-range availability)</div><div class="whybox"><span class="tag">Responsibilities</span><ul><li>Hotel: owns Rooms and manages availability calendar</li><li>Room: knows its own base rate and amenities (polymorphic pricing hook)</li><li>Reservation: date range + guest + room, immutable once confirmed</li><li>PricingStrategy: seasonal/dynamic pricing overlay</li></ul></div><div class="internalbox"><span class="tag">Relationships</span><ul><li>Hotel HAS-A Rooms (composition)</li><li>Room IS-A abstract type per category (inheritance)</li><li>Reservation associates Guest + Room + date range (association)</li><li>Hotel USES PricingStrategy (strategy)</li></ul></div><div class="tag" style="margin-top:.6rem">Class Diagram</div><div class="design-diagram">Hotel --- Room[] (Standard/Deluxe/Suite)
+Guest --- makes ---> Reservation --- (Room, checkIn, checkOut)
+Hotel --- uses ---> PricingStrategy (Seasonal, LastMinute)</div><dl class="kv"><dt>Key Methods</dt><dd>searchAvailability(dateRange, roomType), reserveRoom(guest, room, dates), checkIn(reservation), checkOut(reservation), calculatePrice(room, dates)</dd><dt>Interfaces / Strategy Points</dt><dd>PricingStrategy (SeasonalPricing, LastMinuteDiscount)</dd><dt>Example Usage</dt><dd><code>rooms = hotel.searchAvailability(range, DELUXE); reservation = hotel.reserveRoom(guest, room, range);</code></dd><dt>SOLID Applied</dt><dd>OCP: new room category or new pricing rule = new subclass, Hotel/Reservation logic untouched</dd><dt>Possible Extensions</dt><dd><ul><li>Add loyalty-points redemption</li><li>Add multi-hotel chain search</li><li>Add overbooking/waitlist handling</li></ul></dd></dl><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> How do you efficiently check room availability across a date range?<br><b>A:</b> Maintain an interval/availability structure per room (e.g. a segment tree or a booked-ranges list) rather than scanning every reservation linearly for overlap.</div><div class="trapbox"><span class="tag">⚠ COMMON TRAP</span>Common mistakes: Tracking availability as a single boolean per room instead of per date range, making overlapping bookings impossible to detect correctly</div></div></div></section><section id="patterns" class="mainsection"><h2>Design Patterns</h2><p class="section-sub">Come up naturally in 'how would you make this extensible' follow-ups to the practical designs above.</p><div class="grid"><div class="card c2 " data-search="singleton">
+  <div class="card-head">
+    <span class="card-num">91</span>
+    <h3>Singleton</h3>
+    <span class="badge badge-star">⭐ IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span><b>Problem:</b> Ensure a class has exactly one instance and provide a global access point.</div><div class="whybox"><span class="tag">WHY NEEDED?</span><b>Solution:</b> Multiple instances of a shared resource (config, connection pool, logger) cause inconsistency.</div><div class="simplebox"><span class="tag">EXPLAIN SIMPLY</span><b>When to use:</b> Private constructor + static instance + static getInstance().</div><div class="scenariobox"><span class="tag">REAL SCENARIO</span><b>Example:</b> One config object, one logging service, one ParkingLot instance. — <code>Config::getInstance().get("key")</code></div><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> Why is Singleton considered an anti-pattern by some?<br><b>A:</b> hidden global state, hard to unit test/mock.</div></div></div><div class="card c3 " data-search="factory method">
+  <div class="card-head">
+    <span class="card-num">92</span>
+    <h3>Factory Method</h3>
+    <span class="badge badge-star">⭐ IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span><b>Problem:</b> Define an interface for creating an object, but let subclasses decide which class to instantiate.</div><div class="whybox"><span class="tag">WHY NEEDED?</span><b>Solution:</b> Client code shouldn't be coupled to concrete classes it needs to create.</div><div class="simplebox"><span class="tag">EXPLAIN SIMPLY</span><b>When to use:</b> A creator class/method returns a base type, chosen internally by some parameter.</div><div class="scenariobox"><span class="tag">REAL SCENARIO</span><b>Example:</b> <code>ShapeFactory.create("circle")</code> returns a <code>Shape</code> without caller knowing the concrete class. — <code>Shape* s = ShapeFactory::create(type);</code></div><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> Factory Method vs Abstract Factory<br><b>A:</b> what's the difference? (see next).</div></div></div><div class="card c4 " data-search="abstract factory">
+  <div class="card-head">
+    <span class="card-num">93</span>
+    <h3>Abstract Factory</h3>
+    <span class="badge badge-star">⭐ IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span><b>Problem:</b> Provide an interface for creating families of related objects without specifying their concrete classes.</div><div class="whybox"><span class="tag">WHY NEEDED?</span><b>Solution:</b> You need to create a whole family of related products that must be used together (e.g. a UI theme's button+checkbox+scrollbar).</div><div class="simplebox"><span class="tag">EXPLAIN SIMPLY</span><b>When to use:</b> A factory interface with one creation method per product type; concrete factories produce a consistent family.</div><div class="scenariobox"><span class="tag">REAL SCENARIO</span><b>Example:</b> A <code>UIFactory</code> that returns matching <code>DarkButton</code>+<code>DarkCheckbox</code>, or <code>LightButton</code>+<code>LightCheckbox</code>. — <code>factory.createButton(); factory.createCheckbox();</code></div><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> How is this different from Factory Method?<br><b>A:</b> Abstract Factory creates *families* of objects; Factory Method creates *one* object type.</div></div></div><div class="card c5 " data-search="builder">
+  <div class="card-head">
+    <span class="card-num">94</span>
+    <h3>Builder</h3>
+    <span class="badge badge-star">⭐ IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span><b>Problem:</b> Separate the construction of a complex object from its representation so the same construction process can build different representations.</div><div class="whybox"><span class="tag">WHY NEEDED?</span><b>Solution:</b> A constructor with 10 optional parameters is unreadable/error-prone ('telescoping constructor').</div><div class="simplebox"><span class="tag">EXPLAIN SIMPLY</span><b>When to use:</b> A Builder class with chained setter methods and a final build().</div><div class="scenariobox"><span class="tag">REAL SCENARIO</span><b>Example:</b> Constructing a complex <code>PizzaOrder</code> or a network <code>Request</code> object with many optional fields. — <code>Pizza p = PizzaBuilder().size(LARGE).topping("cheese").build();</code></div><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> When would you prefer Builder over a constructor with default args?<br><b>A:</b> many optional params, need immutability, or multi-step validated construction.</div></div></div><div class="card c6 " data-search="strategy">
+  <div class="card-head">
+    <span class="card-num">95</span>
+    <h3>Strategy</h3>
+    <span class="badge badge-star">⭐ IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span><b>Problem:</b> Define a family of interchangeable algorithms, encapsulate each one, and make them swappable at runtime.</div><div class="whybox"><span class="tag">WHY NEEDED?</span><b>Solution:</b> Avoid huge if/else or switch blocks selecting behavior based on a type flag.</div><div class="simplebox"><span class="tag">EXPLAIN SIMPLY</span><b>When to use:</b> An interface with one method; each algorithm is a class implementing it; context holds a reference to the current strategy.</div><div class="scenariobox"><span class="tag">REAL SCENARIO</span><b>Example:</b> PricingStrategy in Parking Lot, MatchingStrategy in Ride Sharing. — <code>context.setStrategy(new HourlyPricing()); context.execute();</code></div><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> Strategy vs State<br><b>A:</b> how do you tell them apart? Strategy is chosen externally by the client; State transitions itself internally based on events.</div></div></div><div class="card c1 " data-search="observer">
+  <div class="card-head">
+    <span class="card-num">96</span>
+    <h3>Observer</h3>
+    <span class="badge badge-star">⭐ IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span><b>Problem:</b> Define a one-to-many dependency so that when one object (subject) changes state, all its dependents (observers) are notified automatically.</div><div class="whybox"><span class="tag">WHY NEEDED?</span><b>Solution:</b> Decouple an event source from the many things that need to react to it.</div><div class="simplebox"><span class="tag">EXPLAIN SIMPLY</span><b>When to use:</b> Subject keeps a list of Observers and calls notify() on all of them on state change.</div><div class="scenariobox"><span class="tag">REAL SCENARIO</span><b>Example:</b> NotificationService (Order status -> notify customer/restaurant/agent). — <code>order.addObserver(customer); order.setStatus(SHIPPED); // auto-notifies</code></div><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> How would you avoid memory leaks from observers that never unsubscribe?<br><b>A:</b> use weak references / explicit unsubscribe in destructor.</div></div></div><div class="card c2 " data-search="adapter">
+  <div class="card-head">
+    <span class="card-num">97</span>
+    <h3>Adapter</h3>
+    <span class="badge badge-star">⭐ IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span><b>Problem:</b> Convert the interface of a class into another interface clients expect, letting incompatible interfaces work together.</div><div class="whybox"><span class="tag">WHY NEEDED?</span><b>Solution:</b> Integrate a third-party/legacy class whose interface doesn't match what your code expects.</div><div class="simplebox"><span class="tag">EXPLAIN SIMPLY</span><b>When to use:</b> A wrapper class implementing your target interface, internally delegating calls to the incompatible class.</div><div class="scenariobox"><span class="tag">REAL SCENARIO</span><b>Example:</b> Wrapping a third-party PaymentGateway SDK to match your internal PaymentMethod interface. — <code>class StripeAdapter : public PaymentGateway { StripeSDK sdk; ... };</code></div><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> Adapter vs Decorator<br><b>A:</b> Adapter changes an interface to make it *compatible*; Decorator keeps the same interface but *adds* behavior.</div></div></div><div class="card c3 " data-search="decorator">
+  <div class="card-head">
+    <span class="card-num">98</span>
+    <h3>Decorator</h3>
+    <span class="badge badge-star">⭐ IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span><b>Problem:</b> Attach additional responsibilities to an object dynamically, as a flexible alternative to subclassing.</div><div class="whybox"><span class="tag">WHY NEEDED?</span><b>Solution:</b> Avoid a combinatorial explosion of subclasses for every combination of optional features.</div><div class="simplebox"><span class="tag">EXPLAIN SIMPLY</span><b>When to use:</b> A wrapper implementing the same interface as the wrapped object, adding behavior before/after delegating.</div><div class="scenariobox"><span class="tag">REAL SCENARIO</span><b>Example:</b> Adding logging/fraud-check/retry layers around a base PaymentMethod without subclassing each combination. — <code>PaymentMethod p = new FraudCheckDecorator(new LoggingDecorator(new UPIPayment()));</code></div><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> How is Decorator different from just subclassing?<br><b>A:</b> Decorators compose at runtime and can be stacked in any combination; subclassing is static and combinatorial.</div></div></div><div class="card c4 " data-search="command">
+  <div class="card-head">
+    <span class="card-num">99</span>
+    <h3>Command</h3>
+    <span class="badge badge-star">⭐ IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span><b>Problem:</b> Encapsulate a request as an object, allowing parameterization, queuing, logging, and undo of operations.</div><div class="whybox"><span class="tag">WHY NEEDED?</span><b>Solution:</b> You need to queue/log/undo operations, or decouple the invoker from the receiver.</div><div class="simplebox"><span class="tag">EXPLAIN SIMPLY</span><b>When to use:</b> An interface with execute()/undo(); concrete commands wrap a receiver + action.</div><div class="scenariobox"><span class="tag">REAL SCENARIO</span><b>Example:</b> Undo/redo in a text editor or chess move history; a remote control invoking device actions. — <code>Command c = new MoveCommand(piece, dest); c.execute(); c.undo();</code></div><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> How would you implement undo for chess moves?<br><b>A:</b> each Move stores enough state to reverse itself, kept on a command stack.</div></div></div><div class="card c5 " data-search="template method">
+  <div class="card-head">
+    <span class="card-num">100</span>
+    <h3>Template Method</h3>
+    <span class="badge badge-star">⭐ IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span><b>Problem:</b> Define the skeleton of an algorithm in a base class method, deferring some steps to subclasses.</div><div class="whybox"><span class="tag">WHY NEEDED?</span><b>Solution:</b> Multiple classes share the same overall algorithm structure but differ in specific steps.</div><div class="simplebox"><span class="tag">EXPLAIN SIMPLY</span><b>When to use:</b> A non-virtual (or final) method in the base class calling several protected virtual 'hook' methods overridden by subclasses.</div><div class="scenariobox"><span class="tag">REAL SCENARIO</span><b>Example:</b> A DataProcessor.process() that calls readData() -> transform() -> saveData(), where subclasses override just transform(). — <code>class CsvProcessor : public DataProcessor { void transform() override; };</code></div><div class="followupbox"><span class="tag">INTERVIEW FOLLOW-UP</span><b>Q:</b> Template Method vs Strategy<br><b>A:</b> Template Method reuses a fixed skeleton via inheritance; Strategy swaps the *entire* algorithm via composition.</div></div></div></div></section><section id="otherprinciples" class="mainsection"><h2>Other Important Principles</h2><div class="grid"><div class="card c6 " data-search="coupling">
+  <div class="card-head">
+    <span class="card-num">101</span>
+    <h3>Coupling</h3>
+    <span class="badge badge-star">⭐ IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>How strongly one class/module depends on another. <b>Low/loose coupling</b> is the goal — changes in one module shouldn't ripple through others.</div></div></div><div class="card c1 " data-search="cohesion">
+  <div class="card-head">
+    <span class="card-num">102</span>
+    <h3>Cohesion</h3>
+    <span class="badge badge-star">⭐ IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>How closely related the responsibilities within a single class/module are. <b>High cohesion</b> is the goal — a class should do one thing well.</div></div></div><div class="card c2 " data-search="dependency injection">
+  <div class="card-head">
+    <span class="card-num">103</span>
+    <h3>Dependency Injection</h3>
+    <span class="badge badge-star">⭐ IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Supplying a class's dependencies from the outside (constructor/setter/interface) rather than having it construct them itself — enables DIP, testing with mocks, and swapping implementations.</div></div></div><div class="card c3 " data-search="composition over inheritance">
+  <div class="card-head">
+    <span class="card-num">104</span>
+    <h3>Composition over Inheritance</h3>
+    <span class="badge badge-star">⭐ IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>A design guideline preferring HAS-A (composition, delegate to a member object) over IS-A (inheritance) by default, because composition is more flexible, avoids fragile base-class issues, and can change at runtime.</div></div></div><div class="card c4 " data-search="law of demeter">
+  <div class="card-head">
+    <span class="card-num">105</span>
+    <h3>Law of Demeter</h3>
+    <span class="badge badge-star">⭐ IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>'Only talk to your immediate friends' — a method should only call methods on itself, its own fields, its parameters, or objects it directly creates — not reach through a chain like <code>a.getB().getC().doX()</code>.</div></div></div><div class="card c5 " data-search="immutability">
+  <div class="card-head">
+    <span class="card-num">106</span>
+    <h3>Immutability</h3>
+    <span class="badge badge-star">⭐ IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Designing objects whose state cannot change after construction — eliminates a whole class of concurrency bugs and makes objects safe to share/cache freely.</div></div></div><div class="card c6 " data-search="interface segregation in practice">
+  <div class="card-head">
+    <span class="card-num">107</span>
+    <h3>Interface Segregation in Practice</h3>
+    <span class="badge badge-star">⭐ IMPORTANT</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Concretely: split a fat interface with 10 methods into several 2-3 method interfaces grouped by which clients actually need them, so no class is forced to stub out irrelevant methods.</div></div></div></div></section><section id="advanced" class="mainsection"><h2>Advanced / Less Likely</h2><p class="section-sub">Low-probability but occasionally asked as a stretch/tiebreaker question. Skim, don't over-invest.</p><div class="grid"><div class="card c1 " data-search="advanced vtable internals">
+  <div class="card-head">
+    <span class="card-num">108</span>
+    <h3>Advanced vtable internals</h3>
+    <span class="badge badge-bolt">⚡ ADVANCED</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Each class's vtable is generated once at compile time; multiple inheritance gives an object multiple vptrs (one per base subobject with virtuals), which is why multiple-inheritance objects can be larger and pointer adjustment ('thunks') is needed on casts.</div></div></div><div class="card c2 " data-search="multiple inheritance edge cases">
+  <div class="card-head">
+    <span class="card-num">109</span>
+    <h3>Multiple Inheritance Edge Cases</h3>
+    <span class="badge badge-bolt">⚡ ADVANCED</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Beyond the diamond problem: ambiguous member names across bases needing explicit scope resolution (<code>Base1::foo()</code>), and constructor/destructor call order (bases constructed in declaration order, destroyed in reverse).</div></div></div><div class="card c3 " data-search="advanced move semantics">
+  <div class="card-head">
+    <span class="card-num">110</span>
+    <h3>Advanced Move Semantics</h3>
+    <span class="badge badge-bolt">⚡ ADVANCED</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Perfect forwarding with <code>std::forward</code> and universal references (<code>T&&</code> in a template) to preserve value category through layers of function calls.</div></div></div><div class="card c4 " data-search="advanced rtti">
+  <div class="card-head">
+    <span class="card-num">111</span>
+    <h3>Advanced RTTI</h3>
+    <span class="badge badge-bolt">⚡ ADVANCED</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span><code>dynamic_cast</code> and <code>typeid</code> let you query/downcast polymorphic types safely at runtime, at the cost of needing at least one virtual function (a vtable) to exist.</div></div></div><div class="card c5 " data-search="advanced smart pointer internals">
+  <div class="card-head">
+    <span class="card-num">112</span>
+    <h3>Advanced Smart Pointer Internals</h3>
+    <span class="badge badge-bolt">⚡ ADVANCED</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span><code>shared_ptr</code>'s control block (ref count + weak count + deleter) is usually heap-allocated separately unless created via <code>make_shared</code>, which allocates object+control-block together for one fewer allocation.</div></div></div><div class="card c6 " data-search="complex pattern combinations">
+  <div class="card-head">
+    <span class="card-num">113</span>
+    <h3>Complex Pattern Combinations</h3>
+    <span class="badge badge-bolt">⚡ ADVANCED</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Real systems often combine patterns — e.g. Strategy + Factory (a factory that returns the right strategy), or Observer + Command (undoable, notifiable actions).</div></div></div><div class="card c1 " data-search="advanced solid discussions">
+  <div class="card-head">
+    <span class="card-num">114</span>
+    <h3>Advanced SOLID Discussions</h3>
+    <span class="badge badge-bolt">⚡ ADVANCED</span>
+  </div>
+  <div class="card-body"><div class="defbox"><span class="tag">DEFINE IT IN 2 LINES</span>Trade-offs of over-applying SOLID: excessive abstraction/indirection for a small codebase can hurt readability more than it helps — apply pragmatically, not dogmatically.</div></div></div></div></section><section id="comparisons" class="mainsection"><h2>Mandatory Comparison Tables</h2><p class="section-sub">These pairwise distinctions are asked almost verbatim in theory rounds. Memorize the table shape, not just the words.</p><div class="card c2" data-search="class vs object"><div class="card-head"><span class="card-num">115</span><h3>Class vs Object</h3></div><div class="card-body"><div class="tablewrap"><table><thead><tr><th>Aspect</th><th>Class</th><th>Object</th></tr></thead><tbody><tr><td>What it is</td><td>Blueprint/template</td><td>Concrete instance</td></tr><tr><td>Memory</td><td>No memory for instance data</td><td>Allocated memory for its state</td></tr><tr><td>Existence</td><td>Logical/compile-time concept</td><td>Runtime entity</td></tr><tr><td>Count</td><td>One class definition</td><td>Many objects can exist</td></tr></tbody></table></div></div></div><div class="card c3" data-search="class vs struct"><div class="card-head"><span class="card-num">116</span><h3>Class vs Struct</h3></div><div class="card-body"><div class="tablewrap"><table><thead><tr><th>Aspect</th><th>Class</th><th>Struct (C++)</th></tr></thead><tbody><tr><td>Default access</td><td>private</td><td>public</td></tr><tr><td>Default inheritance</td><td>private</td><td>public</td></tr><tr><td>Typical use</td><td>Encapsulated behavior + state</td><td>Plain data aggregates (POD)</td></tr><tr><td>Convention</td><td>Complex objects with invariants</td><td>Simple data holders</td></tr></tbody></table></div></div></div><div class="card c4" data-search="encapsulation vs abstraction"><div class="card-head"><span class="card-num">117</span><h3>Encapsulation vs Abstraction</h3></div><div class="card-body"><div class="tablewrap"><table><thead><tr><th>Aspect</th><th>Encapsulation</th><th>Abstraction</th></tr></thead><tbody><tr><td>Focus</td><td>Bundling + restricting access (how)</td><td>Hiding complexity (what)</td></tr><tr><td>Level</td><td>Implementation-level mechanism</td><td>Design-level concept</td></tr><tr><td>Achieved via</td><td>Access modifiers, getters/setters</td><td>Abstract classes, interfaces</td></tr><tr><td>Analogy</td><td>Capsule sealing ingredients</td><td>Car's steering wheel hides engine</td></tr></tbody></table></div></div></div><div class="card c5" data-search="overloading vs overriding"><div class="card-head"><span class="card-num">118</span><h3>Overloading vs Overriding</h3></div><div class="card-body"><div class="tablewrap"><table><thead><tr><th>Aspect</th><th>Overloading</th><th>Overriding</th></tr></thead><tbody><tr><td>Scope</td><td>Same class (or same scope)</td><td>Base vs derived class</td></tr><tr><td>Signature</td><td>Must differ (params)</td><td>Must be identical</td></tr><tr><td>Binding</td><td>Compile-time</td><td>Runtime</td></tr><tr><td>Keyword needed (C++)</td><td>None</td><td><code>virtual</code> in base</td></tr></tbody></table></div></div></div><div class="card c6" data-search="compile-time vs runtime polymorphism"><div class="card-head"><span class="card-num">119</span><h3>Compile-time vs Runtime Polymorphism</h3></div><div class="card-body"><div class="tablewrap"><table><thead><tr><th>Aspect</th><th>Compile-time</th><th>Runtime</th></tr></thead><tbody><tr><td>Mechanism</td><td>Overloading / templates</td><td>Overriding + virtual functions</td></tr><tr><td>Resolved by</td><td>Compiler</td><td>vtable at runtime</td></tr><tr><td>Speed</td><td>Faster</td><td>Slight overhead</td></tr><tr><td>Also called</td><td>Static/early binding</td><td>Dynamic/late binding</td></tr></tbody></table></div></div></div><div class="card c1" data-search="inheritance vs composition"><div class="card-head"><span class="card-num">120</span><h3>Inheritance vs Composition</h3></div><div class="card-body"><div class="tablewrap"><table><thead><tr><th>Aspect</th><th>Inheritance</th><th>Composition</th></tr></thead><tbody><tr><td>Relationship</td><td>IS-A</td><td>HAS-A</td></tr><tr><td>Coupling</td><td>Tight (exposes base interface)</td><td>Loose (only exposes delegated methods)</td></tr><tr><td>Flexibility</td><td>Fixed at compile time</td><td>Can change behavior at runtime</td></tr><tr><td>Recommended default</td><td>Only for true IS-A + polymorphism</td><td>Preferred default per 'composition over inheritance'</td></tr></tbody></table></div></div></div><div class="card c2" data-search="aggregation vs composition"><div class="card-head"><span class="card-num">121</span><h3>Aggregation vs Composition</h3></div><div class="card-body"><div class="tablewrap"><table><thead><tr><th>Aspect</th><th>Aggregation</th><th>Composition</th></tr></thead><tbody><tr><td>Strength</td><td>Weak HAS-A</td><td>Strong HAS-A</td></tr><tr><td>Lifecycle</td><td>Part can outlive whole</td><td>Part dies with whole</td></tr><tr><td>Example</td><td>Department has Professors</td><td>House has Rooms</td></tr></tbody></table></div></div></div><div class="card c3" data-search="association vs dependency"><div class="card-head"><span class="card-num">122</span><h3>Association vs Dependency</h3></div><div class="card-body"><div class="tablewrap"><table><thead><tr><th>Aspect</th><th>Association</th><th>Dependency</th></tr></thead><tbody><tr><td>Duration</td><td>Longer-lived, structural (often a field)</td><td>Temporary (often a parameter/local var)</td></tr><tr><td>Strength</td><td>Stronger link</td><td>Weaker, transient link</td></tr><tr><td>Example</td><td>Teacher ↔ Student (stored refs)</td><td>A method taking a Logger parameter</td></tr></tbody></table></div></div></div><div class="card c4" data-search="abstract class vs interface"><div class="card-head"><span class="card-num">123</span><h3>Abstract Class vs Interface</h3></div><div class="card-body"><div class="tablewrap"><table><thead><tr><th>Aspect</th><th>Abstract Class</th><th>Interface</th></tr></thead><tbody><tr><td>State</td><td>Can have data members</td><td>No state (pure contract)</td></tr><tr><td>Implementation</td><td>Can mix concrete + pure virtual methods</td><td>All methods unimplemented</td></tr><tr><td>Inheritance</td><td>A class extends only one</td><td>A class can implement many</td></tr><tr><td>Use when</td><td>Sharing common code + partial contract</td><td>Defining pure capability contract</td></tr></tbody></table></div></div></div><div class="card c5" data-search="static binding vs dynamic binding"><div class="card-head"><span class="card-num">124</span><h3>Static Binding vs Dynamic Binding</h3></div><div class="card-body"><div class="tablewrap"><table><thead><tr><th>Aspect</th><th>Static Binding</th><th>Dynamic Binding</th></tr></thead><tbody><tr><td>Resolved at</td><td>Compile time</td><td>Runtime</td></tr><tr><td>Applies to</td><td>Non-virtual calls, overloads</td><td>Virtual function calls</td></tr><tr><td>Mechanism</td><td>Direct function address</td><td>vtable/vptr lookup</td></tr></tbody></table></div></div></div><div class="card c6" data-search="deep copy vs shallow copy"><div class="card-head"><span class="card-num">125</span><h3>Deep Copy vs Shallow Copy</h3></div><div class="card-body"><div class="tablewrap"><table><thead><tr><th>Aspect</th><th>Deep Copy</th><th>Shallow Copy</th></tr></thead><tbody><tr><td>Pointer fields</td><td>New memory allocated, copied</td><td>Same memory address copied</td></tr><tr><td>Independence</td><td>Fully independent copy</td><td>Shares underlying data</td></tr><tr><td>Risk</td><td>Higher memory/perf cost</td><td>Double-free / dangling pointer risk</td></tr></tbody></table></div></div></div><div class="card c1" data-search="stack object vs heap object"><div class="card-head"><span class="card-num">126</span><h3>Stack Object vs Heap Object</h3></div><div class="card-body"><div class="tablewrap"><table><thead><tr><th>Aspect</th><th>Stack Object</th><th>Heap Object</th></tr></thead><tbody><tr><td>Allocation</td><td>Automatic, on function call</td><td>Manual, via new/malloc</td></tr><tr><td>Lifetime</td><td>Ends when scope exits</td><td>Until explicitly deleted (or smart-pointer scope ends)</td></tr><tr><td>Speed</td><td>Very fast (just pointer bump)</td><td>Slower (allocator overhead)</td></tr><tr><td>Risk</td><td>Limited size, no leak risk</td><td>Leak risk if not freed/managed</td></tr></tbody></table></div></div></div><div class="card c2" data-search="unique_ptr vs shared_ptr"><div class="card-head"><span class="card-num">127</span><h3>unique_ptr vs shared_ptr</h3></div><div class="card-body"><div class="tablewrap"><table><thead><tr><th>Aspect</th><th>unique_ptr</th><th>shared_ptr</th></tr></thead><tbody><tr><td>Ownership</td><td>Exclusive, single owner</td><td>Shared, reference-counted</td></tr><tr><td>Copyable?</td><td>No (move-only)</td><td>Yes (increments ref count)</td></tr><tr><td>Overhead</td><td>None (same as raw pointer)</td><td>Control block (atomic ref count)</td></tr><tr><td>Use when</td><td>Sole ownership is clear</td><td>Multiple owners genuinely need it</td></tr></tbody></table></div></div></div></section><section id="tricky" class="mainsection"><h2>Tricky Questions</h2><p class="section-sub">The highest-probability 'gotcha' round — these separate candidates who memorized definitions from those who understand mechanics.</p><div class="qa-list"><details class="qa-item" data-search="can a constructor be virtual?"><summary><span class="qnum">128.</span> Can a constructor be virtual?</summary><div class="qa-answer">No. Virtual dispatch relies on the vtable, but the vtable/vptr is only set up *during* construction (as the object is being built), so there's no object yet to dispatch on when the constructor itself runs.</div></details><details class="qa-item" data-search="can a destructor be virtual?"><summary><span class="qnum">129.</span> Can a destructor be virtual?</summary><div class="qa-answer">Yes — and it should be, in any class meant to be used polymorphically (deleted via a base pointer).</div></details><details class="qa-item" data-search="why should a base class destructor be virtual?"><summary><span class="qnum">130.</span> Why should a base class destructor be virtual?</summary><div class="qa-answer">Without it, <code>delete basePtr</code> (pointing to a derived object) only calls the base destructor — the derived part's resources are never released (undefined behavior / resource leak).</div></details><details class="qa-item" data-search="can static methods be virtual?"><summary><span class="qnum">131.</span> Can static methods be virtual?</summary><div class="qa-answer">No. Static methods belong to the class, not an object instance, and are resolved at compile time — there's no object/vtable to dispatch through.</div></details><details class="qa-item" data-search="can constructors be overloaded?"><summary><span class="qnum">132.</span> Can constructors be overloaded?</summary><div class="qa-answer">Yes — multiple constructors with different parameter lists (compile-time polymorphism) are completely normal and common.</div></details><details class="qa-item" data-search="can private methods be overridden?"><summary><span class="qnum">133.</span> Can private methods be overridden?</summary><div class="qa-answer">Not meaningfully — a derived class can declare a method with the same signature, but since the base's private method isn't visible/callable from the derived class, it's not true polymorphic overriding, just a separate hidden method.</div></details><details class="qa-item" data-search="what is object slicing?"><summary><span class="qnum">134.</span> What is object slicing?</summary><div class="qa-answer">When a derived object is copied into a base-class object <b>by value</b>, only the base part is copied — the derived-specific data is 'sliced off' and lost.</div></details><details class="qa-item" data-search="what happens when a derived object is deleted using a base pointer (non-virtual destructor)?"><summary><span class="qnum">135.</span> What happens when a derived object is deleted using a base pointer (non-virtual destructor)?</summary><div class="qa-answer">Undefined behavior — typically only the base destructor runs, so derived members' destructors never execute, leaking any resources they owned.</div></details><details class="qa-item" data-search="why use pure virtual functions?"><summary><span class="qnum">136.</span> Why use pure virtual functions?</summary><div class="qa-answer">To force every concrete subclass to provide its own implementation, and to make the base class an abstract 'contract' that cannot itself be instantiated.</div></details><details class="qa-item" data-search="why composition over inheritance?"><summary><span class="qnum">137.</span> Why composition over inheritance?</summary><div class="qa-answer">Composition is more flexible (swap the contained object at runtime), avoids fragile-base-class problems, and doesn't expose the base's whole interface — it only exposes what you explicitly delegate.</div></details><details class="qa-item" data-search="what is dependency injection?"><summary><span class="qnum">138.</span> What is dependency injection?</summary><div class="qa-answer">Providing a class's dependencies from outside (constructor/setter) instead of the class creating them itself, enabling loose coupling and easy substitution/mocking.</div></details><details class="qa-item" data-search="what is tight coupling?"><summary><span class="qnum">139.</span> What is tight coupling?</summary><div class="qa-answer">When classes are heavily interdependent — a change in one forces changes in the other; makes code hard to test/reuse/change.</div></details><details class="qa-item" data-search="what is loose coupling?"><summary><span class="qnum">140.</span> What is loose coupling?</summary><div class="qa-answer">When classes interact through minimal, stable interfaces and know as little as possible about each other's internals — the goal of good OOP design.</div></details><details class="qa-item" data-search="what is high cohesion?"><summary><span class="qnum">141.</span> What is high cohesion?</summary><div class="qa-answer">When a class's responsibilities are closely related and focused on a single purpose — the SRP goal.</div></details><details class="qa-item" data-search="what is a vtable?"><summary><span class="qnum">142.</span> What is a vtable?</summary><div class="qa-answer">A per-class array of function pointers to that class's virtual functions, used by every object of the class (via its vptr) to resolve virtual calls at runtime.</div></details><details class="qa-item" data-search="what is raii?"><summary><span class="qnum">143.</span> What is RAII?</summary><div class="qa-answer">Resource Acquisition Is Initialization — tying a resource's lifetime to an object's scope so it's automatically released (in the destructor) even if an exception is thrown.</div></details></div></section><section id="q-fire" class="mainsection"><h2>🔥 40 Must-Know OOP Questions</h2><div class="qa-list"><details class="qa-item" data-search="what is oop and why is it used?"><summary><span class="qnum">144.</span> What is OOP and why is it used?</summary><div class="qa-answer">A paradigm organizing code into objects bundling state+behavior; used for modularity, reuse, and modeling real-world entities cleanly.</div></details><details class="qa-item" data-search="what are the four pillars of oop?"><summary><span class="qnum">145.</span> What are the four pillars of OOP?</summary><div class="qa-answer">Encapsulation, Abstraction, Inheritance, Polymorphism.</div></details><details class="qa-item" data-search="difference between a class and an object?"><summary><span class="qnum">146.</span> Difference between a class and an object?</summary><div class="qa-answer">Class is the blueprint; object is a concrete, memory-allocated instance of it.</div></details><details class="qa-item" data-search="what is encapsulation and how do you achieve it?"><summary><span class="qnum">147.</span> What is encapsulation and how do you achieve it?</summary><div class="qa-answer">Bundling data+methods and restricting direct access; achieved via private fields + public getters/setters.</div></details><details class="qa-item" data-search="what is abstraction? give an example."><summary><span class="qnum">148.</span> What is abstraction? Give an example.</summary><div class="qa-answer">Hiding implementation complexity behind a simple interface, e.g. a Shape interface exposing only area() to callers.</div></details><details class="qa-item" data-search="what is inheritance? what problem does it solve?"><summary><span class="qnum">149.</span> What is inheritance? What problem does it solve?</summary><div class="qa-answer">A mechanism for a class to reuse another's members via an IS-A relationship; solves code duplication across related types.</div></details><details class="qa-item" data-search="what is polymorphism? name its two types."><summary><span class="qnum">150.</span> What is polymorphism? Name its two types.</summary><div class="qa-answer">Same call behaving differently per object type; compile-time (overloading) and runtime (overriding).</div></details><details class="qa-item" data-search="difference between overloading and overriding."><summary><span class="qnum">151.</span> Difference between overloading and overriding.</summary><div class="qa-answer">Overloading: same name, different params, same class, resolved at compile time. Overriding: same signature, base vs derived, resolved at runtime.</div></details><details class="qa-item" data-search="what is an abstract class?"><summary><span class="qnum">152.</span> What is an abstract class?</summary><div class="qa-answer">A class with at least one pure virtual function that cannot be instantiated directly, serving as a partial blueprint.</div></details><details class="qa-item" data-search="what is an interface?"><summary><span class="qnum">153.</span> What is an interface?</summary><div class="qa-answer">A pure contract of method declarations with no state or implementation.</div></details><details class="qa-item" data-search="abstract class vs interface — when do you use each?"><summary><span class="qnum">154.</span> Abstract class vs interface — when do you use each?</summary><div class="qa-answer">Use abstract class when subclasses share state/common code; use interface for a pure capability contract implementable by unrelated classes.</div></details><details class="qa-item" data-search="what is a constructor? can it be overloaded?"><summary><span class="qnum">155.</span> What is a constructor? Can it be overloaded?</summary><div class="qa-answer">A special init method run on object creation; yes, it can be overloaded with different parameter lists.</div></details><details class="qa-item" data-search="what is a destructor? when is it virtual?"><summary><span class="qnum">156.</span> What is a destructor? When is it virtual?</summary><div class="qa-answer">A special cleanup method run on object destruction; it should be virtual whenever the class is used polymorphically via base pointers.</div></details><details class="qa-item" data-search="what is a copy constructor?"><summary><span class="qnum">157.</span> What is a copy constructor?</summary><div class="qa-answer">A constructor that initializes a new object as a copy of an existing one of the same type.</div></details><details class="qa-item" data-search="difference between deep copy and shallow copy."><summary><span class="qnum">158.</span> Difference between deep copy and shallow copy.</summary><div class="qa-answer">Shallow copy duplicates pointer values (shared memory); deep copy duplicates the pointed-to data too (independent memory).</div></details><details class="qa-item" data-search="what is the diamond problem?"><summary><span class="qnum">159.</span> What is the diamond problem?</summary><div class="qa-answer">In multiple inheritance, a class inheriting from two classes that share a common ancestor ends up with duplicate copies of that ancestor's members; solved via virtual inheritance in C++.</div></details><details class="qa-item" data-search="what is virtual inheritance?"><summary><span class="qnum">160.</span> What is virtual inheritance?</summary><div class="qa-answer">Inheriting a base class as <code>virtual</code> so that, in a diamond hierarchy, only one shared copy of it exists in the most-derived object.</div></details><details class="qa-item" data-search="what is a virtual function and how does dispatch work?"><summary><span class="qnum">161.</span> What is a virtual function and how does dispatch work?</summary><div class="qa-answer">A function marked virtual that's resolved at runtime via a vtable lookup based on the object's actual type, not the pointer's static type.</div></details><details class="qa-item" data-search="what is a pure virtual function?"><summary><span class="qnum">162.</span> What is a pure virtual function?</summary><div class="qa-answer">A virtual function with no base implementation (<code>= 0</code>), making the class abstract and forcing derived classes to implement it.</div></details><details class="qa-item" data-search="what is a vtable and vptr?"><summary><span class="qnum">163.</span> What is a vtable and vptr?</summary><div class="qa-answer">vtable: per-class array of function pointers for virtual functions. vptr: hidden per-object pointer to its class's vtable, used to resolve virtual calls.</div></details><details class="qa-item" data-search="what is object slicing?"><summary><span class="qnum">164.</span> What is object slicing?</summary><div class="qa-answer">Copying a derived object into a base object by value, losing the derived-specific members.</div></details><details class="qa-item" data-search="what are access modifiers? explain each."><summary><span class="qnum">165.</span> What are access modifiers? Explain each.</summary><div class="qa-answer">public (accessible anywhere), private (class-only), protected (class + subclasses) — control member visibility.</div></details><details class="qa-item" data-search="what is data hiding and why does it matter?"><summary><span class="qnum">166.</span> What is data hiding and why does it matter?</summary><div class="qa-answer">Making internals private so external code can't violate class invariants directly; central to encapsulation.</div></details><details class="qa-item" data-search="what is srp?"><summary><span class="qnum">167.</span> What is SRP?</summary><div class="qa-answer">Single Responsibility Principle — a class should have only one reason to change.</div></details><details class="qa-item" data-search="what is ocp?"><summary><span class="qnum">168.</span> What is OCP?</summary><div class="qa-answer">Open/Closed Principle — open for extension, closed for modification; add behavior via new code, not edits.</div></details><details class="qa-item" data-search="what is lsp?"><summary><span class="qnum">169.</span> What is LSP?</summary><div class="qa-answer">Liskov Substitution Principle — subtypes must be substitutable for their base type without breaking correctness.</div></details><details class="qa-item" data-search="what is isp?"><summary><span class="qnum">170.</span> What is ISP?</summary><div class="qa-answer">Interface Segregation Principle — prefer many small, focused interfaces over one large one.</div></details><details class="qa-item" data-search="what is dip?"><summary><span class="qnum">171.</span> What is DIP?</summary><div class="qa-answer">Dependency Inversion Principle — depend on abstractions, not concrete implementations.</div></details><details class="qa-item" data-search="association vs aggregation vs composition."><summary><span class="qnum">172.</span> Association vs Aggregation vs Composition.</summary><div class="qa-answer">Association: general 'uses' link. Aggregation: weak HAS-A, part can outlive whole. Composition: strong HAS-A, part's lifecycle tied to whole.</div></details><details class="qa-item" data-search="what is composition over inheritance?"><summary><span class="qnum">173.</span> What is composition over inheritance?</summary><div class="qa-answer">A guideline preferring HAS-A/delegation over IS-A by default for flexibility and looser coupling.</div></details><details class="qa-item" data-search="what is a static member/method?"><summary><span class="qnum">174.</span> What is a static member/method?</summary><div class="qa-answer">A member shared by all instances of a class (one copy), or a method callable without an instance and with no access to non-static members.</div></details><details class="qa-item" data-search="what is the rule of 3 / rule of 5 in c++?"><summary><span class="qnum">175.</span> What is the Rule of 3 / Rule of 5 in C++?</summary><div class="qa-answer">If you define one of destructor/copy-ctor/copy-assignment, define all three (Rule of 3); C++11 adds move-ctor/move-assignment (Rule of 5).</div></details><details class="qa-item" data-search="what are smart pointers? name the three main types."><summary><span class="qnum">176.</span> What are smart pointers? Name the three main types.</summary><div class="qa-answer">RAII wrappers that auto-free memory: unique_ptr (exclusive), shared_ptr (shared/ref-counted), weak_ptr (non-owning).</div></details><details class="qa-item" data-search="what is raii?"><summary><span class="qnum">177.</span> What is RAII?</summary><div class="qa-answer">Tying resource lifetime to object scope so cleanup happens automatically in the destructor.</div></details><details class="qa-item" data-search="what is the difference between struct and class in c++?"><summary><span class="qnum">178.</span> What is the difference between struct and class in C++?</summary><div class="qa-answer">Default access/inheritance is public in struct, private in class; otherwise identical.</div></details><details class="qa-item" data-search="why is multiple inheritance risky?"><summary><span class="qnum">179.</span> Why is multiple inheritance risky?</summary><div class="qa-answer">Can cause ambiguity (diamond problem) and makes hierarchies harder to reason about and maintain.</div></details><details class="qa-item" data-search="what is coupling and cohesion?"><summary><span class="qnum">180.</span> What is coupling and cohesion?</summary><div class="qa-answer">Coupling: how dependent modules are on each other (want low). Cohesion: how focused a module's responsibilities are (want high).</div></details><details class="qa-item" data-search="what is dependency injection and why use it?"><summary><span class="qnum">181.</span> What is dependency injection and why use it?</summary><div class="qa-answer">Supplying dependencies externally rather than constructing them internally; enables testability and loose coupling (supports DIP).</div></details><details class="qa-item" data-search="what is the law of demeter?"><summary><span class="qnum">182.</span> What is the Law of Demeter?</summary><div class="qa-answer">A method should only interact with its own fields, parameters, and directly-created objects — avoid long call chains through unrelated objects.</div></details><details class="qa-item" data-search="how would you explain polymorphism to a non-technical person?"><summary><span class="qnum">183.</span> How would you explain polymorphism to a non-technical person?</summary><div class="qa-answer">Like a universal remote button labeled 'power' that does the right thing whether it's pointed at a TV, AC, or speaker — same action, different device-specific behavior.</div></details></div></section><section id="q-star" class="mainsection"><h2>⭐ 30 Important OOP Questions</h2><div class="qa-list"><details class="qa-item" data-search="what is the singleton pattern and its drawback?"><summary><span class="qnum">184.</span> What is the Singleton pattern and its drawback?</summary><div class="qa-answer">Ensures one instance + global access point; drawback is hidden global state that's hard to test/mock and can hide concurrency bugs.</div></details><details class="qa-item" data-search="explain the factory pattern with a use case."><summary><span class="qnum">185.</span> Explain the Factory pattern with a use case.</summary><div class="qa-answer">Delegates object creation to a factory method/class so the client depends only on an abstract return type, e.g. ShapeFactory.create('circle').</div></details><details class="qa-item" data-search="difference between factory method and abstract factory."><summary><span class="qnum">186.</span> Difference between Factory Method and Abstract Factory.</summary><div class="qa-answer">Factory Method creates one product type; Abstract Factory creates a whole family of related products consistently.</div></details><details class="qa-item" data-search="what is the builder pattern? when would you use it?"><summary><span class="qnum">187.</span> What is the Builder pattern? When would you use it?</summary><div class="qa-answer">Separates complex object construction from representation via chained setters + build(); use for objects with many optional parameters.</div></details><details class="qa-item" data-search="explain the strategy pattern."><summary><span class="qnum">188.</span> Explain the Strategy pattern.</summary><div class="qa-answer">Encapsulates interchangeable algorithms behind a common interface so behavior can be swapped at runtime without touching client code.</div></details><details class="qa-item" data-search="explain the observer pattern."><summary><span class="qnum">189.</span> Explain the Observer pattern.</summary><div class="qa-answer">A subject maintains a list of observers and notifies them automatically on state change, decoupling event source from reactors.</div></details><details class="qa-item" data-search="what is the adapter pattern?"><summary><span class="qnum">190.</span> What is the Adapter pattern?</summary><div class="qa-answer">Wraps an incompatible interface to make it conform to what client code expects, without modifying either side.</div></details><details class="qa-item" data-search="what is the decorator pattern?"><summary><span class="qnum">191.</span> What is the Decorator pattern?</summary><div class="qa-answer">Wraps an object to add behavior dynamically while preserving the same interface, avoiding subclass explosion.</div></details><details class="qa-item" data-search="what is the command pattern?"><summary><span class="qnum">192.</span> What is the Command pattern?</summary><div class="qa-answer">Encapsulates a request as an object so it can be queued, logged, or undone, decoupling invoker from receiver.</div></details><details class="qa-item" data-search="what is the template method pattern?"><summary><span class="qnum">193.</span> What is the Template Method pattern?</summary><div class="qa-answer">Defines an algorithm's skeleton in a base method, deferring specific steps to overridable hooks in subclasses.</div></details><details class="qa-item" data-search="strategy vs state pattern — how do they differ?"><summary><span class="qnum">194.</span> Strategy vs State pattern — how do they differ?</summary><div class="qa-answer">Strategy is chosen externally by the client; State transitions itself internally in response to events, changing behavior over time.</div></details><details class="qa-item" data-search="adapter vs decorator — how do they differ?"><summary><span class="qnum">195.</span> Adapter vs Decorator — how do they differ?</summary><div class="qa-answer">Adapter changes an interface for compatibility; Decorator keeps the same interface and adds new behavior.</div></details><details class="qa-item" data-search="what is immutability and why is it useful?"><summary><span class="qnum">196.</span> What is immutability and why is it useful?</summary><div class="qa-answer">Objects whose state can't change post-construction; avoids a class of concurrency bugs and makes sharing/caching safe.</div></details><details class="qa-item" data-search="what is the difference between a shallow and deep clone in real code?"><summary><span class="qnum">197.</span> What is the difference between a shallow and deep clone in real code?</summary><div class="qa-answer">Shallow: struct-level bitwise copy including pointers; deep: also duplicates whatever those pointers reference so both objects are independent.</div></details><details class="qa-item" data-search="what's wrong with a big if/else chain checking an object's type?"><summary><span class="qnum">198.</span> What's wrong with a big if/else chain checking an object's type?</summary><div class="qa-answer">Violates OCP (every new type requires editing this code) and often signals missing polymorphism — better solved with a virtual method.</div></details><details class="qa-item" data-search="why is 'programming to an interface, not an implementation' important?"><summary><span class="qnum">199.</span> Why is 'programming to an interface, not an implementation' important?</summary><div class="qa-answer">It keeps high-level code decoupled from concrete details, enabling substitution, mocking, and adherence to DIP.</div></details><details class="qa-item" data-search="what's the difference between has-a and is-a relationships?"><summary><span class="qnum">200.</span> What's the difference between has-a and is-a relationships?</summary><div class="qa-answer">IS-A is inheritance/specialization (Dog is an Animal); HAS-A is composition/ownership (Car has an Engine).</div></details><details class="qa-item" data-search="give an example where inheritance is the wrong choice."><summary><span class="qnum">201.</span> Give an example where inheritance is the wrong choice.</summary><div class="qa-answer">Making Stack extend Vector just to reuse push/pop-like ops — Stack isn't truly a Vector and inherits unwanted methods (should use composition).</div></details><details class="qa-item" data-search="what is method hiding vs overriding?"><summary><span class="qnum">202.</span> What is method hiding vs overriding?</summary><div class="qa-answer">Hiding: a derived class redefines a non-virtual (or static) base method, resolved statically. Overriding: redefines a virtual method, resolved dynamically.</div></details><details class="qa-item" data-search="how do interfaces support isp?"><summary><span class="qnum">203.</span> How do interfaces support ISP?</summary><div class="qa-answer">By letting classes implement only the small, focused interfaces relevant to them instead of one large interface with unused methods.</div></details><details class="qa-item" data-search="what's the danger of a 'god class'?"><summary><span class="qnum">204.</span> What's the danger of a 'God class'?</summary><div class="qa-answer">It violates SRP by accumulating many unrelated responsibilities, becoming hard to test, understand, and change safely.</div></details><details class="qa-item" data-search="how does polymorphism support ocp?"><summary><span class="qnum">205.</span> How does polymorphism support OCP?</summary><div class="qa-answer">New behavior is added by creating a new subclass implementing the interface, without modifying existing dispatch code.</div></details><details class="qa-item" data-search="explain 'favor composition over inheritance' with an example."><summary><span class="qnum">206.</span> Explain 'favor composition over inheritance' with an example.</summary><div class="qa-answer">A Car could inherit Engine (wrong, Car isn't an Engine) — instead Car should HAS-A Engine member and delegate to it.</div></details><details class="qa-item" data-search="what is the difference between a weak reference and a strong reference (conceptually)?"><summary><span class="qnum">207.</span> What is the difference between a weak reference and a strong reference (conceptually)?</summary><div class="qa-answer">A strong reference (shared_ptr) keeps an object alive; a weak reference (weak_ptr) observes it without affecting its lifetime, avoiding cycles.</div></details><details class="qa-item" data-search="why can circular shared_ptr references cause leaks?"><summary><span class="qnum">208.</span> Why can circular shared_ptr references cause leaks?</summary><div class="qa-answer">Each object's ref count never reaches zero because they hold strong references to each other — break the cycle with a weak_ptr on one side.</div></details><details class="qa-item" data-search="what's the benefit of dependency inversion in testing?"><summary><span class="qnum">209.</span> What's the benefit of dependency inversion in testing?</summary><div class="qa-answer">Depending on interfaces lets you substitute mocks/stubs for real dependencies (e.g. a fake PaymentGateway) without touching production code.</div></details><details class="qa-item" data-search="how would you refactor a class that violates srp?"><summary><span class="qnum">210.</span> How would you refactor a class that violates SRP?</summary><div class="qa-answer">Identify its distinct responsibilities and extract each into its own class, then have the original delegate to them.</div></details><details class="qa-item" data-search="what's an example of the liskov substitution principle being violated?"><summary><span class="qnum">211.</span> What's an example of the Liskov Substitution Principle being violated?</summary><div class="qa-answer">Square extending Rectangle and overriding setWidth to also resize height, breaking callers that expect independent width/height.</div></details><details class="qa-item" data-search="why do interfaces have no state in classic oop?"><summary><span class="qnum">212.</span> Why do interfaces have no state in classic OOP?</summary><div class="qa-answer">Because they define only a behavioral contract — allowing any unrelated class to implement multiple interfaces without diamond-style state conflicts.</div></details><details class="qa-item" data-search="how does the observer pattern relate to real event systems (e.g. pub-sub)?"><summary><span class="qnum">213.</span> How does the Observer pattern relate to real event systems (e.g. pub-sub)?</summary><div class="qa-answer">It's the OOP-level version of pub-sub — subjects are publishers, observers are subscribers, decoupled via a notify interface.</div></details></div></section><section id="q-bolt" class="mainsection"><h2>⚡ 20 Advanced / Tricky Questions</h2><div class="qa-list"><details class="qa-item" data-search="can you call a virtual function from a constructor? what happens?"><summary><span class="qnum">214.</span> Can you call a virtual function from a constructor? What happens?</summary><div class="qa-answer">You can, but it won't dispatch polymorphically — during base construction the vtable still points to the base class's version since the derived part isn't constructed yet.</div></details><details class="qa-item" data-search="why can't a static function be virtual?"><summary><span class="qnum">215.</span> Why can't a static function be virtual?</summary><div class="qa-answer">Static functions have no associated object/vptr to look up in a vtable — virtual dispatch requires an instance.</div></details><details class="qa-item" data-search="what happens when you assign a derived object to a base object (not pointer/reference)?"><summary><span class="qnum">216.</span> What happens when you assign a derived object to a base object (not pointer/reference)?</summary><div class="qa-answer">Object slicing — only the base subobject is copied, derived-specific data is lost silently (no compiler error).</div></details><details class="qa-item" data-search="how does dynamic_cast work internally?"><summary><span class="qnum">217.</span> How does dynamic_cast work internally?</summary><div class="qa-answer">It uses RTTI (stored via the vtable) to check the actual object's type at runtime and returns nullptr (for pointers) or throws (for references) if the cast is invalid.</div></details><details class="qa-item" data-search="why does a class need at least one virtual function to use dynamic_cast/typeid meaningfully?"><summary><span class="qnum">218.</span> Why does a class need at least one virtual function to use dynamic_cast/typeid meaningfully?</summary><div class="qa-answer">RTTI info is attached to the vtable; without any virtual function, there's no vtable and thus no polymorphic type info to query at runtime.</div></details><details class="qa-item" data-search="what's the cost of virtual functions?"><summary><span class="qnum">219.</span> What's the cost of virtual functions?</summary><div class="qa-answer">An extra pointer per object (vptr) plus one indirection per virtual call — usually negligible but relevant in extremely hot paths.</div></details><details class="qa-item" data-search="explain constructor/destructor order in multiple inheritance."><summary><span class="qnum">220.</span> Explain constructor/destructor order in multiple inheritance.</summary><div class="qa-answer">Base classes are constructed in the order they're listed in the derived class declaration (not the initializer list order) and destroyed in exactly reverse order.</div></details><details class="qa-item" data-search="what is the 'most vexing parse' or similar object-slicing-adjacent c++ gotcha relevant to oop?"><summary><span class="qnum">221.</span> What is the 'most vexing parse' or similar object-slicing-adjacent C++ gotcha relevant to OOP?</summary><div class="qa-answer">Passing derived objects by value into functions expecting the base type silently slices them — always pass polymorphic types by pointer/reference.</div></details><details class="qa-item" data-search="why is make_shared preferred over shared_ptr(new t)?"><summary><span class="qnum">222.</span> Why is make_shared preferred over shared_ptr(new T)?</summary><div class="qa-answer">It allocates the object and control block in a single heap allocation, improving performance and exception safety.</div></details><details class="qa-item" data-search="how do you break a shared_ptr reference cycle?"><summary><span class="qnum">223.</span> How do you break a shared_ptr reference cycle?</summary><div class="qa-answer">Use weak_ptr on one side of the mutual relationship (e.g. child->parent) so the ref count can reach zero.</div></details><details class="qa-item" data-search="what's the difference between a pure virtual function with a body and one without?"><summary><span class="qnum">224.</span> What's the difference between a pure virtual function with a body and one without?</summary><div class="qa-answer">C++ allows a pure virtual function to still have a default implementation that derived classes can explicitly call via <code>Base::func()</code>, while still forcing overriding.</div></details><details class="qa-item" data-search="can an abstract class have a constructor?"><summary><span class="qnum">225.</span> Can an abstract class have a constructor?</summary><div class="qa-answer">Yes — it's used to initialize common base state when a concrete derived class is constructed, even though the abstract class itself can't be instantiated directly.</div></details><details class="qa-item" data-search="what is covariant return type in overriding?"><summary><span class="qnum">226.</span> What is covariant return type in overriding?</summary><div class="qa-answer">An overriding function may return a more derived pointer/reference type than the base's declared return type, as long as it's still a valid IS-A.</div></details><details class="qa-item" data-search="why should you avoid calling virtual functions in a destructor?"><summary><span class="qnum">227.</span> Why should you avoid calling virtual functions in a destructor?</summary><div class="qa-answer">Similar to constructors — during destruction the derived part is already torn down, so the call resolves to the current class's version, not any further-derived override.</div></details><details class="qa-item" data-search="what is the 'fragile base class' problem?"><summary><span class="qnum">228.</span> What is the 'fragile base class' problem?</summary><div class="qa-answer">Seemingly safe changes to a base class (e.g. adding a method) can unexpectedly break derived classes that relied on the base's exact prior behavior — an argument for composition.</div></details><details class="qa-item" data-search="why is lsp often the hardest solid principle to satisfy in practice?"><summary><span class="qnum">229.</span> Why is LSP often the hardest SOLID principle to satisfy in practice?</summary><div class="qa-answer">Because subtle behavioral contracts (preconditions/postconditions/invariants), not just method signatures, must be preserved — easy to violate without a compiler error.</div></details><details class="qa-item" data-search="how would you design a class to be thread-safe without exposing locking details to callers?"><summary><span class="qnum">230.</span> How would you design a class to be thread-safe without exposing locking details to callers?</summary><div class="qa-answer">Encapsulate the mutex as a private member and guard all public methods internally (e.g. RAII lock guards), so the public API stays simple and safe.</div></details><details class="qa-item" data-search="what is the difference between deep equality and reference equality, and how does it interact with oop design?"><summary><span class="qnum">231.</span> What is the difference between deep equality and reference equality, and how does it interact with OOP design?</summary><div class="qa-answer">Reference equality checks if two variables point to the same object; deep/value equality (often via an overloaded == or equals()) checks if their states match — classes should define which one is intended.</div></details><details class="qa-item" data-search="why might overusing design patterns hurt a design?"><summary><span class="qnum">232.</span> Why might overusing design patterns hurt a design?</summary><div class="qa-answer">Patterns add indirection/abstraction; applying them where the problem doesn't need that flexibility increases complexity without real benefit ('pattern for pattern's sake').</div></details><details class="qa-item" data-search="how do you decide between an abstract class and a strategy interface for varying behavior?"><summary><span class="qnum">233.</span> How do you decide between an abstract class and a strategy interface for varying behavior?</summary><div class="qa-answer">If subclasses share meaningful state/default logic and form a true IS-A hierarchy, use an abstract class; if the variation is a pluggable, swappable algorithm with no shared state, use a Strategy interface.</div></details></div></section><section id="q-design" class="mainsection"><h2>🔥 20 Practical Class-Design Questions</h2><div class="qa-list"><details class="qa-item" data-search="design a parking lot."><summary><span class="qnum">234.</span> Design a parking lot.</summary><div class="qa-answer">Composition of ParkingLot -> Floors -> Spots; polymorphic Spot/Vehicle types; Strategy for pricing; see full design above.</div></details><details class="qa-item" data-search="how would you model a library system?"><summary><span class="qnum">235.</span> How would you model a library system?</summary><div class="qa-answer">Separate Book (catalog metadata) from BookCopy (inventory item); Loan associates Member+Copy; see full design above.</div></details><details class="qa-item" data-search="what classes would you create for a chess game?"><summary><span class="qnum">236.</span> What classes would you create for a chess game?</summary><div class="qa-answer">Board, Square, abstract Piece with subclasses per piece type each implementing getValidMoves(), Game for turn/check logic.</div></details><details class="qa-item" data-search="where would you use inheritance in a vehicle rental system?"><summary><span class="qnum">237.</span> Where would you use inheritance in a vehicle rental system?</summary><div class="qa-answer">Vehicle as abstract base with Car/Bike/Truck subclasses differing in pricing/capacity — a genuine IS-A relationship.</div></details><details class="qa-item" data-search="would composition be better than inheritance for a car and engine?"><summary><span class="qnum">238.</span> Would composition be better than inheritance for a Car and Engine?</summary><div class="qa-answer">Yes — Car HAS-A Engine (composition); Car is not a kind of Engine, so inheritance would be a misuse of IS-A.</div></details><details class="qa-item" data-search="how would you make a payment system extensible to new payment methods?"><summary><span class="qnum">239.</span> How would you make a payment system extensible to new payment methods?</summary><div class="qa-answer">Define a PaymentMethod interface; each new method (UPI, BNPL) is a new class implementing it — zero changes to PaymentProcessor (OCP+DIP).</div></details><details class="qa-item" data-search="how would you design a notification system supporting multiple channels?"><summary><span class="qnum">240.</span> How would you design a notification system supporting multiple channels?</summary><div class="qa-answer">NotificationChannel interface with SMS/Email/Push implementations, Observer pattern to trigger delivery on events, user preferences filter channels.</div></details><details class="qa-item" data-search="design a file system's folder/file structure."><summary><span class="qnum">241.</span> Design a file system's folder/file structure.</summary><div class="qa-answer">Composite pattern — abstract FileSystemEntry with File (leaf) and Directory (composite holding children), enabling uniform recursive operations.</div></details><details class="qa-item" data-search="how would you design an elevator system for multiple elevators?"><summary><span class="qnum">242.</span> How would you design an elevator system for multiple elevators?</summary><div class="qa-answer">ElevatorController owns Elevators and delegates dispatch decisions to a pluggable SchedulingStrategy; each Elevator manages its own State.</div></details><details class="qa-item" data-search="design a vending machine's state handling."><summary><span class="qnum">243.</span> Design a vending machine's state handling.</summary><div class="qa-answer">State pattern — VendingMachineState interface with Idle/HasMoney/Dispensing/OutOfStock classes, each defining valid transitions.</div></details><details class="qa-item" data-search="how would you design seat booking to avoid double-booking?"><summary><span class="qnum">244.</span> How would you design seat booking to avoid double-booking?</summary><div class="qa-answer">Introduce a temporary HELD seat state with a TTL the instant a seat is selected, only becoming BOOKED on confirmed payment; release on timeout.</div></details><details class="qa-item" data-search="design a ride-sharing matching system."><summary><span class="qnum">245.</span> Design a ride-sharing matching system.</summary><div class="qa-answer">MatchingStrategy interface (NearestDriver, LeastETA) decoupled from Ride/FareCalculator, so the dispatch algorithm can evolve independently.</div></details><details class="qa-item" data-search="how would you design a banking system with multiple account types?"><summary><span class="qnum">246.</span> How would you design a banking system with multiple account types?</summary><div class="qa-answer">Account as abstract base with SavingsAccount/CurrentAccount subclasses; InterestStrategy for varying interest rules (OCP).</div></details><details class="qa-item" data-search="design a deck of cards to support multiple games."><summary><span class="qnum">247.</span> Design a deck of cards to support multiple games.</summary><div class="qa-answer">Deck/Card are game-agnostic value objects; a GameRules interface (Poker, Blackjack) is injected wherever hand evaluation is needed.</div></details><details class="qa-item" data-search="how would you extend a hotel booking system for seasonal pricing?"><summary><span class="qnum">248.</span> How would you extend a hotel booking system for seasonal pricing?</summary><div class="qa-answer">Introduce a PricingStrategy interface (SeasonalPricing, LastMinuteDiscount) that Hotel delegates to, with no change to Reservation logic.</div></details><details class="qa-item" data-search="what classes would you create for an atm?"><summary><span class="qnum">249.</span> What classes would you create for an ATM?</summary><div class="qa-answer">ATM (orchestrator), CardReader/Screen/CashDispenser (hardware), Transaction hierarchy (Withdrawal/Deposit/BalanceInquiry), and an ATMState machine.</div></details><details class="qa-item" data-search="how would you model a food delivery order lifecycle?"><summary><span class="qnum">250.</span> How would you model a food delivery order lifecycle?</summary><div class="qa-answer">Order HAS-A OrderStatus (state pattern: PLACED->ACCEPTED->...->DELIVERED), with Observers (customer/restaurant/agent) notified on each transition.</div></details><details class="qa-item" data-search="where would you apply the strategy pattern in a parking lot design?"><summary><span class="qnum">251.</span> Where would you apply the Strategy pattern in a parking lot design?</summary><div class="qa-answer">Pricing calculation — HourlyPricing / FlatRatePricing / WeekendPricing implementing a common PricingStrategy interface used by ExitGate.</div></details><details class="qa-item" data-search="how would you handle concurrency in a shared resource like a parking spot or elevator?"><summary><span class="qnum">252.</span> How would you handle concurrency in a shared resource like a parking spot or elevator?</summary><div class="qa-answer">Lock at the resource level (mutex/atomic compare-and-swap on spot/elevator assignment) so two requests can't claim the same resource simultaneously.</div></details><details class="qa-item" data-search="how do you decide which classes to create when given an ambiguous system to design?"><summary><span class="qnum">253.</span> How do you decide which classes to create when given an ambiguous system to design?</summary><div class="qa-answer">Follow the 10-step framework: clarify requirements first, extract nouns as classes and verbs as methods, then refine using SOLID and explicit relationship analysis rather than guessing structure upfront.</div></details></div></section><section id="final" class="mainsection"><h2>Last 15-Minute OOP Revision</h2><p class="section-sub">Read this block right before you walk in. Nothing new — just the highest-density recall of everything above.</p><div class="finalbox"><h3>Four Pillars — one line each</h3><ul><li><b>Encapsulation:</b> bundle data+methods, restrict access via private + getters/setters.</li><li><b>Abstraction:</b> expose essential features, hide implementation complexity (interfaces/abstract classes).</li><li><b>Inheritance:</b> IS-A reuse — Dog extends Animal.</li><li><b>Polymorphism:</b> same call, different behavior — compile-time (overload) vs runtime (override + virtual + vtable).</li></ul><h3>Critical Definitions</h3><ul><li>Class = blueprint. Object = instance with memory.</li><li>Abstract class = can't instantiate, has ≥1 pure virtual (<code>=0</code>). Interface = pure contract, no state.</li><li>Virtual function → vtable/vptr → runtime dispatch. Base destructor MUST be virtual for polymorphic deletion.</li><li>Deep copy = independent memory. Shallow copy = shared pointers (danger: double free).</li></ul><h3>Most Important C++ Concepts</h3><ul><li>Rule of 3/5: destructor + copy ctor + copy assign (+ move ctor + move assign).</li><li>unique_ptr = exclusive owner. shared_ptr = ref-counted. weak_ptr = breaks cycles.</li><li>RAII: resource lifetime tied to object scope; acquire in ctor, release in dtor.</li><li>override / final: compiler-checked overriding safety and lock-down.</li></ul><h3>Most Important Comparisons</h3><ul><li>Overload = compile-time, same class, different params. Override = runtime, base/derived, same signature, needs virtual.</li><li>Aggregation = weak HAS-A (part outlives whole). Composition = strong HAS-A (part dies with whole).</li><li>Abstract class: partial implementation + state, extend one. Interface: pure contract, implement many.</li></ul><h3>SOLID — one line each</h3><ul><li><b>S</b>RP: one reason to change.</li><li><b>O</b>CP: open for extension, closed for modification.</li><li><b>L</b>SP: subtypes must be substitutable for base.</li><li><b>I</b>SP: many small interfaces > one fat interface.</li><li><b>D</b>IP: depend on abstractions, not concretes.</li></ul><h3>Design Framework — 10 steps in one breath</h3><p>Clarify → Nouns→Classes → Verbs→Methods → Assign responsibilities → Relationships (IS-A/HAS-A) → Abstractions/Interfaces → Apply SOLID → Extensibility → Edge cases.</p><h3>Design Patterns — trigger words</h3><ul><li>One instance only → <b>Singleton</b>.</li><li>Hide which concrete class gets created → <b>Factory</b> / <b>Abstract Factory</b>.</li><li>Too many constructor params → <b>Builder</b>.</li><li>Swap algorithm at runtime → <b>Strategy</b>.</li><li>Notify many on change → <b>Observer</b>.</li><li>Incompatible interface → <b>Adapter</b>.</li><li>Add behavior without subclassing → <b>Decorator</b>.</li><li>Undo/queue/log actions → <b>Command</b>.</li><li>Shared algorithm skeleton, varying steps → <b>Template Method</b>.</li></ul><h3>Common Traps to Not Fall Into</h3><ul><li>Confusing encapsulation (access control) with abstraction (hiding complexity).</li><li>Forgetting <code>virtual</code> on base destructors when deleting via base pointer.</li><li>Using inheritance where composition fits better (no true IS-A).</li><li>Object slicing when passing/copying polymorphic types by value.</li><li>Treating diamond problem as a Java/C# issue — it's C++ multiple-inheritance specific.</li></ul></div><h3 style="margin-top:2rem">Common OOP Interview Traps</h3><ul><li>Reciting textbook definitions without a concrete example — always follow a definition with a one-line example.</li><li>Jumping straight to code in design questions instead of clarifying requirements first.</li><li>Using inheritance by default instead of asking 'is this really IS-A, or just code reuse (which composition solves better)?'</li><li>Not mentioning SOLID/extensibility unprompted at the end of a design answer.</li><li>Mixing up which pattern is which under pressure — anchor each to its trigger word (see above).</li></ul><h3>Key Takeaways</h3><ul><li>Every theory answer should be: definition → why it matters → one concrete example.</li><li>Every design answer should follow the same visible 10-step process every time — consistency reads as competence.</li><li>Interfaces/abstract classes are how you turn 'how would you make this extensible?' into a one-line answer: 'add a new class implementing the interface.'</li><li>When stuck, ask: is this IS-A (inheritance) or HAS-A (composition)? Is this varying behavior (Strategy) or varying object creation (Factory)?</li></ul><h3>Common Interview Angles</h3><ul><li>"Explain X" → theory pillar or C++ concept, want a crisp definition + example.</li><li>"Design a system for X" → practical round, want the 10-step framework narrated out loud.</li><li>"How would you make this extensible?" → want you to name the axis of variation and propose an interface/Strategy for it.</li><li>"Would you use inheritance or composition here?" → want you to test the IS-A relationship honestly, not default to inheritance.</li><li>"What's a tricky edge case?" → want concurrency, resource cleanup, or invalid-state handling called out proactively.</li></ul><div class="remember-line">REMEMBER: CLASS → OBJECT → RELATIONSHIP → BEHAVIOR</div></section><footer>Built for D. E. Shaw SDE interview prep · OOP theory + practical design · Use ⌘/Ctrl+F or the sidebar search</footer>
+</main>
+</div>
+<script>
+const searchInput = document.getElementById('search');
+searchInput.addEventListener('input', function(){
+  const q = this.value.trim().toLowerCase();
+  const cards = document.querySelectorAll('.card, .qa-item');
+  cards.forEach(el => {
+    const haystack = (el.getAttribute('data-search') || '') + ' ' + el.innerText.toLowerCase();
+    if(q === '' || haystack.toLowerCase().includes(q)){
+      el.classList.remove('hidden');
+    } else {
+      el.classList.add('hidden');
+    }
+  });
+  // hide sections with no visible cards when searching
+  document.querySelectorAll('.mainsection').forEach(sec => {
+    if(q === ''){ sec.classList.remove('hidden'); return; }
+    const visible = sec.querySelectorAll('.card:not(.hidden), .qa-item:not(.hidden)');
+    sec.classList.toggle('hidden', visible.length === 0 && sec.querySelectorAll('.card, .qa-item').length > 0);
+  });
+});
+</script>
+</body>
+</html>

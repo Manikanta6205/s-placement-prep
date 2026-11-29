@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D. E. Shaw SDE Interview &mdash; DBMS + SQL Cheat Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1220;
+  --bg-elev:#111a2e;
+  --bg-card:#0e1626;
+  --border:#1e2b45;
+  --text:#dbe4f5;
+  --text-dim:#8fa1c4;
+  --text-faint:#5c6d8f;
+  --fire:#ff6b5c;
+  --star:#ffd166;
+  --adv:#5ce1e6;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Nunito',sans-serif;
+  font-size:15px;
+  line-height:1.5;
+}
+h1,h2,h3,h4{
+  font-family:'Bebas Neue',cursive;
+  letter-spacing:0.03em;
+  font-weight:400;
+  margin:0 0 .3em 0;
+}
+code, .code, .lbl, .qtag{font-family:'Fira Code',monospace;}
+
+/* Layout */
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.sidebar{
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+  background:var(--bg-elev);
+  border-right:1px solid var(--border);
+  padding:20px 14px;
+}
+.sidebar h1{font-size:1.9rem;color:#fff;margin-bottom:2px}
+.sidebar .sub{color:var(--text-dim);font-size:.75rem;margin-bottom:16px;font-family:'Fira Code',monospace}
+.search-wrap{margin-bottom:16px}
+#search{
+  width:100%;padding:9px 10px;border-radius:6px;border:1px solid var(--border);
+  background:var(--bg-card);color:var(--text);font-family:'Fira Code',monospace;font-size:.8rem;
+}
+#search:focus{outline:2px solid var(--adv);outline-offset:1px}
+.nav-group{margin-bottom:4px}
+.nav-group summary{cursor:pointer;color:var(--text-dim);font-size:.72rem;font-family:'Fira Code',monospace;padding:6px 4px;user-select:none}
+.nav-group summary:hover{color:var(--text)}
+.sidebar nav a{
+  display:block;color:var(--text-dim);text-decoration:none;font-size:.82rem;
+  padding:5px 8px;border-radius:5px;margin:1px 0;
+}
+.sidebar nav a:hover{background:var(--bg-card);color:var(--text)}
+.sidebar nav a.fire-link{border-left:2px solid var(--fire)}
+.sidebar nav a.star-link{border-left:2px solid var(--star)}
+.sidebar nav a.adv-link{border-left:2px solid var(--adv)}
+
+.main{padding:26px 30px 80px;max-width:1300px}
+.intro{
+  background:linear-gradient(135deg,var(--bg-elev),var(--bg-card));
+  border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin-bottom:26px;
+}
+.intro h2{font-size:2rem;color:#fff}
+.intro p{color:var(--text-dim);margin:.2em 0}
+.intro .legend{display:flex;gap:16px;margin-top:10px;flex-wrap:wrap;font-size:.85rem}
+
+section.topic-section{margin-bottom:36px}
+section.topic-section > h2{
+  font-size:1.7rem;color:#fff;border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:16px;
+  display:flex;align-items:center;gap:10px;
+}
+section.topic-section > h2 .tag{font-family:'Fira Code',monospace;font-size:.7rem;color:var(--text-faint)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+
+.card{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-left:4px solid var(--accent,var(--fire));
+  border-radius:8px;
+  padding:14px 16px;
+}
+.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.card-head h3{font-size:1.25rem;color:#fff;margin:0}
+.badge{font-family:'Fira Code',monospace;font-size:.62rem;padding:3px 7px;border-radius:20px;white-space:nowrap;font-weight:600}
+.badge-fire{background:rgba(255,107,92,.15);color:var(--fire)}
+.badge-star{background:rgba(255,209,102,.15);color:var(--star)}
+.badge-adv{background:rgba(92,225,230,.15);color:var(--adv)}
+
+.blk{margin-top:10px}
+.lbl{display:block;font-size:.66rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.card p{margin:0 0 4px 0}
+.card p.def{color:#fff;font-weight:600}
+.card ul{margin:2px 0 0 18px;padding:0}
+.card ul li{margin-bottom:3px}
+.blk.followup{background:rgba(255,255,255,.03);border-radius:6px;padding:8px 10px}
+.blk.must{background:rgba(255,107,92,.06);border-radius:6px;padding:8px 10px}
+.blk.must ul{color:#fff}
+
+pre.code{
+  background:#060b16;border:1px solid var(--border);border-radius:6px;
+  padding:10px 12px;overflow-x:auto;font-size:.78rem;color:#8ee6a3;margin:2px 0 0 0;
+  white-space:pre-wrap;word-break:break-word;
+}
+code{background:#060b16;padding:1px 5px;border-radius:4px;font-size:.85em;color:#8ee6a3}
+
+/* comparison tables */
+.cmp{
+  background:var(--bg-card);border:1px solid var(--border);border-left:4px solid var(--accent,var(--star));
+  border-radius:8px;padding:12px 16px;margin-bottom:12px;
+}
+.cmp h4{font-size:1.1rem;color:#fff;margin-bottom:8px}
+.cmp table{width:100%;border-collapse:collapse;font-size:.82rem}
+.cmp th{
+  text-align:left;color:var(--text-faint);font-family:'Fira Code',monospace;font-size:.68rem;
+  text-transform:uppercase;padding:5px 8px;border-bottom:1px solid var(--border);
+}
+.cmp td{padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--text)}
+.cmp tr:last-child td{border-bottom:none}
+.cmp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px}
+
+/* Q&A */
+.qa-group{margin-bottom:22px}
+.qa-group h4{font-size:1.15rem;color:#fff;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.qa-group .count{font-family:'Fira Code',monospace;font-size:.7rem;color:var(--text-faint);font-weight:400}
+.qa-grid{display:grid;gap:8px}
+.qa-grid.cols-2{grid-template-columns:repeat(2,1fr)}
+.qa-grid.cols-1{grid-template-columns:1fr}
+.qa{background:var(--bg-card);border:1px solid var(--border);border-radius:7px;padding:9px 12px}
+.qa .q{color:#fff;font-weight:700;margin:0 0 3px 0;font-size:.85rem}
+.qa .a{color:var(--text-dim);margin:0;font-size:.83rem}
+
+/* final revision */
+.final-section{background:linear-gradient(160deg,#1a0f14,var(--bg-card));border:1px solid #3a1f24}
+.flow{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;
+  padding:18px;background:var(--bg);border-radius:8px;margin:14px 0;
+}
+.flow .step{background:var(--bg-card);border:1px solid var(--fire);color:#fff;padding:8px 14px;border-radius:20px;font-family:'Fira Code',monospace;font-size:.85rem}
+.flow .arrow{color:var(--fire);font-size:1.3rem}
+
+.trap{background:rgba(255,107,92,.08);border-left:4px solid var(--fire);border-radius:6px;padding:8px 12px;margin-bottom:6px;font-size:.85rem}
+
+details.collapser{margin-bottom:0}
+details.collapser>summary{
+  cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;
+}
+details.collapser>summary::-webkit-details-marker{display:none}
+details.collapser>summary::before{content:"▸";color:var(--text-faint);transition:transform .15s}
+details.collapser[open]>summary::before{transform:rotate(90deg)}
+
+.hidden{display:none !important}
+.no-results{color:var(--text-faint);text-align:center;padding:40px;font-family:'Fira Code',monospace;display:none}
+
+footer{text-align:center;color:var(--text-faint);font-size:.75rem;padding:30px 0;font-family:'Fira Code',monospace}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:relative;height:auto;top:auto;border-right:none;border-bottom:1px solid var(--border)}
+  .qa-grid.cols-2{grid-template-columns:1fr}
+  .main{padding:18px}
+}
+
+@media print{
+  .sidebar{display:none}
+  .app{display:block}
+  body{background:#fff;color:#111}
+  .card,.cmp,.qa,.intro{background:#f7f7f7;border-color:#ccc;color:#111;break-inside:avoid}
+  .card p.def, .card-head h3, .cmp h4{color:#111}
+  pre.code{background:#eee;color:#111}
+  code{background:#eee;color:#111}
+  a{color:#111}
+  .flow .step{border-color:#111;color:#111}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+<h1>DBMS+SQL</h1>
+<div class="sub">D.E.SHAW // SDE INTERVIEW</div>
+<div class="search-wrap">
+<input type="text" id="search" placeholder="Search topics, terms, SQL...">
+</div>
+<nav id="mainnav"><a href="#intro" class="fire-link">Start Here</a><a href="#dbms-fund" class="fire-link">DBMS Fundamentals</a><a href="#normalization" class="fire-link">Normalization</a><a href="#transactions" class="fire-link">Transactions &amp; ACID</a><a href="#concurrency" class="fire-link">Concurrency &amp; Locking</a><a href="#indexing" class="fire-link">Indexing</a><a href="#sql-fund" class="fire-link">SQL Fundamentals</a><a href="#window-fn" class="fire-link">Window Functions</a><a href="#sql-problems" class="fire-link">16 Core SQL Problems</a><a href="#comparisons" class="star-link">Comparison Tables</a><a href="#important" class="star-link">Important Topics</a><a href="#advanced" class="adv-link">Advanced Topics</a><a href="#qbank" class="star-link">Question Bank</a><a href="#sql-coding" class="star-link">30 SQL Coding Prompts</a><a href="#final" class="fire-link">Last 15-Min Revision</a></nav>
+</aside>
+<main class="main">
+<div class="intro searchable">
+<h2>D. E. Shaw SDE Interview &mdash; DBMS + SQL Revision Sheet</h2>
+<p>Built for verbal explanation under pressure: definitions, "why", internals, comparisons, and real scenarios &mdash; not textbook theory.</p>
+<div class="legend">
+<span><span class="badge badge-fire">🔥 CORE</span> asked almost every time</span>
+<span><span class="badge badge-star">⭐ IMPORTANT</span> commonly asked</span>
+<span><span class="badge badge-adv">⚡ ADVANCED</span> follow-up / tricky</span>
+</div>
+</div>
+<section id="dbms-fund" class="topic-section"><h2>DBMS Fundamentals <span class="tag">🔥 core terminology &amp; keys</span></h2><div class="grid"><article class="card card-fire searchable" style="--accent:#ff6b5c">
+<div class="card-head"><h3>DBMS &amp; RDBMS</h3><span class="badge badge-fire">🔥 CORE</span></div>
+<div class="blk"><span class="lbl">Define it in 2 lines</span><p class="def">A DBMS is software that stores, retrieves and manages data. An RDBMS is a DBMS that stores data in related tables using rows/columns and enforces schema + relationships.</p></div>
+<div class="blk"><span class="lbl">Explain it simply</span><p>Think of a DBMS as a filing cabinet system. An RDBMS is a specific, very organized cabinet where every drawer (table) has labeled folders (rows) that can reference folders in other drawers via a shared ID.</p></div>
+<div class="blk"><span class="lbl">Why is it needed?</span><p>Raw files (flat files) can't enforce structure, prevent duplicate/invalid data, or handle concurrent access safely. A DBMS centralizes control: consistency, security, concurrency, backup/recovery.</p></div>
+<div class="blk"><span class="lbl">What happens internally?</span><p>On a query, the DBMS engine parses SQL &rarr; optimizer picks an execution plan &rarr; storage engine fetches pages from disk/buffer pool &rarr; applies filters/joins &rarr; returns result set. The RDBMS additionally enforces constraints and relational integrity before a write commits.</p></div>
+<div class="blk"><span class="lbl">DBMS vs RDBMS</span><table><tr><th>DBMS</th><th>RDBMS</th></tr>
+<tr><td>Data can be stored as files, no forced structure</td><td>Data stored in tables (rows &amp; columns)</td></tr>
+<tr><td>No relationships between data sets</td><td>Relationships via keys (FK/PK)</td></tr>
+<tr><td>No ACID guarantee required</td><td>ACID guaranteed for transactions</td></tr>
+<tr><td>Example: file system, XML DB</td><td>Example: MySQL, PostgreSQL, Oracle</td></tr></table></div>
+<div class="blk"><span class="lbl">Real interview scenario</span><p>Interviewer: 'Why did you pick PostgreSQL over just storing JSON files?' Answer: relationships between users/orders need referential integrity, concurrent writes need transactions, and you need indexed fast lookups &mdash; a flat file gives none of that.</p></div>
+<div class="blk followup"><span class="lbl">Common follow-up</span><p><em>Q: Is MongoDB a DBMS?</em><br>A: Yes, it's a DBMS but not an RDBMS &mdash; it's a document-oriented NoSQL database; it doesn't enforce a fixed relational schema.</p></div>
+<div class="blk must"><span class="lbl">Must remember</span><ul><li>Every RDBMS is a DBMS, not vice versa.</li><li>RDBMS = tables + relationships + ACID.</li><li>SQL is the standard language to interact with an RDBMS.</li></ul></div>
+</article><article class="card card-fire searchable" style="--accent:#5ce1e6">
+<div class="card-head"><h3>Database Building Blocks (Table, Row, Column, Schema, Instance)</h3><span class="badge badge-fire">🔥 CORE</span></div>
+<div class="blk"><span class="lbl">Define it in 2 lines</span><p class="def">A <b>table</b> holds data in rows &amp; columns. A <b>row/tuple</b> is one record. A <b>column/attribute</b> is one field. A <b>schema</b> is the structural blueprint; an <b>instance</b> is the data in the DB at a given moment.</p></div>
+<div class="blk"><span class="lbl">Explain it simply</span><p>If a table is a spreadsheet: each row is one entry (e.g. one employee), each column is a property (name, salary). The schema is the empty spreadsheet template with column headers; the instance is that spreadsheet filled with today's actual data.</p></div>
+<div class="blk"><span class="lbl">Why is it needed?</span><p>Separating schema from instance lets the structure stay stable while data changes constantly &mdash; this is what allows migrations, versioning, and consistent validation of every row.</p></div>
+<div class="blk"><span class="lbl">What happens internally?</span><p>The schema is stored as metadata in the system catalog (information_schema / pg_catalog). Every INSERT is validated against this metadata (column types, constraints) before the row is physically written to a data page.</p></div>
+<div class="blk"><span class="lbl">Real interview scenario</span><p>Interviewer: 'If I add a new column with a NOT NULL constraint to a table with existing rows, what happens?' Answer: it fails unless you supply a DEFAULT, because every existing row instance must still satisfy the schema.</p></div>
+<div class="blk followup"><span class="lbl">Common follow-up</span><p><em>Q: What's the difference between schema and database?</em><br>A: A database can contain multiple schemas (namespaces) that logically group related tables, e.g. 'sales' schema and 'hr' schema in one Postgres database.</p></div>
+<div class="blk must"><span class="lbl">Must remember</span><ul><li>Schema = structure (design-time). Instance = data (run-time snapshot).</li><li>Row = record, Column = field, Table = collection of rows.</li></ul></div>
+</article><article class="card card-fire searchable" style="--accent:#ffd166">
+<div class="card-head"><h3>Keys: Primary, Candidate, Super, Foreign, Composite</h3><span class="badge badge-fire">🔥 CORE</span></div>
+<div class="blk"><span class="lbl">Define it in 2 lines</span><p class="def">A <b>candidate key</b> uniquely identifies a row minimally; the chosen one is the <b>primary key</b>. A <b>super key</b> is any set of columns that uniquely identifies a row (may have extra columns). A <b>foreign key</b> references another table's primary key. A <b>composite key</b> uses 2+ columns together as the key.</p></div>
+<div class="blk"><span class="lbl">Explain it simply</span><p>Imagine a classroom: roll number alone can identify a student (candidate key) and so can (roll number + name) but that's redundant (super key, not minimal). You pick roll number as the official ID card (primary key). If another table 'Marks' stores roll_number to link back to Student, that's a foreign key.</p></div>
+<div class="blk"><span class="lbl">Why is it needed?</span><p>Keys guarantee row uniqueness and let tables reference each other reliably instead of duplicating all their data everywhere &mdash; this is the backbone of relational integrity.</p></div>
+<div class="blk"><span class="lbl">What happens internally?</span><p>On INSERT/UPDATE, the engine checks a unique index backing the primary/candidate key (usually a B+Tree) for a duplicate before allowing the write; a foreign key insert checks the referenced table's index to confirm the parent row exists.</p></div>
+<div class="blk"><span class="lbl">Key Types Compared</span><table><tr><th>Key</th><th>Meaning</th></tr>
+<tr><td>Super key</td><td>Any column set that uniquely identifies a row (can have redundant columns)</td></tr>
+<tr><td>Candidate key</td><td>Minimal super key (no redundant column) &mdash; multiple can exist</td></tr>
+<tr><td>Primary key</td><td>The candidate key chosen as the main identifier; unique + NOT NULL</td></tr>
+<tr><td>Composite key</td><td>A key (candidate/primary) made of 2+ columns together</td></tr>
+<tr><td>Foreign key</td><td>Column(s) referencing another table's primary key; enforces referential integrity</td></tr></table></div>
+<div class="blk"><span class="lbl">Real interview scenario</span><p>Interviewer: 'Table Enrollment has (student_id, course_id) &mdash; neither alone is unique but together they are. What key is that?' Answer: a composite candidate key, likely also the primary key of Enrollment.</p></div>
+<div class="blk followup"><span class="lbl">Common follow-up</span><p><em>Q: Can a foreign key be NULL?</em><br>A: Yes &mdash; unless explicitly constrained NOT NULL, meaning the relationship is optional (e.g. an employee not yet assigned a manager).</p></div>
+<div class="blk must"><span class="lbl">Must remember</span><ul><li>Primary key = chosen candidate key + enforced uniqueness + NOT NULL.</li><li>A table can have many candidate keys but only one primary key.</li><li>Foreign key values must exist in the parent table (or be NULL).</li></ul></div>
+</article><article class="card card-fire searchable" style="--accent:#b98cff">
+<div class="card-head"><h3>Constraints</h3><span class="badge badge-fire">🔥 CORE</span></div>
+<div class="blk"><span class="lbl">Define it in 2 lines</span><p class="def">Constraints are rules enforced by the DBMS on column/table data to guarantee accuracy and integrity (e.g. NOT NULL, UNIQUE, CHECK, DEFAULT, PRIMARY KEY, FOREIGN KEY).</p></div>
+<div class="blk"><span class="lbl">Explain it simply</span><p>Constraints are bouncers at the door of a table &mdash; they reject any row trying to enter (INSERT) or change (UPDATE) that breaks the rule, before it's ever stored.</p></div>
+<div class="blk"><span class="lbl">Why is it needed?</span><p>Without constraints, invalid data (negative salary, duplicate emails, orphan foreign keys) can silently corrupt the database; enforcing rules at the DB layer protects data even if application code has bugs.</p></div>
+<div class="blk"><span class="lbl">What happens internally?</span><p>Constraint checks fire during the statement's execution, before the transaction is allowed to modify the actual data pages. Constraint violations raise an error and the statement (or transaction, if not caught) is rolled back.</p></div>
+<div class="blk"><span class="lbl">Real interview scenario</span><p>Interviewer: 'App has a bug allowing negative order quantity to slip through validation. How do you defend the DB?' Answer: add a CHECK (quantity &gt; 0) constraint at the DB level as a last line of defense.</p></div>
+<div class="blk followup"><span class="lbl">Common follow-up</span><p><em>Q: Difference between UNIQUE and PRIMARY KEY constraint?</em><br>A: PRIMARY KEY = UNIQUE + NOT NULL, and only one per table; UNIQUE allows one NULL (in most RDBMS) and a table can have several UNIQUE constraints.</p></div>
+<div class="blk must"><span class="lbl">Must remember</span><ul><li>Constraints = NOT NULL, UNIQUE, PRIMARY KEY, FOREIGN KEY, CHECK, DEFAULT.</li><li>Enforced at write-time, not read-time.</li></ul></div>
+</article></div></section><section id="normalization" class="topic-section"><h2>Normalization <span class="tag">🔥 1NF &rarr; BCNF, dependencies</span></h2><div class="grid"><article class="card card-fire searchable" style="--accent:#7ee787">
+<div class="card-head"><h3>Functional Dependency &amp; Anomalies</h3><span class="badge badge-fire">🔥 CORE</span></div>
+<div class="blk"><span class="lbl">Define it in 2 lines</span><p class="def">A functional dependency A &rarr; B means the value of column A determines the value of column B. Unnormalized tables with FDs mixed together cause insertion, update, and deletion anomalies.</p></div>
+<div class="blk"><span class="lbl">Explain it simply</span><p>If you know a student's roll_number, you always know their name &mdash; roll_number &rarr; name. If that dependency lives in a table also storing course info, you'll repeat the student's name for every course row &mdash; that's redundancy waiting to cause bugs.</p></div>
+<div class="blk"><span class="lbl">Why is it needed?</span><p>Anomalies happen because unrelated facts are crammed into one table. Update anomaly: change the name in one row but forget another duplicate row &mdash; now data is inconsistent. Insert anomaly: can't add a student with no course yet. Delete anomaly: deleting the last course row for a student deletes the student's info too.</p></div>
+<div class="blk"><span class="lbl">What happens internally?</span><p>The DBMS itself doesn't 'detect' FDs automatically &mdash; the schema designer identifies FDs during normalization and restructures tables so each table represents one FD-driven fact, then enforces it with keys/constraints.</p></div>
+<div class="blk"><span class="lbl">Real interview scenario</span><p>Interviewer: 'Table (student_id, student_name, course_id, course_name) &mdash; what's wrong?' Answer: student_name repeats per course (redundancy), and deleting a student's only course row loses their name (delete anomaly) &mdash; split into Student and Course tables.</p></div>
+<div class="blk followup"><span class="lbl">Common follow-up</span><p><em>Q: What is a trivial functional dependency?</em><br>A: A &rarr; B where B is a subset of A, e.g. (student_id, name) &rarr; student_id &mdash; always true, doesn't tell you anything new.</p></div>
+<div class="blk must"><span class="lbl">Must remember</span><ul><li>Anomalies = Insertion, Update, Deletion problems from redundant data.</li><li>Normalization exists to remove these by isolating functional dependencies into separate tables.</li></ul></div>
+</article><article class="card card-fire searchable" style="--accent:#ff9ecb">
+<div class="card-head"><h3>1NF, 2NF, 3NF</h3><span class="badge badge-fire">🔥 CORE</span></div>
+<div class="blk"><span class="lbl">Define it in 2 lines</span><p class="def">1NF: atomic values, no repeating groups. 2NF: 1NF + no partial dependency (non-key column depends on the whole composite key, not part of it). 3NF: 2NF + no transitive dependency (non-key column doesn't depend on another non-key column).</p></div>
+<div class="blk"><span class="lbl">Explain it simply</span><p>1NF = each cell has one value (no comma-separated lists in a cell). 2NF matters only with a composite key: every other column must need the FULL key, not just half of it. 3NF: no column should depend on another 'regular' column instead of the key &mdash; e.g. dept_name shouldn't sit in Employee table depending on dept_id, which itself just sits there depending on emp_id.</p></div>
+<div class="blk"><span class="lbl">Why is it needed?</span><p>Each level removes a specific kind of redundancy/anomaly risk: 1NF fixes multi-valued cells, 2NF fixes redundancy from partial keys, 3NF fixes redundancy from indirect (chained) dependencies.</p></div>
+<div class="blk"><span class="lbl">What happens internally?</span><p>There's no runtime 'internal mechanism' &mdash; normalization is a design-time decomposition process: you split one table into multiple tables connected by foreign keys until each satisfies the target normal form, verified by checking FDs against the key.</p></div>
+<div class="blk"><span class="lbl">Partial vs Transitive Dependency</span><table><tr><th>Term</th><th>Meaning</th><th>Fixed by</th></tr>
+<tr><td>Partial dependency</td><td>Non-key column depends on part of a composite key</td><td>2NF</td></tr>
+<tr><td>Transitive dependency</td><td>Non-key column depends on another non-key column</td><td>3NF</td></tr></table></div>
+<div class="blk"><span class="lbl">Real interview scenario</span><p>Interviewer: 'Table (order_id, product_id, product_name, qty) with PK (order_id, product_id) &mdash; product_name depends only on product_id, not the full key. Which NF is violated?' Answer: 2NF &mdash; partial dependency; move product_name to a Product table.</p></div>
+<div class="blk followup"><span class="lbl">Common follow-up</span><p><em>Q: Give a 3NF violation example.</em><br>A: Employee(emp_id, dept_id, dept_name) &mdash; dept_name depends on dept_id (non-key), a transitive dependency; move dept_name into a Department table.</p></div>
+<div class="blk must"><span class="lbl">Must remember</span><ul><li>1NF &rarr; atomic values.</li><li>2NF &rarr; no partial dependency (only relevant for composite keys).</li><li>3NF &rarr; no transitive dependency.</li></ul></div>
+</article><article class="card card-fire searchable" style="--accent:#ff6b5c">
+<div class="card-head"><h3>BCNF (Boyce-Codd Normal Form)</h3><span class="badge badge-fire">🔥 CORE</span></div>
+<div class="blk"><span class="lbl">Define it in 2 lines</span><p class="def">BCNF is a stricter version of 3NF: for every functional dependency A &rarr; B, A must be a super key. It fixes anomalies 3NF misses when a table has multiple overlapping candidate keys.</p></div>
+<div class="blk"><span class="lbl">Explain it simply</span><p>3NF allows a rare edge case where a non-prime attribute can still determine part of a key. BCNF says: no exceptions &mdash; the left side of every dependency has to be capable of identifying the whole row by itself.</p></div>
+<div class="blk"><span class="lbl">Why is it needed?</span><p>Some real tables pass 3NF but still have redundancy caused by overlapping candidate keys; BCNF removes that last bit of anomaly risk, at the cost of sometimes needing more decomposition (and occasionally losing the ability to enforce some FDs by joins alone).</p></div>
+<div class="blk"><span class="lbl">What happens internally?</span><p>Same as other normal forms: a design-time check &mdash; for each FD in the table, verify the determinant is a super key using the schema's declared/derived candidate keys; if not, split the table.</p></div>
+<div class="blk"><span class="lbl">Real interview scenario</span><p>Interviewer classic: Table (student, course, instructor) where each instructor teaches only one course, but a course can have multiple instructors: (student, course) &rarr; instructor and instructor &rarr; course both hold, causing redundancy that 3NF wouldn't necessarily catch &mdash; BCNF forces decomposition.</p></div>
+<div class="blk followup"><span class="lbl">Common follow-up</span><p><em>Q: Is BCNF always achievable without losing information?</em><br>A: Not always &mdash; BCNF decomposition can be dependency-losing (you may need extra joins/constraints to re-check a dependency), unlike 3NF which always preserves dependencies.</p></div>
+<div class="blk must"><span class="lbl">Must remember</span><ul><li>BCNF: determinant of every FD must be a super key.</li><li>Stricter than 3NF, mainly matters with multiple overlapping candidate keys.</li><li>Most real-world designs stop at 3NF; BCNF is asked as a 'gotcha' theory question.</li></ul></div>
+</article><article class="card card-fire searchable" style="--accent:#5ce1e6">
+<div class="card-head"><h3>Normalization vs Denormalization</h3><span class="badge badge-fire">🔥 CORE</span></div>
+<div class="blk"><span class="lbl">Define it in 2 lines</span><p class="def">Normalization splits data into related tables to remove redundancy and anomalies. Denormalization intentionally merges/duplicates data back for read performance, trading some redundancy for fewer joins.</p></div>
+<div class="blk"><span class="lbl">Explain it simply</span><p>Normalization = organizing your closet so each item has exactly one home (easy to update, no duplicates). Denormalization = keeping a duplicate 'go bag' with copies of frequently needed items so you don't have to search the whole closet every time (faster access, but you must keep both copies in sync).</p></div>
+<div class="blk"><span class="lbl">Why is it needed?</span><p>Normalization protects write consistency; but heavy joins across many normalized tables can be slow for read-heavy systems (analytics, dashboards) &mdash; denormalization pre-computes/pre-joins data to serve reads fast.</p></div>
+<div class="blk"><span class="lbl">What happens internally?</span><p>Denormalization is applied by adding redundant columns (e.g. storing customer_name in Orders too) or materialized/summary tables refreshed on write or on a schedule, trading storage + update complexity for read speed.</p></div>
+<div class="blk"><span class="lbl">Normalization vs Denormalization</span><table><tr><th>Normalization</th><th>Denormalization</th></tr>
+<tr><td>Removes redundancy</td><td>Introduces controlled redundancy</td></tr>
+<tr><td>Optimized for writes/consistency</td><td>Optimized for read speed</td></tr>
+<tr><td>More joins needed</td><td>Fewer joins needed</td></tr>
+<tr><td>Used in OLTP systems</td><td>Used in OLAP / reporting / caching layers</td></tr></table></div>
+<div class="blk"><span class="lbl">Real interview scenario</span><p>Interviewer: 'Your dashboard query joins 6 tables and is slow. What do you do?' Answer: consider a denormalized reporting table or materialized view refreshed periodically, since dashboards read far more than they write.</p></div>
+<div class="blk followup"><span class="lbl">Common follow-up</span><p><em>Q: Does denormalization break ACID?</em><br>A: Not inherently, but it raises the risk of inconsistency if the duplicated copies aren't updated together &mdash; often handled via triggers, application logic, or async jobs.</p></div>
+<div class="blk must"><span class="lbl">Must remember</span><ul><li>Normalize for OLTP correctness, denormalize for OLAP/read speed.</li><li>Denormalization is a deliberate tradeoff, not a mistake.</li></ul></div>
+</article></div></section><section id="transactions" class="topic-section"><h2>Transactions &amp; ACID <span class="tag">🔥 the interview favorite</span></h2><div class="grid"><article class="card card-fire searchable" style="--accent:#ffd166">
+<div class="card-head"><h3>Transactions &amp; ACID</h3><span class="badge badge-fire">🔥 CORE</span></div>
+<div class="blk"><span class="lbl">Define it in 2 lines</span><p class="def">A transaction is a sequence of operations executed as a single logical unit &mdash; either all succeed (COMMIT) or none do (ROLLBACK). ACID = Atomicity, Consistency, Isolation, Durability &mdash; the guarantees a transaction gives.</p></div>
+<div class="blk"><span class="lbl">Explain it simply</span><p>Think of a bank transfer: debit account A, credit account B. Both must happen together or not at all &mdash; that 'together' guarantee is a transaction. ACID is the contract the DB makes so this transfer is always safe even if the power fails midway or two transfers happen at once.</p></div>
+<div class="blk"><span class="lbl">Why is it needed?</span><p>Without transactions, a crash or concurrent access mid-operation could leave data half-updated (e.g. money deducted from A but never added to B) &mdash; ACID prevents this class of bugs entirely at the DB layer.</p></div>
+<div class="blk"><span class="lbl">What happens internally?</span><p>On BEGIN, the DB starts tracking changes (often via a write-ahead log/WAL). Each statement's changes are written to the log before touching data pages. On COMMIT, the log is flushed to durable storage and changes become permanent; on ROLLBACK, the log is used to undo any applied changes.</p></div>
+<div class="blk"><span class="lbl">ACID Breakdown</span><table><tr><th>Property</th><th>Guarantees</th></tr>
+<tr><td>Atomicity</td><td>All operations in a transaction succeed, or none do</td></tr>
+<tr><td>Consistency</td><td>DB moves from one valid state to another (constraints always hold)</td></tr>
+<tr><td>Isolation</td><td>Concurrent transactions don't interfere with each other's intermediate state</td></tr>
+<tr><td>Durability</td><td>Once committed, data survives crashes/power loss</td></tr></table></div>
+<div class="blk"><span class="lbl">Real interview scenario</span><p>Interviewer: 'Server crashes right after COMMIT is issued but before the app gets a response &mdash; is the transfer safe?' Answer: yes, if the DB confirmed durability (WAL flushed), the transaction is permanent regardless of what happens next; the app should re-check state on reconnect, not assume failure.</p></div>
+<div class="blk followup"><span class="lbl">Common follow-up</span><p><em>Q: What guarantees Durability physically?</em><br>A: The write-ahead log (and/or fsync to disk) &mdash; committed data is flushed to non-volatile storage before acknowledging the commit.</p></div>
+<div class="blk must"><span class="lbl">Must remember</span><ul><li>ACID = Atomicity, Consistency, Isolation, Durability.</li><li>COMMIT makes changes permanent; ROLLBACK undoes an in-progress transaction.</li><li>WAL (write-ahead log) is the typical mechanism behind Atomicity + Durability.</li></ul></div>
+</article></div></section><section id="concurrency" class="topic-section"><h2>Concurrency &amp; Locking <span class="tag">🔥 isolation, locks, MVCC</span></h2><div class="grid"><article class="card card-fire searchable" style="--accent:#b98cff">
+<div class="card-head"><h3>Concurrency Problems (Dirty Read, Non-repeatable Read, Phantom Read, Lost Update)</h3><span class="badge badge-fire">🔥 CORE</span></div>
+<div class="blk"><span class="lbl">Define it in 2 lines</span><p class="def">These are anomalies from multiple transactions running at once without full isolation. Dirty read: reading uncommitted data. Non-repeatable read: same row gives different values within one transaction. Phantom read: same query returns different row sets. Lost update: one transaction's write silently overwrites another's.</p></div>
+<div class="blk"><span class="lbl">Explain it simply</span><p>Dirty read = trusting a rumor before it's confirmed. Non-repeatable read = asking the same question twice in one conversation and getting two different answers because someone changed the fact in between. Phantom read = counting people in a room, someone new walks in, and you count again mid-conversation and get a different total. Lost update = two people editing the same doc and one save silently erases the other's change.</p></div>
+<div class="blk"><span class="lbl">Why is it needed?</span><p>These anomalies exist because concurrency (multiple transactions in parallel) improves throughput, but raw parallel access to shared data can corrupt correctness &mdash; hence isolation levels exist to trade off performance vs correctness.</p></div>
+<div class="blk"><span class="lbl">What happens internally?</span><p>The DB uses locks, MVCC snapshots, or version checks to decide what one transaction can see of another's uncommitted or newly committed changes; the isolation level configures how strict this visibility rule is.</p></div>
+<div class="blk"><span class="lbl">Real interview scenario</span><p>Interviewer: 'Two people book the last seat on a flight at the same time and both succeed &mdash; what happened?' Answer: a lost update / race condition &mdash; both reads happened before either write, so neither transaction saw the other's change; needs proper locking or a conditional update.</p></div>
+<div class="blk followup"><span class="lbl">Common follow-up</span><p><em>Q: Which anomaly does REPEATABLE READ still allow?</em><br>A: Phantom reads (in the strict theoretical definition; some DBs like InnoDB additionally guard against phantoms via gap locks at this level).</p></div>
+<div class="blk must"><span class="lbl">Must remember</span><ul><li>Dirty read = uncommitted data leaks across transactions.</li><li>Non-repeatable read = same row changes value mid-transaction.</li><li>Phantom read = new/removed rows change a result set mid-transaction.</li></ul></div>
+</article><article class="card card-fire searchable" style="--accent:#7ee787">
+<div class="card-head"><h3>Isolation Levels</h3><span class="badge badge-fire">🔥 CORE</span></div>
+<div class="blk"><span class="lbl">Define it in 2 lines</span><p class="def">Isolation levels define how much one transaction is shielded from the effects of concurrent ones. From weakest to strongest: Read Uncommitted, Read Committed, Repeatable Read, Serializable.</p></div>
+<div class="blk"><span class="lbl">Explain it simply</span><p>It's a dial between speed and safety. Read Uncommitted = see everything happening live, fast but risky. Serializable = act as if transactions ran one after another, safest but slowest.</p></div>
+<div class="blk"><span class="lbl">Why is it needed?</span><p>Different applications need different tradeoffs &mdash; a dashboard showing approximate live counts can tolerate dirty reads for speed; a banking ledger needs Serializable to guarantee correctness even under heavy concurrency.</p></div>
+<div class="blk"><span class="lbl">What happens internally?</span><p>Implemented via locking (shared/exclusive locks held longer at higher levels) and/or MVCC (each transaction sees a consistent snapshot). Higher isolation = more locking/version-checking overhead = less concurrency throughput.</p></div>
+<div class="blk"><span class="lbl">Isolation Levels vs Anomalies Prevented</span><table><tr><th>Level</th><th>Dirty Read</th><th>Non-repeatable</th><th>Phantom</th></tr>
+<tr><td>Read Uncommitted</td><td>Possible</td><td>Possible</td><td>Possible</td></tr>
+<tr><td>Read Committed</td><td>Prevented</td><td>Possible</td><td>Possible</td></tr>
+<tr><td>Repeatable Read</td><td>Prevented</td><td>Prevented</td><td>Possible*</td></tr>
+<tr><td>Serializable</td><td>Prevented</td><td>Prevented</td><td>Prevented</td></tr></table>
+<p style="font-size:.75rem;color:var(--text-faint);margin-top:6px">*InnoDB's Repeatable Read also blocks phantoms via gap locks &mdash; a common tricky follow-up.</p></div>
+<div class="blk"><span class="lbl">Real interview scenario</span><p>Interviewer: 'What's Postgres's/MySQL's default isolation level?' Answer: PostgreSQL defaults to Read Committed; MySQL InnoDB defaults to Repeatable Read.</p></div>
+<div class="blk followup"><span class="lbl">Common follow-up</span><p><em>Q: Why not always use Serializable?</em><br>A: It kills throughput under contention &mdash; more locking/aborts/retries &mdash; so it's reserved for correctness-critical paths like financial transfers.</p></div>
+<div class="blk must"><span class="lbl">Must remember</span><ul><li>Order: Read Uncommitted < Read Committed < Repeatable Read < Serializable.</li><li>Higher isolation = more safety, less concurrency.</li><li>Know your target DB's default (commonly asked).</li></ul></div>
+</article><article class="card card-fire searchable" style="--accent:#ff9ecb">
+<div class="card-head"><h3>Locks: Shared vs Exclusive, Deadlocks, Two-Phase Locking</h3><span class="badge badge-fire">🔥 CORE</span></div>
+<div class="blk"><span class="lbl">Define it in 2 lines</span><p class="def">A shared (S) lock allows concurrent reads but blocks writes; an exclusive (X) lock blocks all other access. A deadlock is a cycle of transactions each waiting on a lock the other holds. Two-Phase Locking (2PL) is a protocol: acquire all locks first (growing phase), release only after (shrinking phase) &mdash; guarantees serializability.</p></div>
+<div class="blk"><span class="lbl">Explain it simply</span><p>S-lock = 'many people can read this book at once, nobody can rewrite it now.' X-lock = 'I've taken this book away, nobody else can even peek.' Deadlock = two people each holding a book the other wants, both refusing to let go &mdash; a standoff. 2PL = a rule that says once you start giving back books, you can't ask for a new one &mdash; keeps things orderly.</p></div>
+<div class="blk"><span class="lbl">Why is it needed?</span><p>Locks prevent conflicting concurrent access (write-write or read-write conflicts) that would violate isolation; 2PL is needed because releasing and reacquiring locks mid-transaction can allow non-serializable interleavings.</p></div>
+<div class="blk"><span class="lbl">What happens internally?</span><p>The lock manager maintains a lock table; transactions request S/X locks per resource before touching it. Deadlocks are handled by a wait-for graph &mdash; the DB detects cycles periodically and aborts one transaction (the 'victim') to break the cycle, or uses timeouts.</p></div>
+<div class="blk"><span class="lbl">Shared vs Exclusive Lock</span><table><tr><th>Shared (S)</th><th>Exclusive (X)</th></tr>
+<tr><td>Multiple transactions can hold it together</td><td>Only one transaction can hold it</td></tr>
+<tr><td>Used for reads</td><td>Used for writes (insert/update/delete)</td></tr>
+<tr><td>Compatible with other S locks</td><td>Incompatible with any other lock</td></tr></table></div>
+<div class="blk"><span class="lbl">Real interview scenario</span><p>Interviewer: 'Transaction A locks row 1 then wants row 2; Transaction B locks row 2 then wants row 1 &mdash; what happens?' Answer: classic deadlock; the DB's deadlock detector picks a victim (often the one with less work done) and rolls it back, returning an error the app should retry.</p></div>
+<div class="blk followup"><span class="lbl">Common follow-up</span><p><em>Q: How do you avoid deadlocks in application code?</em><br>A: Always acquire locks/access resources in a consistent global order across all transactions, keep transactions short, and retry on deadlock error.</p></div>
+<div class="blk must"><span class="lbl">Must remember</span><ul><li>S-lock = shared for reads, X-lock = exclusive for writes.</li><li>Deadlock = circular wait; broken by aborting a victim transaction.</li><li>2PL guarantees serializability via a strict growing/shrinking lock phase.</li></ul></div>
+</article><article class="card card-fire searchable" style="--accent:#ff6b5c">
+<div class="card-head"><h3>MVCC (Multi-Version Concurrency Control) Basics</h3><span class="badge badge-fire">🔥 CORE</span></div>
+<div class="blk"><span class="lbl">Define it in 2 lines</span><p class="def">MVCC lets readers and writers work without blocking each other by keeping multiple versions of a row; each transaction sees a consistent snapshot as of its start (or statement) time instead of taking read locks.</p></div>
+<div class="blk"><span class="lbl">Explain it simply</span><p>Instead of one shared photo album that people fight over, MVCC hands everyone their own timestamped copy of the photo at the moment they started looking &mdash; writers can add new photos without anyone's copy suddenly changing mid-view.</p></div>
+<div class="blk"><span class="lbl">Why is it needed?</span><p>Classic locking makes readers block writers and vice versa, hurting throughput. MVCC lets reads never block writes (and often vice versa), which is why Postgres, MySQL/InnoDB and Oracle all use it under the hood.</p></div>
+<div class="blk"><span class="lbl">What happens internally?</span><p>On UPDATE/DELETE, the engine doesn't overwrite the row in place immediately visible to everyone &mdash; it creates a new row version (Postgres) or keeps old versions in an undo log (InnoDB/Oracle), tagged with transaction/commit IDs. Each transaction's reads are filtered to only the version visible per its snapshot; old versions are cleaned up later (e.g. Postgres VACUUM).</p></div>
+<div class="blk"><span class="lbl">Real interview scenario</span><p>Interviewer: 'If MVCC means readers never block writers, why can I still get a phantom read at Repeatable Read?' Answer: because your snapshot was taken at transaction start, but a Serializable check for write-write conflicts among concurrent snapshots is what's still missing at RR &mdash; MVCC handles read consistency, not full serializability by itself.</p></div>
+<div class="blk followup"><span class="lbl">Common follow-up</span><p><em>Q: What causes Postgres table bloat and needs VACUUM?</em><br>A: Old row versions from MVCC that are no longer visible to any transaction but haven't been physically reclaimed yet.</p></div>
+<div class="blk must"><span class="lbl">Must remember</span><ul><li>MVCC = readers see a snapshot, don't block writers.</li><li>Old versions must be cleaned up (VACUUM in Postgres, undo logs in InnoDB).</li><li>Used by Postgres, MySQL/InnoDB, Oracle, SQL Server (Snapshot Isolation).</li></ul></div>
+</article></div></section><section id="indexing" class="topic-section"><h2>Indexing <span class="tag">🔥 B+Tree, clustered vs non-clustered</span></h2><div class="grid"><article class="card card-fire searchable" style="--accent:#5ce1e6">
+<div class="card-head"><h3>Indexes: What &amp; Why</h3><span class="badge badge-fire">🔥 CORE</span></div>
+<div class="blk"><span class="lbl">Define it in 2 lines</span><p class="def">An index is an auxiliary data structure (usually a B+Tree) built on one or more columns that lets the DB find rows without scanning the whole table, at the cost of extra storage and slower writes.</p></div>
+<div class="blk"><span class="lbl">Explain it simply</span><p>An index is like a book's index page &mdash; instead of reading every page to find 'MVCC', you jump straight to page 42. The tradeoff: maintaining that index page takes extra effort every time the book's content changes.</p></div>
+<div class="blk"><span class="lbl">Why is it needed?</span><p>Without an index, every WHERE/JOIN/ORDER BY on a large table requires a full table scan &mdash; O(n) cost per query. Indexes bring common lookups down to roughly O(log n).</p></div>
+<div class="blk"><span class="lbl">What happens internally?</span><p>Indexes are typically stored as a separate B+Tree structure mapping key values to row locations (row pointers or, for clustered indexes, the actual row). On every INSERT/UPDATE/DELETE, all relevant indexes must also be updated, which is why indexes speed up reads but slow down writes.</p></div>
+<div class="blk"><span class="lbl">Real interview scenario</span><p>Interviewer: 'Query on a 10M-row table is slow, WHERE email = ?. What do you do?' Answer: check if there's an index on email; if not, add one &mdash; turns an O(n) scan into an O(log n) lookup.</p></div>
+<div class="blk followup"><span class="lbl">Common follow-up</span><p><em>Q: Does adding more indexes always help?</em><br>A: No &mdash; each index adds write overhead and storage; over-indexing a write-heavy table can hurt overall performance.</p></div>
+<div class="blk must"><span class="lbl">Must remember</span><ul><li>Indexes trade write speed + storage for read speed.</li><li>Default structure: B+Tree (also Hash, GIN/GiST for special cases).</li><li>Index the columns you filter/join/sort by often.</li></ul></div>
+</article><article class="card card-fire searchable" style="--accent:#ffd166">
+<div class="card-head"><h3>Clustered vs Non-Clustered Index</h3><span class="badge badge-fire">🔥 CORE</span></div>
+<div class="blk"><span class="lbl">Define it in 2 lines</span><p class="def">A clustered index determines the physical storage order of table rows (only one per table). A non-clustered index is a separate structure holding key values + pointers back to the actual row (many allowed per table).</p></div>
+<div class="blk"><span class="lbl">Explain it simply</span><p>Clustered index = the phone book itself, physically sorted by last name &mdash; there's only one physical order possible. Non-clustered index = a separate sticky-note index sorted by first name that tells you which physical page to flip to.</p></div>
+<div class="blk"><span class="lbl">Why is it needed?</span><p>You often need to search on more than one column efficiently, but a table's rows can only be physically sorted one way &mdash; so non-clustered indexes let you add fast lookup paths on other columns without re-sorting the table.</p></div>
+<div class="blk"><span class="lbl">What happens internally?</span><p>Clustered: leaf nodes of the B+Tree ARE the actual data rows. Non-clustered: leaf nodes store the indexed value + a pointer (row ID, or the clustering key in InnoDB) &mdash; so a non-clustered index lookup often needs a second hop ('bookmark lookup') to fetch the full row unless it's a covering index.</p></div>
+<div class="blk"><span class="lbl">Clustered vs Non-Clustered</span><table><tr><th>Clustered</th><th>Non-Clustered</th></tr>
+<tr><td>One per table</td><td>Multiple per table</td></tr>
+<tr><td>Data physically sorted by this key</td><td>Separate structure, points back to data</td></tr>
+<tr><td>Faster range scans on that key</td><td>Extra lookup hop unless covering index</td></tr>
+<tr><td>Usually the primary key by default</td><td>Created explicitly on other columns</td></tr></table></div>
+<div class="blk"><span class="lbl">Real interview scenario</span><p>Interviewer: 'Your primary key is an auto-increment id but you always query by email &mdash; what do you add?' Answer: a non-clustered (secondary) index on email; the clustered index stays on id for insert efficiency.</p></div>
+<div class="blk followup"><span class="lbl">Common follow-up</span><p><em>Q: What is a covering index?</em><br>A: A non-clustered index that includes all columns a query needs, so the engine never has to hop back to the actual row &mdash; pure index-only scan.</p></div>
+<div class="blk must"><span class="lbl">Must remember</span><ul><li>Only one clustered index per table (it IS the data order).</li><li>Non-clustered index = pointer structure, can have several.</li><li>Clustered index range scans are fastest since data is physically contiguous.</li></ul></div>
+</article><article class="card card-fire searchable" style="--accent:#b98cff">
+<div class="card-head"><h3>B-Tree vs B+Tree, Selectivity &amp; Cardinality</h3><span class="badge badge-fire">🔥 CORE</span></div>
+<div class="blk"><span class="lbl">Define it in 2 lines</span><p class="def">A B-Tree stores keys and data pointers at every node. A B+Tree stores data pointers only at leaf nodes (internal nodes hold keys for navigation), and leaves are linked for fast range scans. Selectivity = fraction of rows matching a value (lower = more selective/better for indexing); cardinality = number of distinct values in a column.</p></div>
+<div class="blk"><span class="lbl">Explain it simply</span><p>B+Tree is like a library card catalog where all actual book locations are listed only in the bottom drawer, and those bottom drawers are chained together so you can slide from one to the next for a range search. Cardinality = how many unique flavors of ice cream exist; selectivity = how rare picking one particular flavor is out of all orders.</p></div>
+<div class="blk"><span class="lbl">Why is it needed?</span><p>B+Trees are preferred by most RDBMS because linked leaves make range queries (BETWEEN, &gt;, ORDER BY) fast with sequential leaf traversal, and keeping data only at leaves lets more keys fit per internal node (fewer disk I/Os to traverse). High-cardinality, high-selectivity columns benefit most from indexing.</p></div>
+<div class="blk"><span class="lbl">What happens internally?</span><p>Internal B+Tree nodes are kept in memory/cache as much as possible; traversal from root to leaf is O(log n) disk page reads, then leaf pointers are followed sequentially for ranges. The optimizer estimates selectivity from column statistics to decide index vs full scan.</p></div>
+<div class="blk"><span class="lbl">B-Tree vs B+Tree</span><table><tr><th>B-Tree</th><th>B+Tree</th></tr>
+<tr><td>Data at all nodes</td><td>Data only at leaf nodes</td></tr>
+<tr><td>No linked leaves</td><td>Leaves linked &mdash; fast range scans</td></tr>
+<tr><td>Fewer keys per node</td><td>More keys per node &mdash; shallower tree</td></tr></table></div>
+<div class="blk"><span class="lbl">Real interview scenario</span><p>Interviewer: 'You add an index on gender (only 2 values). Does it help?' Answer: rarely &mdash; low cardinality/low selectivity means the optimizer often prefers a full scan anyway since the index doesn't narrow results much.</p></div>
+<div class="blk followup"><span class="lbl">Common follow-up</span><p><em>Q: Why do RDBMS engines almost universally choose B+Tree over B-Tree?</em><br>A: Range queries and ORDER BY are extremely common in SQL, and B+Tree's linked-leaf structure makes those fast and sequential on disk.</p></div>
+<div class="blk must"><span class="lbl">Must remember</span><ul><li>B+Tree = data only at leaves, leaves linked &mdash; industry standard.</li><li>High cardinality + high selectivity = index helps a lot.</li><li>Low cardinality columns (boolean, gender) rarely benefit from a plain index.</li></ul></div>
+</article><article class="card card-fire searchable" style="--accent:#7ee787">
+<div class="card-head"><h3>Composite Index &amp; When Indexes Hurt</h3><span class="badge badge-fire">🔥 CORE</span></div>
+<div class="blk"><span class="lbl">Define it in 2 lines</span><p class="def">A composite index is built on multiple columns together, ordered left-to-right; it can only be used efficiently if the query filters on a left-prefix of that column order. Indexes hurt when tables are write-heavy, columns have low cardinality, or too many unused indexes exist.</p></div>
+<div class="blk"><span class="lbl">Explain it simply</span><p>A composite index on (last_name, first_name) is like a phone book sorted first by last name, then first name within it. You can quickly find 'Smith' or 'Smith, John', but you can't efficiently jump straight to all 'John's, because the book isn't sorted by first name globally.</p></div>
+<div class="blk"><span class="lbl">Why is it needed?</span><p>Composite indexes support common multi-column filter patterns (e.g. WHERE dept_id = ? AND status = ?) in a single index lookup instead of two separate index scans merged together. But every extra index adds write cost (every INSERT/UPDATE/DELETE updates all relevant indexes) and storage &mdash; so indexing everything backfires.</p></div>
+<div class="blk"><span class="lbl">What happens internally?</span><p>On query planning, the optimizer checks if the WHERE/ORDER BY columns match a left-prefix of a composite index's column order; if the query only filters on the second column of a composite index, that index generally can't be used for seeking (only a full index scan, if at all).</p></div>
+<div class="blk"><span class="lbl">When an Index Helps vs Hurts</span><table><tr><th>Helps</th><th>Hurts</th></tr>
+<tr><td>Read-heavy tables</td><td>Write-heavy tables (extra index maintenance)</td></tr>
+<tr><td>High selectivity columns</td><td>Low cardinality columns</td></tr>
+<tr><td>Columns used in WHERE/JOIN/ORDER BY</td><td>Columns rarely queried</td></tr>
+<tr><td>Left-prefix match in composite index</td><td>Query filters only on non-leading composite column</td></tr></table></div>
+<div class="blk"><span class="lbl">Real interview scenario</span><p>Interviewer: 'You have an index on (a, b) but your query is WHERE b = 5 with no filter on a &mdash; does the index help?' Answer: generally no for an equality seek, since b isn't the leading column; the optimizer likely does a full scan or full index scan unless a separate index on b exists.</p></div>
+<div class="blk followup"><span class="lbl">Common follow-up</span><p><em>Q: Order columns in a composite index how?</em><br>A: Put the most selective / most frequently filtered-alone column first (leftmost), matching common query patterns.</p></div>
+<div class="blk must"><span class="lbl">Must remember</span><ul><li>Composite index usable only via left-prefix match.</li><li>Every index speeds reads but slows writes &mdash; don't over-index.</li><li>Column order in a composite index matters a lot.</li></ul></div>
+</article></div></section><section id="sql-fund" class="topic-section"><h2>SQL Fundamentals <span class="tag">🔥 clauses, joins, subqueries</span></h2><div class="grid"><article class="card card-fire searchable" style="--accent:#ff9ecb">
+<div class="card-head"><h3>SQL Query Anatomy &amp; Logical Execution Order</h3><span class="badge badge-fire">🔥 CORE</span></div>
+<div class="blk"><span class="lbl">Define it in 2 lines</span><p class="def">A SQL SELECT is written as SELECT...FROM...WHERE...GROUP BY...HAVING...ORDER BY, but the DB logically executes it in a different order: FROM &rarr; WHERE &rarr; GROUP BY &rarr; HAVING &rarr; SELECT &rarr; ORDER BY &rarr; LIMIT.</p></div>
+<div class="blk"><span class="lbl">Explain it simply</span><p>You write the sentence in English word order, but the DB 'reads' it more like: first gather the raw table(s), filter rows, group them, filter groups, pick columns, then sort, then trim. That's why you can't use a SELECT alias in WHERE, but you can in ORDER BY.</p></div>
+<div class="blk"><span class="lbl">Why is it needed?</span><p>Understanding logical order explains 'weird' SQL rules: WHERE can't reference an aggregate (aggregates aren't computed yet at that stage) &mdash; you need HAVING for that, which runs after GROUP BY.</p></div>
+<div class="blk"><span class="lbl">What happens internally?</span><p>The optimizer doesn't necessarily execute in this literal order physically (it rewrites into an execution plan with joins, filters pushed down, etc.), but the *logical/semantic* order above determines what's valid to reference where, and what the final correct result must be.</p></div>
+<div class="blk"><span class="lbl">Logical Execution Order</span><table><tr><th>Step</th><th>Clause</th></tr>
+<tr><td>1</td><td>FROM (+ JOINs)</td></tr><tr><td>2</td><td>WHERE</td></tr>
+<tr><td>3</td><td>GROUP BY</td></tr><tr><td>4</td><td>HAVING</td></tr>
+<tr><td>5</td><td>SELECT</td></tr><tr><td>6</td><td>ORDER BY</td></tr><tr><td>7</td><td>LIMIT/OFFSET</td></tr></table></div>
+<div class="blk"><span class="lbl">Real interview scenario</span><p>Interviewer: 'Why does WHERE salary &gt; AVG(salary) fail but HAVING salary &gt; AVG(salary) after GROUP BY works?' Answer: WHERE runs before aggregation exists; aggregates are only available after GROUP BY, which HAVING runs after.</p></div>
+<div class="blk followup"><span class="lbl">Common follow-up</span><p><em>Q: Can you use a column alias defined in SELECT, inside WHERE?</em><br>A: No in most RDBMS &mdash; WHERE executes before SELECT logically, so the alias doesn't exist yet; you can reuse it in ORDER BY or HAVING (dialect-dependent) since those run later.</p></div>
+<div class="blk must"><span class="lbl">Must remember</span><ul><li>Logical order: FROM &rarr; WHERE &rarr; GROUP BY &rarr; HAVING &rarr; SELECT &rarr; ORDER BY &rarr; LIMIT.</li><li>WHERE filters rows before grouping; HAVING filters groups after.</li></ul></div>
+</article><article class="card card-fire searchable" style="--accent:#ff6b5c">
+<div class="card-head"><h3>JOINs (INNER, LEFT, RIGHT, FULL, SELF)</h3><span class="badge badge-fire">🔥 CORE</span></div>
+<div class="blk"><span class="lbl">Define it in 2 lines</span><p class="def">A JOIN combines rows from two+ tables based on a related column. INNER: only matching rows. LEFT: all left rows + matches (NULL if none). RIGHT: all right rows + matches. FULL: all rows from both, matched where possible. SELF: a table joined to itself.</p></div>
+<div class="blk"><span class="lbl">Explain it simply</span><p>Imagine two guest lists, Employees and Departments. INNER JOIN = only people whose department actually exists in both lists. LEFT JOIN = every employee, even ones with no department yet (blank department shown). SELF JOIN = comparing employees to their own managers, who are also employees in the same table.</p></div>
+<div class="blk"><span class="lbl">Why is it needed?</span><p>Real data is normalized across tables (see Normalization) &mdash; JOINs are how you reconstruct the full picture (e.g. employee + their department name) without duplicating data everywhere.</p></div>
+<div class="blk"><span class="lbl">What happens internally?</span><p>The optimizer picks a join algorithm &mdash; nested loop join (good for small tables / indexed lookups), hash join (build a hash table on the smaller side, good for large unsorted sets), or merge join (both sides pre-sorted on the join key) &mdash; based on table size, indexes, and statistics.</p></div>
+<div class="blk"><span class="lbl">JOIN Types</span><table><tr><th>Join</th><th>Result</th></tr>
+<tr><td>INNER JOIN</td><td>Only rows matching in both tables</td></tr>
+<tr><td>LEFT JOIN</td><td>All left rows + matched right (NULL if no match)</td></tr>
+<tr><td>RIGHT JOIN</td><td>All right rows + matched left (NULL if no match)</td></tr>
+<tr><td>FULL JOIN</td><td>All rows from both, NULLs where no match</td></tr>
+<tr><td>SELF JOIN</td><td>Table joined with itself (e.g. employee-manager)</td></tr></table></div>
+<div class="blk"><span class="lbl">Real interview scenario</span><p>Interviewer: 'Find employees with no manager assigned, using employee(emp_id, manager_id).' Answer: SELF JOIN with LEFT JOIN, filter WHERE manager_id IS NULL, or WHERE the joined manager row is NULL.</p></div>
+<div class="blk followup"><span class="lbl">Common follow-up</span><p><em>Q: What's the difference between JOIN ... ON and WHERE for filtering a LEFT JOIN?</em><br>A: A condition on the right table in ON is applied during the join (preserving unmatched left rows as NULL); the same condition in WHERE is applied after, which can turn the LEFT JOIN into an effective INNER JOIN by discarding NULL rows.</p></div>
+<div class="blk must"><span class="lbl">Must remember</span><ul><li>INNER = intersection, LEFT/RIGHT = one side kept fully, FULL = union of both.</li><li>SELF JOIN needs table aliases to distinguish the two 'copies'.</li><li>MySQL has no native FULL JOIN &mdash; simulate with LEFT JOIN UNION RIGHT JOIN.</li></ul></div>
+</article><article class="card card-fire searchable" style="--accent:#5ce1e6">
+<div class="card-head"><h3>Subqueries, EXISTS, IN, NULL Handling</h3><span class="badge badge-fire">🔥 CORE</span></div>
+<div class="blk"><span class="lbl">Define it in 2 lines</span><p class="def">A subquery is a query nested inside another. EXISTS checks if a subquery returns any row (fast short-circuit, ignores NULLs cleanly). IN checks membership in a list/subquery result. NULL means 'unknown/absent' &mdash; comparisons with NULL never return TRUE, so you need IS NULL / COALESCE.</p></div>
+<div class="blk"><span class="lbl">Explain it simply</span><p>EXISTS is like asking a bouncer 'is anyone on the guest list at all?' &mdash; stops looking the moment it finds one match. IN is handing the bouncer a full printed list to check your name against. NULL is an empty box &mdash; asking 'is the box equal to itself?' with = doesn't work; you have to ask 'is this box empty?' (IS NULL).</p></div>
+<div class="blk"><span class="lbl">Why is it needed?</span><p>These tools let you express 'rows related to another query's result' without manually joining and deduplicating, and correctly handle the reality that real-world data has missing values (NULL) that plain equality can't express.</p></div>
+<div class="blk"><span class="lbl">What happens internally?</span><p>EXISTS typically short-circuits at the first matching row found by the subquery (often via a semi-join plan) &mdash; efficient even on large subquery result sets. IN materializes/compares against the full list, and critically, IN with a subquery containing NULLs can produce surprising 'no rows' results with NOT IN, because NULL breaks the negative comparison logic.</p></div>
+<div class="blk"><span class="lbl">EXISTS vs IN vs NULL Pitfall</span><table><tr><th>Case</th><th>Behavior</th></tr>
+<tr><td>EXISTS (subquery)</td><td>TRUE if subquery returns &ge;1 row; NULL-safe</td></tr>
+<tr><td>col IN (subquery)</td><td>Membership check; can misbehave with NULLs on NOT IN</td></tr>
+<tr><td>NOT IN (subquery with NULL)</td><td>Returns ZERO rows if subquery has any NULL &mdash; classic bug</td></tr>
+<tr><td>col = NULL</td><td>Always UNKNOWN (never TRUE) &mdash; use IS NULL</td></tr></table></div>
+<div class="blk"><span class="lbl">Real interview scenario</span><p>Interviewer: 'Your NOT IN query to find customers with no orders returns zero rows even though it should return some. Why?' Answer: the subquery's order.customer_id column probably contains a NULL, which poisons NOT IN entirely &mdash; use NOT EXISTS instead.</p></div>
+<div class="blk followup"><span class="lbl">Common follow-up</span><p><em>Q: Why prefer NOT EXISTS over NOT IN?</em><br>A: NOT EXISTS is NULL-safe and usually just as fast or faster (semi-join/anti-join plan); NOT IN silently breaks if the subquery result contains any NULL.</p></div>
+<div class="blk must"><span class="lbl">Must remember</span><ul><li>NOT IN + NULL in subquery = silently wrong (zero rows). Prefer NOT EXISTS.</li><li>NULL is never equal to anything, even NULL &mdash; use IS NULL / IS NOT NULL.</li><li>COALESCE(col, default) substitutes a value when a column is NULL.</li></ul></div>
+</article></div></section><section id="window-fn" class="topic-section"><h2>Window Functions <span class="tag">🔥 OVER, PARTITION BY, LAG/LEAD</span></h2><div class="grid"><article class="card card-fire searchable" style="--accent:#ffd166">
+<div class="card-head"><h3>Window Functions (OVER, PARTITION BY, ROW_NUMBER, RANK, DENSE_RANK, LAG/LEAD)</h3><span class="badge badge-fire">🔥 CORE</span></div>
+<div class="blk"><span class="lbl">Define it in 2 lines</span><p class="def">Window functions compute a value across a set of related rows ('window') without collapsing them into one row, unlike GROUP BY. OVER() defines the window; PARTITION BY splits it into groups; ROW_NUMBER/RANK/DENSE_RANK number rows; LAG/LEAD access a prior/next row's value.</p></div>
+<div class="blk"><span class="lbl">Explain it simply</span><p>GROUP BY is like merging all students in a class into one summary row (average grade). A window function is like giving every student their own row, but also whispering in their ear 'you're ranked 3rd in your class' &mdash; the detail rows survive, plus extra context.</p></div>
+<div class="blk"><span class="lbl">Why is it needed?</span><p>You often need both the detail row AND an aggregate/rank relative to a group in the same result &mdash; e.g. 'each employee's salary AND their rank within their department.' Window functions do this in one pass without a self-join.</p></div>
+<div class="blk"><span class="lbl">What happens internally?</span><p>The engine partitions rows per PARTITION BY key, sorts each partition per ORDER BY inside OVER(), then computes the function (running total, rank, offset lookup) as it streams through each partition &mdash; typically implemented as a separate execution step after the main row set is produced, often needing a sort unless an index already provides the order.</p></div>
+<div class="blk"><span class="lbl">RANK vs DENSE_RANK vs ROW_NUMBER</span><table><tr><th>Function</th><th>Ties behavior</th><th>Example ranks for (100,90,90,80)</th></tr>
+<tr><td>ROW_NUMBER</td><td>Always unique, arbitrary among ties</td><td>1,2,3,4</td></tr>
+<tr><td>RANK</td><td>Ties share rank, gap after</td><td>1,2,2,4</td></tr>
+<tr><td>DENSE_RANK</td><td>Ties share rank, no gap</td><td>1,2,2,3</td></tr></table></div>
+<div class="blk"><span class="lbl">Real interview scenario</span><p>Interviewer: 'Get the 2nd highest salary per department, without a correlated subquery.' Answer: use DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) in a CTE, then filter rank = 2.</p></div>
+<div class="blk followup"><span class="lbl">Common follow-up</span><p><em>Q: Difference between LAG and a self-join to get the previous row?</em><br>A: LAG is simpler and typically faster &mdash; it's computed in one ordered pass instead of joining the table to itself and matching rows manually.</p></div>
+<div class="blk must"><span class="lbl">Must remember</span><ul><li>PARTITION BY = 'GROUP BY that keeps all rows'.</li><li>ROW_NUMBER = no ties, RANK = ties + gap, DENSE_RANK = ties + no gap.</li><li>LAG/LEAD read a previous/next row's value without a self-join.</li></ul></div>
+</article></div></section><section id="sql-problems" class="topic-section"><h2>16 Core SQL Interview Problems <span class="tag">🔥 practice these until automatic</span></h2><div class="grid"><article class="card card-sql searchable" style="--accent:#7ee787">
+<div class="card-head"><h3>Second Highest Salary</h3><span class="badge badge-fire">🔥 SQL</span></div>
+<div class="blk"><span class="lbl">Problem</span><p>Find the second highest distinct salary from Employee(id, salary).</p></div>
+<div class="blk"><span class="lbl">Approach</span><p>Get distinct salaries, sort descending, skip the first one. OFFSET/LIMIT or DENSE_RANK both work; handle the 'no second value exists' case by returning NULL.</p></div>
+<div class="blk"><span class="lbl">Query</span><pre class="code">SELECT MAX(salary) AS second_highest
+FROM Employee
+WHERE salary &lt; (SELECT MAX(salary) FROM Employee);</pre></div>
+<div class="blk"><span class="lbl">Why it works</span><p>The subquery finds the true max; the outer query finds the max of everything strictly below it &mdash; which by definition is the second highest, and naturally returns NULL if there's no second value.</p></div>
+<div class="blk"><span class="lbl">Alternative</span><p>SELECT DISTINCT salary FROM Employee ORDER BY salary DESC LIMIT 1 OFFSET 1 &mdash; simpler, but doesn't return NULL cleanly if there's no second row (returns empty set instead).</p></div>
+<div class="blk followup"><span class="lbl">Follow-up</span><p><em>What if salaries can tie? The MAX/WHERE approach still correctly skips ALL rows equal to the top salary, giving the next distinct value.</em></p></div>
+</article><article class="card card-sql searchable" style="--accent:#ff9ecb">
+<div class="card-head"><h3>Nth Highest Salary</h3><span class="badge badge-fire">🔥 SQL</span></div>
+<div class="blk"><span class="lbl">Problem</span><p>Generalize to the Nth highest distinct salary, N given as a parameter.</p></div>
+<div class="blk"><span class="lbl">Approach</span><p>Use DENSE_RANK() so ties don't skip a rank number, then filter WHERE rnk = N. This handles duplicate salary values correctly (unlike ROW_NUMBER).</p></div>
+<div class="blk"><span class="lbl">Query</span><pre class="code">WITH ranked AS (
+  SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk
+  FROM Employee
+)
+SELECT DISTINCT salary FROM ranked WHERE rnk = N;</pre></div>
+<div class="blk"><span class="lbl">Why it works</span><p>DENSE_RANK() gives every distinct salary value a rank with no gaps, so rank N always refers to the Nth distinct value regardless of how many people tie at each level.</p></div>
+<div class="blk"><span class="lbl">Alternative</span><p>MySQL &lt; 8.0 (no window functions) needs a correlated subquery: SELECT DISTINCT salary FROM Employee e1 WHERE N-1 = (SELECT COUNT(DISTINCT salary) FROM Employee e2 WHERE e2.salary &gt; e1.salary).</p></div>
+<div class="blk followup"><span class="lbl">Follow-up</span><p><em>Why DENSE_RANK and not ROW_NUMBER here? ROW_NUMBER would treat tied salaries as different ranks, making 'Nth highest' ambiguous/wrong when duplicates exist.</em></p></div>
+</article><article class="card card-sql searchable" style="--accent:#ff6b5c">
+<div class="card-head"><h3>Highest Salary Per Department</h3><span class="badge badge-fire">🔥 SQL</span></div>
+<div class="blk"><span class="lbl">Problem</span><p>For Employee(id, name, salary, dept_id), find the highest-paid employee(s) in each department.</p></div>
+<div class="blk"><span class="lbl">Approach</span><p>Compute the max salary per department, then join back to get the full employee row(s) &mdash; or use RANK()/DENSE_RANK() partitioned by department and filter rank = 1.</p></div>
+<div class="blk"><span class="lbl">Query</span><pre class="code">SELECT e.*
+FROM Employee e
+JOIN (
+  SELECT dept_id, MAX(salary) AS max_sal
+  FROM Employee
+  GROUP BY dept_id
+) m ON e.dept_id = m.dept_id AND e.salary = m.max_sal;</pre></div>
+<div class="blk"><span class="lbl">Why it works</span><p>The inner query collapses each department to its max salary; joining back on both dept_id and that max salary naturally returns every employee who achieves it (handles ties automatically, unlike LIMIT 1 per group).</p></div>
+<div class="blk"><span class="lbl">Alternative</span><p>Window function version: SELECT * FROM (SELECT *, RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) rnk FROM Employee) t WHERE rnk = 1 &mdash; cleaner and avoids a self-join.</p></div>
+<div class="blk followup"><span class="lbl">Follow-up</span><p><em>How would you get the top earner even if ties should only return ONE row? Switch RANK() to ROW_NUMBER() so ties are broken arbitrarily (or by a tiebreaker column).</em></p></div>
+</article><article class="card card-sql searchable" style="--accent:#5ce1e6">
+<div class="card-head"><h3>Top 3 Salaries Per Department</h3><span class="badge badge-fire">🔥 SQL</span></div>
+<div class="blk"><span class="lbl">Problem</span><p>Extend the previous problem: return the top 3 distinct salaries in each department.</p></div>
+<div class="blk"><span class="lbl">Approach</span><p>Same window-function pattern as before, but filter rank &le; 3 instead of = 1. Use DENSE_RANK if 'top 3 distinct salary levels' is meant, or ROW_NUMBER if 'top 3 employee rows' is meant.</p></div>
+<div class="blk"><span class="lbl">Query</span><pre class="code">SELECT *
+FROM (
+  SELECT e.*, DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rnk
+  FROM Employee e
+) t
+WHERE rnk &lt;= 3;</pre></div>
+<div class="blk"><span class="lbl">Why it works</span><p>DENSE_RANK partitions by department (resets ranking per department) and orders by salary descending; keeping rows with rank 1, 2, or 3 gives the top three distinct salary tiers per department, including everyone tied at those tiers.</p></div>
+<div class="blk"><span class="lbl">Alternative</span><p>If the interviewer wants exactly 3 rows per department regardless of ties, use ROW_NUMBER() instead of DENSE_RANK() (arbitrary tie-breaking) or add a deterministic secondary ORDER BY (e.g. employee_id) as a tiebreaker.</p></div>
+<div class="blk followup"><span class="lbl">Follow-up</span><p><em>This is the classic 'Top-N per group' pattern &mdash; expect it to reappear disguised as 'latest 3 orders per customer' etc.</em></p></div>
+</article><article class="card card-sql searchable" style="--accent:#ffd166">
+<div class="card-head"><h3>Employees Earning Above Department Average</h3><span class="badge badge-fire">🔥 SQL</span></div>
+<div class="blk"><span class="lbl">Problem</span><p>List employees whose salary is greater than their own department's average salary.</p></div>
+<div class="blk"><span class="lbl">Approach</span><p>Compute average salary per department, then compare each employee's salary against their department's average &mdash; either with a correlated subquery or a window function.</p></div>
+<div class="blk"><span class="lbl">Query</span><pre class="code">SELECT e.*
+FROM Employee e
+WHERE e.salary &gt; (
+  SELECT AVG(salary) FROM Employee e2 WHERE e2.dept_id = e.dept_id
+);</pre></div>
+<div class="blk"><span class="lbl">Why it works</span><p>The correlated subquery recomputes the average scoped to just that employee's department for every outer row, so the comparison is always against the right peer group, not the whole company.</p></div>
+<div class="blk"><span class="lbl">Alternative</span><p>Window function alternative avoids recomputation per row: SELECT * FROM (SELECT *, AVG(salary) OVER (PARTITION BY dept_id) AS dept_avg FROM Employee) t WHERE salary &gt; dept_avg &mdash; usually more efficient on large tables.</p></div>
+<div class="blk followup"><span class="lbl">Follow-up</span><p><em>Why might the window-function version be faster here? The correlated subquery re-scans/re-aggregates per outer row (potentially O(n&sup2;)-ish without a good index), while the window function computes each partition's average once in a single pass.</em></p></div>
+</article><article class="card card-sql searchable" style="--accent:#b98cff">
+<div class="card-head"><h3>Find Duplicate Rows</h3><span class="badge badge-fire">🔥 SQL</span></div>
+<div class="blk"><span class="lbl">Problem</span><p>Given Employee(id, email), find email values that appear more than once.</p></div>
+<div class="blk"><span class="lbl">Approach</span><p>GROUP BY the column(s) that define a 'duplicate', then filter with HAVING COUNT(*) &gt; 1 &mdash; the classic use case HAVING exists for.</p></div>
+<div class="blk"><span class="lbl">Query</span><pre class="code">SELECT email, COUNT(*) AS cnt
+FROM Employee
+GROUP BY email
+HAVING COUNT(*) &gt; 1;</pre></div>
+<div class="blk"><span class="lbl">Why it works</span><p>GROUP BY collapses all rows sharing the same email into one group with a count; HAVING then filters on that aggregate (COUNT), which WHERE cannot do since aggregates don't exist until after grouping.</p></div>
+<div class="blk"><span class="lbl">Alternative</span><p>To get the actual duplicate ROWS (not just the email value), join back: SELECT e.* FROM Employee e JOIN (above query) d ON e.email = d.email.</p></div>
+<div class="blk followup"><span class="lbl">Follow-up</span><p><em>How would you find duplicates based on multiple columns (e.g. same name AND same dept)? GROUP BY name, dept_id instead of a single column.</em></p></div>
+</article><article class="card card-sql searchable" style="--accent:#7ee787">
+<div class="card-head"><h3>Remove Duplicate Rows</h3><span class="badge badge-fire">🔥 SQL</span></div>
+<div class="blk"><span class="lbl">Problem</span><p>Delete duplicate rows in Employee(id, email), keeping only one row per email (e.g. the lowest id).</p></div>
+<div class="blk"><span class="lbl">Approach</span><p>Identify the row(s) to KEEP per duplicate group (e.g. MIN(id)), then delete everything else with the same email that isn't that kept row.</p></div>
+<div class="blk"><span class="lbl">Query</span><pre class="code">DELETE FROM Employee
+WHERE id NOT IN (
+  SELECT MIN(id) FROM Employee GROUP BY email
+);</pre></div>
+<div class="blk"><span class="lbl">Why it works</span><p>The subquery picks exactly one survivor id per email group (the smallest id); the outer DELETE removes every row whose id isn't one of those chosen survivors, leaving one row per email.</p></div>
+<div class="blk"><span class="lbl">Alternative</span><p>On MySQL, a self-join delete is common: DELETE e1 FROM Employee e1 JOIN Employee e2 ON e1.email = e2.email AND e1.id &gt; e2.id; &mdash; deletes any row that has a lower-id duplicate.</p></div>
+<div class="blk followup"><span class="lbl">Follow-up</span><p><em>Why not use NOT IN carelessly here? It's safe in this case because MIN(id) can never be NULL (ids aren't nullable) &mdash; but always double-check the subquery column can't contain NULL before using NOT IN.</em></p></div>
+</article><article class="card card-sql searchable" style="--accent:#ff9ecb">
+<div class="card-head"><h3>Customers With No Orders</h3><span class="badge badge-fire">🔥 SQL</span></div>
+<div class="blk"><span class="lbl">Problem</span><p>Given Customer(id, name) and Orders(id, customer_id), find customers who have never placed an order.</p></div>
+<div class="blk"><span class="lbl">Approach</span><p>Classic anti-join pattern: LEFT JOIN Customer to Orders and keep only rows where no match exists, or use NOT EXISTS.</p></div>
+<div class="blk"><span class="lbl">Query</span><pre class="code">SELECT c.*
+FROM Customer c
+LEFT JOIN Orders o ON c.id = o.customer_id
+WHERE o.id IS NULL;</pre></div>
+<div class="blk"><span class="lbl">Why it works</span><p>LEFT JOIN keeps every customer row even with no matching order (filling order columns with NULL); filtering WHERE o.id IS NULL isolates exactly the customers that had no match at all.</p></div>
+<div class="blk"><span class="lbl">Alternative</span><p>NOT EXISTS version (often preferred, NULL-safe, sometimes faster): SELECT * FROM Customer c WHERE NOT EXISTS (SELECT 1 FROM Orders o WHERE o.customer_id = c.id).</p></div>
+<div class="blk followup"><span class="lbl">Follow-up</span><p><em>Why avoid customer_id NOT IN (SELECT customer_id FROM Orders) here? If Orders.customer_id can ever be NULL, NOT IN silently returns zero rows &mdash; use NOT EXISTS or LEFT JOIN/IS NULL instead.</em></p></div>
+</article><article class="card card-sql searchable" style="--accent:#ff6b5c">
+<div class="card-head"><h3>Employees With No Department</h3><span class="badge badge-fire">🔥 SQL</span></div>
+<div class="blk"><span class="lbl">Problem</span><p>Given Employee(id, name, dept_id) and Department(id, name), find employees whose dept_id doesn't match any department (orphaned FK or NULL).</p></div>
+<div class="blk"><span class="lbl">Approach</span><p>Same anti-join shape as the previous problem, applied to Employee &rarr; Department instead of Customer &rarr; Orders.</p></div>
+<div class="blk"><span class="lbl">Query</span><pre class="code">SELECT e.*
+FROM Employee e
+LEFT JOIN Department d ON e.dept_id = d.id
+WHERE d.id IS NULL;</pre></div>
+<div class="blk"><span class="lbl">Why it works</span><p>Employees with a NULL dept_id, or a dept_id value with no matching Department row, will get no match in the LEFT JOIN, so d.id ends up NULL &mdash; exactly the rows we want.</p></div>
+<div class="blk"><span class="lbl">Alternative</span><p>If dept_id has a proper FOREIGN KEY constraint referencing Department, only NULL dept_id can occur (orphans are prevented) &mdash; then a simple WHERE dept_id IS NULL suffices.</p></div>
+<div class="blk followup"><span class="lbl">Follow-up</span><p><em>How does this differ conceptually from the 'no orders' problem? Same anti-join pattern &mdash; this is a strong signal to recognize it as a reusable template, not a new problem each time.</em></p></div>
+</article><article class="card card-sql searchable" style="--accent:#5ce1e6">
+<div class="card-head"><h3>Latest Record Per User</h3><span class="badge badge-fire">🔥 SQL</span></div>
+<div class="blk"><span class="lbl">Problem</span><p>Given Logins(user_id, login_time, ...), get each user's single most recent login row.</p></div>
+<div class="blk"><span class="lbl">Approach</span><p>Use ROW_NUMBER() partitioned by user, ordered by time descending, and keep rank 1 &mdash; the standard 'latest-per-group' pattern.</p></div>
+<div class="blk"><span class="lbl">Query</span><pre class="code">SELECT *
+FROM (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_time DESC) AS rn
+  FROM Logins
+) t
+WHERE rn = 1;</pre></div>
+<div class="blk"><span class="lbl">Why it works</span><p>Partitioning resets the row-numbering per user, and ordering by login_time DESC makes the most recent row get rn = 1 within each user's partition &mdash; filtering rn = 1 keeps exactly one (the latest) row per user.</p></div>
+<div class="blk"><span class="lbl">Alternative</span><p>Correlated subquery alternative (works pre-window-functions): SELECT * FROM Logins l1 WHERE login_time = (SELECT MAX(login_time) FROM Logins l2 WHERE l2.user_id = l1.user_id) &mdash; can return duplicates on exact tied timestamps.</p></div>
+<div class="blk followup"><span class="lbl">Follow-up</span><p><em>What if two logins for the same user have the identical latest timestamp? ROW_NUMBER() picks one arbitrarily unless you add a tiebreaker column to ORDER BY (e.g. login_id DESC).</em></p></div>
+</article><article class="card card-sql searchable" style="--accent:#ffd166">
+<div class="card-head"><h3>Running Total</h3><span class="badge badge-fire">🔥 SQL</span></div>
+<div class="blk"><span class="lbl">Problem</span><p>Given Transactions(id, txn_date, amount), compute a cumulative running total of amount ordered by date.</p></div>
+<div class="blk"><span class="lbl">Approach</span><p>A window function SUM with an ORDER BY inside OVER() naturally becomes a cumulative sum by default (frame = start of partition to current row).</p></div>
+<div class="blk"><span class="lbl">Query</span><pre class="code">SELECT id, txn_date, amount,
+       SUM(amount) OVER (ORDER BY txn_date) AS running_total
+FROM Transactions;</pre></div>
+<div class="blk"><span class="lbl">Why it works</span><p>Adding ORDER BY inside OVER() without an explicit frame defaults the window frame to 'RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW' &mdash; meaning each row's sum includes every prior row up to and including itself, i.e. a running total.</p></div>
+<div class="blk"><span class="lbl">Alternative</span><p>Per-customer running total: add PARTITION BY customer_id so the cumulative sum resets for each customer instead of running across the whole table.</p></div>
+<div class="blk followup"><span class="lbl">Follow-up</span><p><em>What's the difference if you explicitly write ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW vs the default RANGE version? ROWS is strictly physical row order; RANGE can group logical peers (ties on the ORDER BY column) together, which matters when txn_date has duplicate values.</em></p></div>
+</article><article class="card card-sql searchable" style="--accent:#b98cff">
+<div class="card-head"><h3>Ranking Employees by Performance Score</h3><span class="badge badge-fire">🔥 SQL</span></div>
+<div class="blk"><span class="lbl">Problem</span><p>Rank employees by score, showing how ties should be handled per business rule (skip vs no-skip).</p></div>
+<div class="blk"><span class="lbl">Approach</span><p>Pick RANK vs DENSE_RANK based on whether tied employees should 'use up' rank slots (RANK) or not (DENSE_RANK); ROW_NUMBER if ties must be arbitrarily broken.</p></div>
+<div class="blk"><span class="lbl">Query</span><pre class="code">SELECT name, score,
+       RANK() OVER (ORDER BY score DESC) AS rnk,
+       DENSE_RANK() OVER (ORDER BY score DESC) AS dense_rnk
+FROM Performance;</pre></div>
+<div class="blk"><span class="lbl">Why it works</span><p>RANK() leaves a gap after ties (e.g. 1,2,2,4) reflecting 'these two share 2nd place, so nobody is 3rd'; DENSE_RANK() compresses ranks with no gap (1,2,2,3), useful when you care about number of distinct tiers, not literal position count.</p></div>
+<div class="blk"><span class="lbl">Alternative</span><p>For leaderboard-style UIs, RANK is usually semantically correct (matches how humans read '=2nd place, next is 4th'); DENSE_RANK is common when paginating by distinct score tiers.</p></div>
+<div class="blk followup"><span class="lbl">Follow-up</span><p><em>Why would ROW_NUMBER be wrong for a leaderboard with genuine ties? It fabricates a false total order among people who are actually tied, misrepresenting the real ranking.</em></p></div>
+</article><article class="card card-sql searchable" style="--accent:#7ee787">
+<div class="card-head"><h3>Consecutive Records (e.g. Users Active 3+ Consecutive Days)</h3><span class="badge badge-fire">🔥 SQL</span></div>
+<div class="blk"><span class="lbl">Problem</span><p>Find users who logged in on 3 or more consecutive calendar days.</p></div>
+<div class="blk"><span class="lbl">Approach</span><p>Classic 'gaps and islands' trick: subtract a running row number (per user, ordered by date) from the date itself &mdash; consecutive dates produce the same constant 'group id'.</p></div>
+<div class="blk"><span class="lbl">Query</span><pre class="code">WITH d AS (
+  SELECT user_id, login_date,
+         login_date - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date) * INTERVAL '1 day' AS grp
+  FROM DistinctLogins
+)
+SELECT user_id, grp, COUNT(*) AS streak_len, MIN(login_date), MAX(login_date)
+FROM d
+GROUP BY user_id, grp
+HAVING COUNT(*) &gt;= 3;</pre></div>
+<div class="blk"><span class="lbl">Why it works</span><p>For a run of consecutive dates, (date &minus; row_number) is constant across the whole run (both increase by exactly 1 each step and cancel out), so grouping by that constant isolates each unbroken streak; HAVING COUNT(*) &gt;= 3 keeps only streaks of 3+ days.</p></div>
+<div class="blk"><span class="lbl">Alternative</span><p>Simpler variant using LAG: flag a new streak whenever login_date &ne; LAG(login_date) + 1, then do a cumulative SUM of that flag to build group ids, and GROUP BY as above.</p></div>
+<div class="blk followup"><span class="lbl">Follow-up</span><p><em>Why must logins be de-duplicated by date first? If a user logs in multiple times on the same day, the row_number trick would misalign &mdash; you need one row per (user, distinct date) before applying it.</em></p></div>
+</article><article class="card card-sql searchable" style="--accent:#ff9ecb">
+<div class="card-head"><h3>Missing Records (e.g. Missing Dates or IDs in a Sequence)</h3><span class="badge badge-fire">🔥 SQL</span></div>
+<div class="blk"><span class="lbl">Problem</span><p>Given a table of ids/dates that should be sequential (e.g. daily records), find which ones are missing.</p></div>
+<div class="blk"><span class="lbl">Approach</span><p>Generate the full expected sequence (a calendar/number series), then LEFT JOIN against the actual table and keep rows with no match &mdash; the anti-join pattern again, applied to a generated series.</p></div>
+<div class="blk"><span class="lbl">Query</span><pre class="code">WITH expected AS (
+  SELECT generate_series(MIN(id), MAX(id)) AS id FROM Records
+)
+SELECT e.id
+FROM expected e
+LEFT JOIN Records r ON e.id = r.id
+WHERE r.id IS NULL;</pre></div>
+<div class="blk"><span class="lbl">Why it works</span><p>generate_series (or a recursive CTE / numbers table in engines without it) builds every id that SHOULD exist in the range; LEFT JOINing the real table and filtering IS NULL exposes exactly the ids that never actually appear.</p></div>
+<div class="blk"><span class="lbl">Alternative</span><p>MySQL/SQL Server without generate_series: build the sequence via a recursive CTE, or join against a pre-populated 'calendar'/'numbers' helper table &mdash; a common production pattern.</p></div>
+<div class="blk followup"><span class="lbl">Follow-up</span><p><em>How would you adapt this for missing DATES instead of ids? Swap generate_series(min_id, max_id) for generate_series(min_date, max_date, interval '1 day').</em></p></div>
+</article><article class="card card-sql searchable" style="--accent:#ff6b5c">
+<div class="card-head"><h3>Customers With Multiple Transactions in a Day</h3><span class="badge badge-fire">🔥 SQL</span></div>
+<div class="blk"><span class="lbl">Problem</span><p>Find customers who made more than one transaction on the same calendar day.</p></div>
+<div class="blk"><span class="lbl">Approach</span><p>GROUP BY customer and the DATE portion of the timestamp, then HAVING COUNT(*) &gt; 1 &mdash; same shape as 'find duplicates' but grouping on a derived date, not a raw column.</p></div>
+<div class="blk"><span class="lbl">Query</span><pre class="code">SELECT customer_id, DATE(txn_time) AS txn_day, COUNT(*) AS txn_count
+FROM Transactions
+GROUP BY customer_id, DATE(txn_time)
+HAVING COUNT(*) &gt; 1;</pre></div>
+<div class="blk"><span class="lbl">Why it works</span><p>Truncating the timestamp to just its date with DATE(txn_time) groups all of a customer's same-day transactions together regardless of the exact time; HAVING then filters to only the customer-day combinations with more than one transaction.</p></div>
+<div class="blk"><span class="lbl">Alternative</span><p>If the column is already a DATE type (not a timestamp), you can drop the DATE() wrapper entirely and just GROUP BY customer_id, txn_day directly &mdash; slightly cheaper since no per-row function call is needed.</p></div>
+<div class="blk followup"><span class="lbl">Follow-up</span><p><em>Why can applying DATE() to the column hurt performance at scale? It can prevent the optimizer from using a plain index on txn_time for a seek, since the indexed column is being transformed before comparison/grouping &mdash; a functional/expression index on DATE(txn_time) fixes this.</em></p></div>
+</article><article class="card card-sql searchable" style="--accent:#5ce1e6">
+<div class="card-head"><h3>Month-over-Month Comparison</h3><span class="badge badge-fire">🔥 SQL</span></div>
+<div class="blk"><span class="lbl">Problem</span><p>Given monthly revenue per row, compute the change (and % change) versus the previous month.</p></div>
+<div class="blk"><span class="lbl">Approach</span><p>Use LAG() to pull the previous month's value into the same row, then subtract/divide directly &mdash; no self-join needed.</p></div>
+<div class="blk"><span class="lbl">Query</span><pre class="code">SELECT month, revenue,
+       revenue - LAG(revenue) OVER (ORDER BY month) AS mom_change,
+       ROUND(100.0 * (revenue - LAG(revenue) OVER (ORDER BY month))
+             / NULLIF(LAG(revenue) OVER (ORDER BY month), 0), 2) AS mom_pct_change
+FROM MonthlyRevenue;</pre></div>
+<div class="blk"><span class="lbl">Why it works</span><p>LAG(revenue) OVER (ORDER BY month) fetches the revenue value from exactly one row back in month order, aligned into the current row, letting you compute the delta and percentage in ordinary arithmetic instead of joining the table to a shifted copy of itself.</p></div>
+<div class="blk"><span class="lbl">Alternative</span><p>Old-school self-join alternative: JOIN MonthlyRevenue curr ON curr.month = prev.month + INTERVAL '1 month' &mdash; more verbose and breaks if months have gaps (missing rows).</p></div>
+<div class="blk followup"><span class="lbl">Follow-up</span><p><em>Why is NULLIF(..., 0) used in the percentage calculation? To avoid a divide-by-zero error when the previous month's revenue was exactly 0, returning NULL instead of erroring out.</em></p></div>
+</article></div></section><section id="comparisons" class="topic-section"><h2>Mandatory Comparisons <span class="tag">⭐ 17 side-by-side tables</span></h2><div class="cmp-grid"><div class="cmp searchable" style="--accent:#b98cff">
+<h4>DELETE vs TRUNCATE vs DROP</h4>
+<table><thead><tr><th>Aspect</th><th>DELETE</th><th>TRUNCATE</th><th>DROP</th></tr></thead><tbody><tr><td>What it does</td><td>Removes rows (optionally filtered)</td><td>Removes ALL rows, resets identity</td><td>Removes the entire table structure</td></tr><tr><td>WHERE clause</td><td>Yes</td><td>No</td><td>N/A</td></tr><tr><td>Rollback-able</td><td>Yes (logged row by row)</td><td>Usually yes in transactional DBs (minimal logging)</td><td>Usually yes (DDL, varies by DB)</td></tr><tr><td>Triggers fire</td><td>Yes</td><td>No (usually)</td><td>N/A</td></tr><tr><td>Speed</td><td>Slower (row-by-row)</td><td>Fast (deallocates pages)</td><td>Fast (drops metadata + data)</td></tr></tbody></table>
+</div><div class="cmp searchable" style="--accent:#7ee787">
+<h4>WHERE vs HAVING</h4>
+<table><thead><tr><th>Aspect</th><th>WHERE</th><th>HAVING</th></tr></thead><tbody><tr><td>Filters</td><td>Individual rows</td><td>Groups (after GROUP BY)</td></tr><tr><td>Runs</td><td>Before grouping</td><td>After grouping</td></tr><tr><td>Aggregate functions</td><td>Not allowed</td><td>Allowed (e.g. HAVING COUNT(*) &gt; 5)</td></tr></tbody></table>
+</div><div class="cmp searchable" style="--accent:#ff9ecb">
+<h4>WHERE vs ON</h4>
+<table><thead><tr><th>Aspect</th><th>ON</th><th>WHERE</th></tr></thead><tbody><tr><td>Purpose</td><td>Defines the join condition</td><td>Filters the final row set</td></tr><tr><td>Effect on OUTER JOIN</td><td>Preserves unmatched rows as NULL</td><td>Can eliminate unmatched (NULL) rows, turning it into an INNER JOIN</td></tr></tbody></table>
+</div><div class="cmp searchable" style="--accent:#ff6b5c">
+<h4>UNION vs UNION ALL</h4>
+<table><thead><tr><th>Aspect</th><th>UNION</th><th>UNION ALL</th></tr></thead><tbody><tr><td>Duplicates</td><td>Removed (implicit DISTINCT)</td><td>Kept</td></tr><tr><td>Performance</td><td>Slower (needs a sort/dedupe step)</td><td>Faster (no dedupe)</td></tr><tr><td>Use when</td><td>You need unique combined rows</td><td>You know there's no overlap or duplicates are fine</td></tr></tbody></table>
+</div><div class="cmp searchable" style="--accent:#5ce1e6">
+<h4>Primary Key vs Unique Key</h4>
+<table><thead><tr><th>Aspect</th><th>Primary Key</th><th>Unique Key</th></tr></thead><tbody><tr><td>NULLs allowed</td><td>No</td><td>Yes, typically one NULL allowed</td></tr><tr><td>Count per table</td><td>Only one</td><td>Multiple allowed</td></tr><tr><td>Purpose</td><td>Main row identifier</td><td>Enforce uniqueness on other columns</td></tr></tbody></table>
+</div><div class="cmp searchable" style="--accent:#ffd166">
+<h4>Primary Key vs Candidate Key</h4>
+<table><thead><tr><th>Aspect</th><th>Candidate Key</th><th>Primary Key</th></tr></thead><tbody><tr><td>Definition</td><td>Any minimal unique column set</td><td>The candidate key chosen as the main identifier</td></tr><tr><td>Count per table</td><td>Can be multiple</td><td>Exactly one</td></tr><tr><td>NULL</td><td>Can allow NULLs (until chosen)</td><td>Never allows NULL</td></tr></tbody></table>
+</div><div class="cmp searchable" style="--accent:#b98cff">
+<h4>Normalization vs Denormalization</h4>
+<table><thead><tr><th>Aspect</th><th>Normalization</th><th>Denormalization</th></tr></thead><tbody><tr><td>Goal</td><td>Remove redundancy</td><td>Improve read speed</td></tr><tr><td>Best for</td><td>OLTP (writes)</td><td>OLAP / reporting (reads)</td></tr><tr><td>Joins</td><td>More joins</td><td>Fewer joins</td></tr></tbody></table>
+</div><div class="cmp searchable" style="--accent:#7ee787">
+<h4>SQL vs NoSQL</h4>
+<table><thead><tr><th>Aspect</th><th>SQL (RDBMS)</th><th>NoSQL</th></tr></thead><tbody><tr><td>Schema</td><td>Fixed, defined upfront</td><td>Flexible / schema-less</td></tr><tr><td>Scaling</td><td>Vertical (mostly)</td><td>Horizontal (sharding-friendly)</td></tr><tr><td>Consistency</td><td>Strong (ACID)</td><td>Often eventual (BASE), varies by DB</td></tr><tr><td>Best for</td><td>Relational data, transactions</td><td>Large-scale, flexible/unstructured data</td></tr><tr><td>Examples</td><td>MySQL, Postgres, Oracle</td><td>MongoDB, Cassandra, Redis, DynamoDB</td></tr></tbody></table>
+</div><div class="cmp searchable" style="--accent:#ff9ecb">
+<h4>OLTP vs OLAP</h4>
+<table><thead><tr><th>Aspect</th><th>OLTP</th><th>OLAP</th></tr></thead><tbody><tr><td>Purpose</td><td>Day-to-day transactions</td><td>Analytics / reporting</td></tr><tr><td>Query type</td><td>Short, simple, frequent</td><td>Complex, large aggregations, infrequent</td></tr><tr><td>Schema style</td><td>Normalized</td><td>Often denormalized (star/snowflake schema)</td></tr><tr><td>Examples</td><td>Order processing, banking app</td><td>Data warehouse, BI dashboards</td></tr></tbody></table>
+</div><div class="cmp searchable" style="--accent:#ff6b5c">
+<h4>EXISTS vs IN</h4>
+<table><thead><tr><th>Aspect</th><th>EXISTS</th><th>IN</th></tr></thead><tbody><tr><td>NULL safety</td><td>Safe</td><td>NOT IN breaks silently with NULLs</td></tr><tr><td>Performance on large subqueries</td><td>Often better (short-circuits)</td><td>Can be slower (materializes list)</td></tr><tr><td>Typical use</td><td>Correlated subquery existence check</td><td>Simple static/small list membership</td></tr></tbody></table>
+</div><div class="cmp searchable" style="--accent:#5ce1e6">
+<h4>Read Committed vs Repeatable Read vs Serializable</h4>
+<table><thead><tr><th>Level</th><th>Dirty Read</th><th>Non-repeatable Read</th><th>Phantom Read</th></tr></thead><tbody><tr><td>Read Committed</td><td>Prevented</td><td>Possible</td><td>Possible</td></tr><tr><td>Repeatable Read</td><td>Prevented</td><td>Prevented</td><td>Possible (theoretically)</td></tr><tr><td>Serializable</td><td>Prevented</td><td>Prevented</td><td>Prevented</td></tr></tbody></table>
+</div><div class="cmp searchable" style="--accent:#ffd166">
+<h4>Shared Lock vs Exclusive Lock</h4>
+<table><thead><tr><th>Aspect</th><th>Shared (S)</th><th>Exclusive (X)</th></tr></thead><tbody><tr><td>Used for</td><td>Reading</td><td>Writing</td></tr><tr><td>Concurrent holders</td><td>Multiple transactions</td><td>Only one</td></tr><tr><td>Compatible with S lock</td><td>Yes</td><td>No</td></tr></tbody></table>
+</div><div class="cmp searchable" style="--accent:#b98cff">
+<h4>Optimistic vs Pessimistic Locking</h4>
+<table><thead><tr><th>Aspect</th><th>Optimistic</th><th>Pessimistic</th></tr></thead><tbody><tr><td>Assumption</td><td>Conflicts are rare</td><td>Conflicts are likely</td></tr><tr><td>Mechanism</td><td>Version/timestamp check at write time; retry on mismatch</td><td>Acquire a lock upfront before reading/writing</td></tr><tr><td>Best for</td><td>Low-contention, read-heavy workloads</td><td>High-contention, write-heavy workloads</td></tr><tr><td>Cost</td><td>Cheap unless conflict (then retry)</td><td>Locking overhead even without conflict</td></tr></tbody></table>
+</div></div></section><section id="important" class="topic-section"><h2>Important Topics <span class="tag">⭐ ER model, replication, CAP, OLTP/OLAP</span></h2><div class="grid"><article class="card card-star searchable" style="--accent:#ffd166">
+<div class="card-head"><h3>ER Model: Entity, Attribute, Relationship, Cardinality</h3><span class="badge badge-star">⭐ IMPORTANT</span></div>
+<p class="def">An Entity-Relationship model is a design diagram: entities (things, e.g. Student), attributes (properties, e.g. name), relationships (associations, e.g. enrolls in), and cardinality (how many of one entity relate to how many of another).</p>
+<p>Before building tables, you sketch boxes (entities) connected by lines (relationships) labeled with numbers/symbols (cardinality: 1:1, 1:N, N:N) &mdash; this diagram is later translated into actual tables and foreign keys.</p>
+<div class="blk"><span class="lbl">Key points</span><ul><li>Entity &rarr; becomes a table.</li><li>Attribute &rarr; becomes a column.</li><li>Relationship &rarr; becomes a foreign key (1:N) or a junction/bridge table (N:N).</li><li>Cardinality decides HOW the relationship is implemented physically.</li></ul></div>
+<div class="blk"><span class="lbl">Example</span><p>Student enrolls in Course is N:N (a student takes many courses, a course has many students) &mdash; implemented via a junction table Enrollment(student_id, course_id).</p></div>
+<div class="blk"><span class="lbl">Watch for</span><p>1:1 example: Employee &harr; ParkingSpot. 1:N example: Department &rarr; Employees. N:N always needs a junction/bridge table.</p></div>
+</article><article class="card card-star searchable" style="--accent:#b98cff">
+<div class="card-head"><h3>Referential Integrity, Alternate Key, Natural vs Surrogate Key</h3><span class="badge badge-star">⭐ IMPORTANT</span></div>
+<p class="def">Referential integrity means foreign key values must always point to an existing (or NULL) row in the referenced table. An alternate key is a candidate key not chosen as primary. A natural key comes from real-world data (email, SSN); a surrogate key is an artificial ID (auto-increment, UUID) with no business meaning.</p>
+<p>Referential integrity is a promise the DB enforces: 'you can't reference a customer that doesn't exist.' Natural keys are like using someone's real name as their ID (can change, e.g. after marriage); surrogate keys are like assigning everyone a random badge number that never changes even if their name does.</p>
+<div class="blk"><span class="lbl">Key points</span><ul><li>Alternate key = unused candidate key(s), still often UNIQUE-constrained.</li><li>Natural keys can be human-meaningful but volatile.</li><li>Surrogate keys are stable and index-friendly (small, sequential).</li></ul></div>
+<div class="blk"><span class="lbl">Example</span><p>Using email as a primary key (natural) breaks referential integrity across many tables if a user ever needs to change their email &mdash; better to use a surrogate user_id and keep email as a UNIQUE alternate key.</p></div>
+<div class="blk"><span class="lbl">Watch for</span><p>Interviewers often ask 'why not just use email/SSN as PK?' &mdash; answer: mutability and size/index performance.</p></div>
+</article><article class="card card-star searchable" style="--accent:#7ee787">
+<div class="card-head"><h3>4NF and 5NF</h3><span class="badge badge-star">⭐ IMPORTANT</span></div>
+<p class="def">4NF eliminates multi-valued dependencies (independent multi-valued facts stored in one table cause bogus row combinations). 5NF (project-join normal form) ensures a table can't be losslessly decomposed further without reconstruction issues.</p>
+<p>4NF violation: a Teacher table storing (teacher, subject, hobby) where subjects and hobbies are independent of each other &mdash; you end up with every combination cross-multiplied, which is meaningless. 5NF is an even rarer, more theoretical edge case about join dependencies.</p>
+<div class="blk"><span class="lbl">Key points</span><ul><li>4NF: split independent multi-valued facts into separate tables.</li><li>5NF: rarely tested hands-on, mostly theory/interview trivia.</li><li>Both assume BCNF is already satisfied.</li></ul></div>
+<div class="blk"><span class="lbl">Example</span><p>Teacher(name, subject, hobby) where a teacher teaches 2 subjects and has 2 hobbies wrongly generates 4 rows (cross product) instead of 2+2 independent facts &mdash; split into Teacher_Subject and Teacher_Hobby.</p></div>
+<div class="blk"><span class="lbl">Watch for</span><p>Mostly asked as 'do you know it exists and roughly what it fixes,' not deep implementation.</p></div>
+</article><article class="card card-star searchable" style="--accent:#ff9ecb">
+<div class="card-head"><h3>Deadlock Prevention vs Detection</h3><span class="badge badge-star">⭐ IMPORTANT</span></div>
+<p class="def">Prevention avoids deadlocks structurally before they can occur (e.g. consistent lock ordering, wait-die/wound-wait schemes). Detection lets deadlocks happen but finds and breaks them afterward via a wait-for graph and victim rollback.</p>
+<p>Prevention is like a traffic rule everyone follows (always drive on the right) so collisions structurally can't happen. Detection is like having cameras that spot a crash after it happens and dispatch a tow truck (abort a transaction) to clear it.</p>
+<div class="blk"><span class="lbl">Key points</span><ul><li>Prevention: lock ordering, timeouts, wait-die/wound-wait.</li><li>Detection: periodic wait-for-graph cycle check, then abort a victim.</li><li>Most production RDBMS use detection (simpler, deadlocks are rare in practice).</li></ul></div>
+<div class="blk"><span class="lbl">Example</span><p>Postgres and MySQL/InnoDB use detection by default &mdash; they periodically scan for wait cycles and kill the 'cheapest' transaction to break the deadlock.</p></div>
+<div class="blk"><span class="lbl">Watch for</span><p>Prevention trades some concurrency/complexity to guarantee deadlocks never occur; detection is reactive but usually cheaper overall.</p></div>
+</article><article class="card card-star searchable" style="--accent:#ff6b5c">
+<div class="card-head"><h3>View vs Conflict Serializability</h3><span class="badge badge-star">⭐ IMPORTANT</span></div>
+<p class="def">A schedule is conflict-serializable if you can reorder non-conflicting operations to reach some serial (one-at-a-time) execution order. View serializability is a broader, harder-to-check condition based on which transaction 'sees' which version of data, producing the same overall effect as some serial order.</p>
+<p>Conflict serializability checks pairs of operations that touch the same data and can't be swapped (like read/write or write/write) &mdash; if you can bubble-sort the schedule into a valid serial order using only safe swaps, it's conflict-serializable. View serializability is a looser, superset condition allowing schedules conflict-serializability would reject but that still produce an equivalent outcome.</p>
+<div class="blk"><span class="lbl">Key points</span><ul><li>Every conflict-serializable schedule is also view-serializable (but not vice versa).</li><li>Conflict serializability is checked practically via a precedence graph (cycle = not serializable).</li><li>View serializability is NP-hard to check in general &mdash; rarely used in real systems.</li></ul></div>
+<div class="blk"><span class="lbl">Example</span><p>DB engines actually enforce conflict-serializability (via 2PL or similar) because it's efficiently checkable/enforceable, not the theoretically broader view-serializability.</p></div>
+<div class="blk"><span class="lbl">Watch for</span><p>If asked to prove serializability of a given schedule, build the precedence (conflict) graph and check for cycles &mdash; a cycle means NOT conflict-serializable.</p></div>
+</article><article class="card card-star searchable" style="--accent:#5ce1e6">
+<div class="card-head"><h3>Query Execution Plan &amp; EXPLAIN</h3><span class="badge badge-star">⭐ IMPORTANT</span></div>
+<p class="def">An execution plan is the sequence of physical steps (scans, joins, sorts) the DB will use to run a query; EXPLAIN (or EXPLAIN ANALYZE) shows you that plan, including estimated/actual cost and row counts.</p>
+<p>EXPLAIN is like asking a GPS to show its planned route before driving &mdash; which roads (scan types), which turns (joins), and how long it thinks each leg will take (cost estimate), so you can spot an obviously bad route (like a full table scan) before running the actual query.</p>
+<div class="blk"><span class="lbl">Key points</span><ul><li>Look for 'Seq Scan'/'Full Table Scan' on large tables &mdash; often means a missing index.</li><li>EXPLAIN ANALYZE actually runs the query and shows real vs estimated rows &mdash; huge mismatches suggest stale statistics.</li><li>Join order and join algorithm (nested loop/hash/merge) are visible in the plan.</li></ul></div>
+<div class="blk"><span class="lbl">Example</span><p>A query is slow; EXPLAIN shows a sequential scan on a 5M-row table for a WHERE clause &mdash; the fix is usually adding an index on that filter column.</p></div>
+<div class="blk"><span class="lbl">Watch for</span><p>EXPLAIN shows the *chosen* plan; the optimizer picked it based on statistics, which can be stale &mdash; sometimes ANALYZE TABLE / UPDATE STATISTICS is the actual fix, not a new index.</p></div>
+</article><article class="card card-star searchable" style="--accent:#ffd166">
+<div class="card-head"><h3>Query Optimization &amp; N+1 Problem</h3><span class="badge badge-star">⭐ IMPORTANT</span></div>
+<p class="def">Query optimization is improving a query's performance (indexes, rewriting, avoiding unnecessary work). The N+1 problem is issuing 1 query to fetch a list, then N more queries (one per row) to fetch related data, instead of one batched query/join.</p>
+<p>N+1 is like asking 'give me all my friends' (1 query), then for each friend individually asking 'what's your phone number?' (N queries) instead of just asking once for everyone's phone numbers together.</p>
+<div class="blk"><span class="lbl">Key points</span><ul><li>Fix N+1 with a JOIN, or a single WHERE id IN (...) batch query, or ORM eager-loading.</li><li>Optimization also includes avoiding SELECT *, adding indexes, and rewriting correlated subqueries as joins/window functions.</li><li>Always verify with EXPLAIN before/after a change.</li></ul></div>
+<div class="blk"><span class="lbl">Example</span><p>An ORM lazy-loads each order's line items separately in a loop &mdash; 1 query for orders + N queries for items. Fix: eager-load with a JOIN or a single IN() query for all item rows across all order ids at once.</p></div>
+<div class="blk"><span class="lbl">Watch for</span><p>N+1 is one of the most common real-world performance bugs interviewers ask about because it's an ORM footgun, not a raw-SQL mistake.</p></div>
+</article><article class="card card-star searchable" style="--accent:#b98cff">
+<div class="card-head"><h3>Pagination</h3><span class="badge badge-star">⭐ IMPORTANT</span></div>
+<p class="def">Pagination returns data in pages/chunks (e.g. 20 rows at a time) instead of the whole result set. Common approaches: OFFSET/LIMIT (simple but slow on deep pages) and keyset/cursor pagination (fast, stable, uses a WHERE on the last seen key).</p>
+<p>OFFSET/LIMIT is like counting from the start of a line every single time to find your spot &mdash; slow if you're far back. Cursor pagination is like remembering exactly which person you left off at and just continuing from there.</p>
+<div class="blk"><span class="lbl">Key points</span><ul><li>OFFSET N still scans/skips N rows internally &mdash; gets slower as N grows.</li><li>Keyset pagination: WHERE id &gt; last_seen_id ORDER BY id LIMIT 20 &mdash; O(log n) via index, no growing cost.</li><li>Keyset needs a stable, indexed sort key (often the primary key).</li></ul></div>
+<div class="blk"><span class="lbl">Example</span><p>An infinite-scroll feed with millions of rows using OFFSET 500000 LIMIT 20 becomes painfully slow; switching to cursor-based pagination keyed on (created_at, id) keeps every page fast.</p></div>
+<div class="blk"><span class="lbl">Watch for</span><p>Follow-up: OFFSET pagination can also show duplicate/skip rows if data is inserted/deleted between page loads; keyset pagination avoids this instability.</p></div>
+</article><article class="card card-star searchable" style="--accent:#7ee787">
+<div class="card-head"><h3>Read Replicas &amp; Replication</h3><span class="badge badge-star">⭐ IMPORTANT</span></div>
+<p class="def">Replication copies data from a primary database to one or more replicas. Read replicas serve read traffic (SELECTs) to reduce load on the primary, which typically still handles all writes.</p>
+<p>The primary is the head chef who writes every new recipe; replicas are line cooks who watch and copy every recipe as it's created, so customers (read queries) can be served by any line cook without bothering the head chef.</p>
+<div class="blk"><span class="lbl">Key points</span><ul><li>Replication can be synchronous (strong consistency, slower writes) or asynchronous (faster writes, replicas can lag &mdash; eventual consistency).</li><li>Replica lag can cause reading stale data right after a write (a common bug: write then immediately read from a replica and not see it yet).</li><li>Failover: a replica can be promoted to primary if the original fails.</li></ul></div>
+<div class="blk"><span class="lbl">Example</span><p>App writes a new user, then immediately reads it back from a lagging replica and gets 'not found' &mdash; classic replication-lag bug; fix by reading from primary right after a write, or using read-your-writes consistency techniques.</p></div>
+<div class="blk"><span class="lbl">Watch for</span><p>Async replication trades some consistency for write throughput and lower latency; sync replication trades write latency for stronger consistency guarantees.</p></div>
+</article><article class="card card-star searchable" style="--accent:#ff9ecb">
+<div class="card-head"><h3>Partitioning vs Sharding</h3><span class="badge badge-star">⭐ IMPORTANT</span></div>
+<p class="def">Partitioning splits one table's rows into smaller physical pieces (partitions) within the same database instance, usually by range or list (e.g. by month, by region). Sharding splits data across multiple separate database instances/servers, typically by a shard key (e.g. user_id).</p>
+<p>Partitioning is like splitting one giant filing cabinet's drawers by year, all still in the same room. Sharding is like giving different filing cabinets to entirely different buildings (servers), where each customer's file lives in exactly one specific building based on some rule.</p>
+<div class="blk"><span class="lbl">Key points</span><ul><li>Partitioning: still one DB instance/server, easier to manage, improves query performance for the right partition-pruned queries.</li><li>Sharding: multiple servers, scales horizontally past what one machine can hold, but adds huge operational/query complexity (cross-shard joins are hard).</li><li>Common shard key choice matters a lot &mdash; a bad key causes 'hot shards' (uneven load).</li></ul></div>
+<div class="blk"><span class="lbl">Example</span><p>A single Orders table with 500M rows partitioned by month lets queries filtering on a date range skip irrelevant partitions entirely (partition pruning) &mdash; much faster without touching other servers.</p></div>
+<div class="blk"><span class="lbl">Watch for</span><p>Follow-up: 'How do you shard a multi-tenant SaaS app?' Usually shard by tenant_id/customer_id, keeping each tenant's data on one shard so most queries stay single-shard.</p></div>
+</article><article class="card card-star searchable" style="--accent:#ff6b5c">
+<div class="card-head"><h3>CAP Theorem</h3><span class="badge badge-star">⭐ IMPORTANT</span></div>
+<p class="def">In a distributed system, you can only fully guarantee 2 of 3: Consistency (every read gets the latest write), Availability (every request gets a response), Partition tolerance (system keeps working despite network splits). Since network partitions can always happen, real systems choose between CP and AP.</p>
+<p>Imagine two branches of a bank that lose connection to each other (a network partition). CAP says you must choose: refuse service until they reconnect (favor Consistency, sacrifice Availability) or let both branches keep operating independently and reconcile later (favor Availability, risk temporary inconsistency).</p>
+<div class="blk"><span class="lbl">Key points</span><ul><li>Partition tolerance is basically mandatory for any real distributed system &mdash; the real choice is CP vs AP.</li><li>CP systems (e.g. traditional RDBMS in strict mode, HBase): consistent but may reject requests during a partition.</li><li>AP systems (e.g. Cassandra, DynamoDB default mode): always respond, but might return stale data during a partition.</li></ul></div>
+<div class="blk"><span class="lbl">Example</span><p>Interviewer: 'Why does Cassandra favor AP?' Answer: it's designed for massive uptime across many nodes/data centers, tolerating brief inconsistency (eventual consistency) rather than ever refusing writes/reads.</p></div>
+<div class="blk"><span class="lbl">Watch for</span><p>CAP is about behavior strictly DURING a network partition &mdash; outside of a partition, a well-designed system can be both consistent and available most of the time.</p></div>
+</article></div></section><section id="advanced" class="topic-section"><h2>Advanced / Less Likely <span class="tag">⚡ deep internals &amp; distributed systems</span></h2><div class="grid"><article class="card card-adv searchable" style="--accent:#5ce1e6">
+<div class="card-head"><h3>B+ Tree Internals (Deep Dive)</h3><span class="badge badge-adv">⚡ ADVANCED</span></div>
+<p class="def">Beyond the basics: B+Tree nodes are sized to match disk page size, internal nodes hold only separator keys for navigation, and leaves form a doubly linked list. Insertions/deletions can trigger node splits/merges to keep the tree balanced (height O(log n)).</p>
+<ul><li>Node fanout is tuned to disk page size (e.g. 4-16KB) to minimize I/O per level.</li><li>Splits propagate upward on overflow; merges/redistribution happen on underflow during deletes.</li><li>Tree height rarely exceeds 3-4 levels even for billions of rows, due to high fanout.</li></ul>
+<div class="blk followup"><span class="lbl">Likely question</span><p><em>'Why is a B+Tree preferred over a balanced binary tree (like AVL/Red-Black) for disk-based indexes?' A binary tree has far more levels for the same data (low fanout), meaning many more disk I/Os per lookup than a wide, shallow B+Tree.</em></p></div>
+</article><article class="card card-adv searchable" style="--accent:#ffd166">
+<div class="card-head"><h3>Covering Indexes</h3><span class="badge badge-adv">⚡ ADVANCED</span></div>
+<p class="def">A covering index includes every column a query needs (in the SELECT, WHERE, ORDER BY) so the engine can answer entirely from the index without touching the base table (an 'index-only scan').</p>
+<ul><li>Created by adding extra (often non-filtering) columns to an index, e.g. INCLUDE columns in Postgres/SQL Server.</li><li>Eliminates the extra 'bookmark lookup' hop back to the heap/clustered data.</li><li>Great for hot, narrow, frequently-run queries; adds index size/write overhead.</li></ul>
+<div class="blk followup"><span class="lbl">Likely question</span><p><em>'You have an index on (user_id) but the query also selects created_at &mdash; how do you make it index-only?' Add created_at to the index (as an included/covered column) so no row lookup is needed.</em></p></div>
+</article><article class="card card-adv searchable" style="--accent:#b98cff">
+<div class="card-head"><h3>Advanced MVCC (Version Chains &amp; Garbage Collection)</h3><span class="badge badge-adv">⚡ ADVANCED</span></div>
+<p class="def">Beyond basics: engines maintain version chains per row (old versions linked from the current one) and use a background process (VACUUM in Postgres, purge thread in InnoDB) to reclaim space once no active transaction can see an old version.</p>
+<ul><li>A long-running transaction can block garbage collection, causing table/undo-log bloat.</li><li>Snapshot visibility is determined by comparing transaction IDs against an active-transaction list at snapshot time.</li><li>This is why 'idle in transaction' connections are a common production incident cause.</li></ul>
+<div class="blk followup"><span class="lbl">Likely question</span><p><em>'Why did disk usage balloon during a long batch job?' A long-open transaction prevented VACUUM from reclaiming old row versions accumulated from unrelated concurrent updates.</em></p></div>
+</article><article class="card card-adv searchable" style="--accent:#7ee787">
+<div class="card-head"><h3>Isolation Level Implementation Internals</h3><span class="badge badge-adv">⚡ ADVANCED</span></div>
+<p class="def">Read Committed often re-takes a fresh snapshot per statement; Repeatable Read/Serializable take one snapshot for the whole transaction. Serializable in some engines (Postgres) uses SSI (Serializable Snapshot Isolation) &mdash; detects dangerous read/write dependency cycles and aborts a transaction rather than using heavy locking.</p>
+<ul><li>SSI = optimistic: allows concurrency, aborts only on detected conflict at commit time.</li><li>Locking-based Serializable (older approach): predicate/range locks to block conflicting access proactively.</li><li>Choice affects whether you should expect and handle 'serialization failure' retry errors in app code.</li></ul>
+<div class="blk followup"><span class="lbl">Likely question</span><p><em>'Your Serializable transactions occasionally fail with a serialization error under load &mdash; is that a bug?' No &mdash; it's expected behavior of optimistic (SSI) Serializable isolation; the app should catch and retry.</em></p></div>
+</article><article class="card card-adv searchable" style="--accent:#ff9ecb">
+<div class="card-head"><h3>Distributed Transactions &amp; Two-Phase Commit (2PC)</h3><span class="badge badge-adv">⚡ ADVANCED</span></div>
+<p class="def">A distributed transaction spans multiple databases/services and must still be atomic. Two-Phase Commit coordinates this: Phase 1 (prepare) &mdash; every participant votes ready/abort; Phase 2 (commit) &mdash; coordinator tells everyone to commit only if all voted ready, else abort everyone.</p>
+<ul><li>2PC guarantees atomicity across nodes but blocks if the coordinator crashes mid-protocol (participants left waiting/locked).</li><li>Alternatives at scale: Saga pattern (sequence of local transactions + compensating actions instead of a global lock).</li><li>2PC is rarely used at very large scale due to its blocking/availability cost.</li></ul>
+<div class="blk followup"><span class="lbl">Likely question</span><p><em>'Why do microservices usually use Sagas instead of 2PC?' 2PC needs all services to hold locks/resources until every participant responds, hurting availability and scalability; Sagas trade strict atomicity for eventual consistency with compensating rollback steps.</em></p></div>
+</article><article class="card card-adv searchable" style="--accent:#ff6b5c">
+<div class="card-head"><h3>Advanced Sharding Strategies</h3><span class="badge badge-adv">⚡ ADVANCED</span></div>
+<p class="def">Beyond a simple hash/range shard key: consistent hashing minimizes data movement when adding/removing shards; directory-based sharding uses a lookup service to map keys to shards, allowing flexible rebalancing at the cost of an extra hop.</p>
+<ul><li>Range sharding: easy range queries, risk of hot shards for sequential keys (e.g. time-based ids).</li><li>Hash sharding: even distribution, but range queries become expensive (scatter-gather across all shards).</li><li>Consistent hashing: adding/removing a shard only reshuffles a small fraction of keys, not everything.</li></ul>
+<div class="blk followup"><span class="lbl">Likely question</span><p><em>'Why not just use user_id % num_shards?' Adding/removing a shard changes the modulus and reshuffles almost ALL keys &mdash; consistent hashing avoids this mass remapping.</em></p></div>
+</article><article class="card card-adv searchable" style="--accent:#5ce1e6">
+<div class="card-head"><h3>Advanced Replication Models</h3><span class="badge badge-adv">⚡ ADVANCED</span></div>
+<p class="def">Beyond simple primary-replica: multi-leader replication (multiple nodes accept writes, must resolve conflicts) and leaderless/quorum-based replication (e.g. Dynamo-style: write to W nodes, read from R nodes, with W+R &gt; N for consistency).</p>
+<ul><li>Multi-leader needs conflict resolution (last-write-wins, vector clocks, CRDTs).</li><li>Quorum reads/writes let you tune the consistency/availability/latency tradeoff per operation.</li><li>Leaderless systems can still return stale/conflicting data if quorum isn't strict enough.</li></ul>
+<div class="blk followup"><span class="lbl">Likely question</span><p><em>'How does Cassandra let you tune consistency per query?' By choosing consistency level (ONE, QUORUM, ALL) per read/write, trading latency/availability against strictness of consistency.</em></p></div>
+</article><article class="card card-adv searchable" style="--accent:#ffd166">
+<div class="card-head"><h3>Query Optimizer Internals</h3><span class="badge badge-adv">⚡ ADVANCED</span></div>
+<p class="def">The cost-based optimizer estimates the cost (I/O + CPU) of many candidate execution plans (different join orders, algorithms, index choices) using table statistics (row counts, histograms, selectivity), then picks the cheapest estimated plan.</p>
+<ul><li>Statistics can go stale after bulk loads &mdash; causing bad plan choices until ANALYZE/UPDATE STATISTICS runs.</li><li>Join order matters enormously; optimizers often use dynamic programming or heuristics to avoid checking every permutation.</li><li>Hints/plan guides let you override the optimizer when it consistently picks badly for a known query shape.</li></ul>
+<div class="blk followup"><span class="lbl">Likely question</span><p><em>'A query that was fast yesterday is slow today with no code change &mdash; why?' Likely stale or shifted statistics (data distribution changed) caused the optimizer to pick a worse plan; refresh statistics or check for a plan regression.</em></p></div>
+</article></div></section><section id="qbank" class="topic-section"><h2>Interview Question Bank <span class="tag">concise model answers</span></h2><div class="qa-group">
+<h4><span class="badge-fire badge">🔥</span> 40 Most Important DBMS Questions <span class="count">(40)</span></h4>
+<div class="qa-grid cols-2"><div class="qa searchable"><p class="q">Q: What is a DBMS?</p><p class="a">A: Software that stores, manages and retrieves data with controlled access, integrity and concurrency.</p></div><div class="qa searchable"><p class="q">Q: What is an RDBMS?</p><p class="a">A: A DBMS that organizes data into related tables enforcing schema, keys and ACID transactions.</p></div><div class="qa searchable"><p class="q">Q: Define a primary key.</p><p class="a">A: A minimal column set that uniquely identifies each row and cannot be NULL.</p></div><div class="qa searchable"><p class="q">Q: What is a foreign key?</p><p class="a">A: A column referencing another table's primary key, enforcing referential integrity.</p></div><div class="qa searchable"><p class="q">Q: What is a candidate key?</p><p class="a">A: Any minimal column set that could serve as the primary key; a table may have several.</p></div><div class="qa searchable"><p class="q">Q: What is a composite key?</p><p class="a">A: A key made of two or more columns together, jointly unique.</p></div><div class="qa searchable"><p class="q">Q: What is normalization?</p><p class="a">A: The process of organizing tables to remove redundancy and prevent update/insert/delete anomalies.</p></div><div class="qa searchable"><p class="q">Q: What is denormalization?</p><p class="a">A: Deliberately introducing redundancy to speed up reads, common in reporting/OLAP systems.</p></div><div class="qa searchable"><p class="q">Q: Define 1NF.</p><p class="a">A: All column values are atomic (single-valued); no repeating groups.</p></div><div class="qa searchable"><p class="q">Q: Define 2NF.</p><p class="a">A: 1NF plus no partial dependency &mdash; every non-key column depends on the whole composite key.</p></div><div class="qa searchable"><p class="q">Q: Define 3NF.</p><p class="a">A: 2NF plus no transitive dependency &mdash; non-key columns don't depend on other non-key columns.</p></div><div class="qa searchable"><p class="q">Q: What is BCNF?</p><p class="a">A: A stricter 3NF where the determinant of every functional dependency must be a super key.</p></div><div class="qa searchable"><p class="q">Q: What is a functional dependency?</p><p class="a">A: A relationship A &rarr; B meaning the value of A determines the value of B.</p></div><div class="qa searchable"><p class="q">Q: What is a transaction?</p><p class="a">A: A unit of work executed atomically &mdash; fully applied or fully rolled back.</p></div><div class="qa searchable"><p class="q">Q: Expand ACID.</p><p class="a">A: Atomicity, Consistency, Isolation, Durability &mdash; the guarantees of a reliable transaction.</p></div><div class="qa searchable"><p class="q">Q: What is atomicity?</p><p class="a">A: All operations in a transaction succeed together, or none are applied.</p></div><div class="qa searchable"><p class="q">Q: What is durability?</p><p class="a">A: Once committed, data survives crashes and power loss.</p></div><div class="qa searchable"><p class="q">Q: What is isolation?</p><p class="a">A: Concurrent transactions don't see each other's uncommitted intermediate state.</p></div><div class="qa searchable"><p class="q">Q: What is a dirty read?</p><p class="a">A: Reading data another transaction has written but not yet committed.</p></div><div class="qa searchable"><p class="q">Q: What is a non-repeatable read?</p><p class="a">A: Re-reading the same row within a transaction and getting a different value.</p></div><div class="qa searchable"><p class="q">Q: What is a phantom read?</p><p class="a">A: A repeated query returns a different SET of rows because rows were inserted/deleted concurrently.</p></div><div class="qa searchable"><p class="q">Q: Name the isolation levels in order.</p><p class="a">A: Read Uncommitted, Read Committed, Repeatable Read, Serializable.</p></div><div class="qa searchable"><p class="q">Q: What is a deadlock?</p><p class="a">A: A cycle of transactions each waiting on a resource the other holds, with neither able to proceed.</p></div><div class="qa searchable"><p class="q">Q: What is two-phase locking (2PL)?</p><p class="a">A: A protocol with a growing phase (acquire locks) then a shrinking phase (release only) that guarantees serializability.</p></div><div class="qa searchable"><p class="q">Q: What is MVCC?</p><p class="a">A: Multi-Version Concurrency Control &mdash; keeping multiple row versions so readers get a consistent snapshot without blocking writers.</p></div><div class="qa searchable"><p class="q">Q: What is an index?</p><p class="a">A: An auxiliary structure (typically B+Tree) that speeds up lookups at the cost of extra writes and storage.</p></div><div class="qa searchable"><p class="q">Q: Difference between clustered and non-clustered index?</p><p class="a">A: Clustered defines the physical row order (one per table); non-clustered is a separate pointer structure (many per table).</p></div><div class="qa searchable"><p class="q">Q: Why B+Tree over B-Tree for databases?</p><p class="a">A: Linked leaf nodes make range scans fast, and data-only-at-leaves gives higher fanout (shallower tree, fewer disk reads).</p></div><div class="qa searchable"><p class="q">Q: What is selectivity?</p><p class="a">A: The fraction of rows matching a given value &mdash; lower selectivity means an index is more useful.</p></div><div class="qa searchable"><p class="q">Q: What is cardinality?</p><p class="a">A: The number of distinct values in a column.</p></div><div class="qa searchable"><p class="q">Q: What is an ER model?</p><p class="a">A: A design diagram of entities, their attributes, and the relationships (with cardinality) between them.</p></div><div class="qa searchable"><p class="q">Q: One-to-many relationship example?</p><p class="a">A: One department has many employees; each employee belongs to one department.</p></div><div class="qa searchable"><p class="q">Q: Many-to-many relationship example?</p><p class="a">A: Students and Courses &mdash; implemented via a junction/bridge table.</p></div><div class="qa searchable"><p class="q">Q: What is referential integrity?</p><p class="a">A: Foreign key values must always match an existing primary key value (or be NULL).</p></div><div class="qa searchable"><p class="q">Q: Natural key vs surrogate key?</p><p class="a">A: Natural key comes from real-world data (email); surrogate key is an artificial stable ID (auto-increment/UUID).</p></div><div class="qa searchable"><p class="q">Q: What is a view?</p><p class="a">A: A saved, named SQL query that behaves like a virtual table when queried.</p></div><div class="qa searchable"><p class="q">Q: What is a materialized view?</p><p class="a">A: A view whose result is physically stored and refreshed periodically, trading freshness for query speed.</p></div><div class="qa searchable"><p class="q">Q: What is sharding?</p><p class="a">A: Splitting data across multiple separate database servers by a shard key, for horizontal scaling.</p></div><div class="qa searchable"><p class="q">Q: What is partitioning?</p><p class="a">A: Splitting one table's rows into smaller physical segments within the same DB instance.</p></div><div class="qa searchable"><p class="q">Q: What is the CAP theorem?</p><p class="a">A: A distributed system can only fully guarantee 2 of Consistency, Availability, Partition tolerance.</p></div></div>
+</div><div class="qa-group">
+<h4><span class="badge-fire badge">🔥</span> 30 Most Important SQL Questions <span class="count">(30)</span></h4>
+<div class="qa-grid cols-2"><div class="qa searchable"><p class="q">Q: What does SELECT DISTINCT do?</p><p class="a">A: Removes duplicate rows from the result set.</p></div><div class="qa searchable"><p class="q">Q: Difference between WHERE and HAVING?</p><p class="a">A: WHERE filters rows before grouping; HAVING filters groups after GROUP BY, and can use aggregates.</p></div><div class="qa searchable"><p class="q">Q: What does GROUP BY do?</p><p class="a">A: Collapses rows sharing the same value(s) in specified columns into summary groups for aggregation.</p></div><div class="qa searchable"><p class="q">Q: What is an INNER JOIN?</p><p class="a">A: Returns only rows with matching values in both joined tables.</p></div><div class="qa searchable"><p class="q">Q: What is a LEFT JOIN?</p><p class="a">A: Returns all rows from the left table, with NULLs for unmatched right-table columns.</p></div><div class="qa searchable"><p class="q">Q: What is a SELF JOIN?</p><p class="a">A: A table joined to itself, typically to compare rows within the same table (e.g. employee-manager).</p></div><div class="qa searchable"><p class="q">Q: Difference between UNION and UNION ALL?</p><p class="a">A: UNION removes duplicates (slower); UNION ALL keeps all rows including duplicates (faster).</p></div><div class="qa searchable"><p class="q">Q: What is a subquery?</p><p class="a">A: A query nested inside another query, used in SELECT, FROM, or WHERE.</p></div><div class="qa searchable"><p class="q">Q: What is a correlated subquery?</p><p class="a">A: A subquery that references a column from the outer query, re-evaluated per outer row.</p></div><div class="qa searchable"><p class="q">Q: Difference between EXISTS and IN?</p><p class="a">A: EXISTS checks for row existence (NULL-safe, short-circuits); IN checks list membership (NOT IN breaks with NULLs).</p></div><div class="qa searchable"><p class="q">Q: How do you handle NULL in a comparison?</p><p class="a">A: Use IS NULL / IS NOT NULL; NULL = NULL is never TRUE.</p></div><div class="qa searchable"><p class="q">Q: What does COALESCE do?</p><p class="a">A: Returns the first non-NULL value from a list of expressions.</p></div><div class="qa searchable"><p class="q">Q: What is a CASE expression?</p><p class="a">A: Inline conditional logic in SQL, similar to if/else, used in SELECT or ORDER BY.</p></div><div class="qa searchable"><p class="q">Q: What are aggregate functions?</p><p class="a">A: Functions like COUNT, SUM, AVG, MIN, MAX that compute a single value from multiple rows.</p></div><div class="qa searchable"><p class="q">Q: What is a window function?</p><p class="a">A: A function that computes a value across a set of related rows without collapsing them (unlike GROUP BY).</p></div><div class="qa searchable"><p class="q">Q: What does PARTITION BY do?</p><p class="a">A: Divides rows into groups for a window function, like a 'GROUP BY that keeps all rows'.</p></div><div class="qa searchable"><p class="q">Q: Difference between ROW_NUMBER, RANK, DENSE_RANK?</p><p class="a">A: ROW_NUMBER never ties; RANK ties with a gap after; DENSE_RANK ties with no gap.</p></div><div class="qa searchable"><p class="q">Q: What do LAG and LEAD do?</p><p class="a">A: Access a previous (LAG) or next (LEAD) row's value within an ordered window, without a self-join.</p></div><div class="qa searchable"><p class="q">Q: What is a CTE (WITH clause)?</p><p class="a">A: A named temporary result set defined for use within a single query, improving readability.</p></div><div class="qa searchable"><p class="q">Q: What is a recursive CTE used for?</p><p class="a">A: Querying hierarchical or graph-like data (e.g. org charts, category trees) by referencing itself.</p></div><div class="qa searchable"><p class="q">Q: Difference between DELETE and TRUNCATE?</p><p class="a">A: DELETE removes rows (optionally filtered, logged, triggers fire); TRUNCATE removes all rows fast, minimal logging, resets identity.</p></div><div class="qa searchable"><p class="q">Q: What does DROP do?</p><p class="a">A: Removes the entire table (structure and data) from the database.</p></div><div class="qa searchable"><p class="q">Q: What is a stored procedure?</p><p class="a">A: Precompiled SQL logic saved in the database, callable by name, often with parameters.</p></div><div class="qa searchable"><p class="q">Q: What is a trigger?</p><p class="a">A: Code that automatically runs in response to an INSERT/UPDATE/DELETE on a table.</p></div><div class="qa searchable"><p class="q">Q: What is normalForm vs a JOIN's cost?</p><p class="a">A: Highly normalized schemas need more joins to reconstruct full data, trading write-simplicity for read-complexity.</p></div><div class="qa searchable"><p class="q">Q: What is the logical order of SQL clause execution?</p><p class="a">A: FROM &rarr; WHERE &rarr; GROUP BY &rarr; HAVING &rarr; SELECT &rarr; ORDER BY &rarr; LIMIT.</p></div><div class="qa searchable"><p class="q">Q: Can you use a SELECT alias in WHERE?</p><p class="a">A: No, generally &mdash; WHERE executes before SELECT logically, so the alias doesn't exist yet.</p></div><div class="qa searchable"><p class="q">Q: What is a composite index and its limitation?</p><p class="a">A: An index on multiple columns, usable efficiently only via a left-prefix match on its column order.</p></div><div class="qa searchable"><p class="q">Q: What is an anti-join and when do you use it?</p><p class="a">A: A LEFT JOIN...IS NULL or NOT EXISTS pattern to find rows in one table with no match in another.</p></div><div class="qa searchable"><p class="q">Q: What's a common bug with NOT IN?</p><p class="a">A: If the subquery result contains any NULL, NOT IN silently returns zero rows; use NOT EXISTS instead.</p></div></div>
+</div><div class="qa-group">
+<h4><span class="badge-star badge">⭐</span> 25 Important Questions <span class="count">(25)</span></h4>
+<div class="qa-grid cols-2"><div class="qa searchable"><p class="q">Q: What is 4NF?</p><p class="a">A: Eliminates independent multi-valued dependencies stored together in one table.</p></div><div class="qa searchable"><p class="q">Q: What is view serializability?</p><p class="a">A: A broader (harder to check) form of serializability than conflict serializability, based on equivalent read/write visibility.</p></div><div class="qa searchable"><p class="q">Q: What is conflict serializability?</p><p class="a">A: A schedule is conflict-serializable if conflicting operations can be reordered into some valid serial execution, checkable via a precedence graph.</p></div><div class="qa searchable"><p class="q">Q: Deadlock prevention vs detection?</p><p class="a">A: Prevention avoids deadlocks structurally (lock ordering); detection lets them occur and breaks them via a wait-for graph + victim rollback.</p></div><div class="qa searchable"><p class="q">Q: What is EXPLAIN used for?</p><p class="a">A: Shows the database's chosen execution plan (scans, joins, costs) for a query, to diagnose performance.</p></div><div class="qa searchable"><p class="q">Q: What is the N+1 query problem?</p><p class="a">A: Issuing 1 query for a list plus N more queries for each row's related data, instead of one batched/joined query.</p></div><div class="qa searchable"><p class="q">Q: What is keyset (cursor) pagination and why prefer it?</p><p class="a">A: Paginating via WHERE key &gt; last_seen_key instead of OFFSET, which stays fast at any page depth via an index.</p></div><div class="qa searchable"><p class="q">Q: What is a read replica?</p><p class="a">A: A copy of the primary database that serves read queries to reduce load on the primary.</p></div><div class="qa searchable"><p class="q">Q: What is replication lag?</p><p class="a">A: The delay before a write on the primary becomes visible on a replica, which can cause stale reads right after a write.</p></div><div class="qa searchable"><p class="q">Q: Partitioning vs sharding?</p><p class="a">A: Partitioning splits a table within one DB instance; sharding splits data across multiple separate DB servers.</p></div><div class="qa searchable"><p class="q">Q: What is the CAP theorem tradeoff in practice?</p><p class="a">A: During a network partition, choose Consistency (reject some requests) or Availability (may return stale data).</p></div><div class="qa searchable"><p class="q">Q: SQL vs NoSQL &mdash; when to choose which?</p><p class="a">A: SQL for relational, transactional, strongly consistent data; NoSQL for flexible schema, massive horizontal scale, or specific access patterns.</p></div><div class="qa searchable"><p class="q">Q: OLTP vs OLAP?</p><p class="a">A: OLTP handles frequent small transactions (order processing); OLAP handles complex analytical queries over large historical data.</p></div><div class="qa searchable"><p class="q">Q: What is a covering index?</p><p class="a">A: An index containing every column a query needs, avoiding a lookup back to the base table.</p></div><div class="qa searchable"><p class="q">Q: What is optimistic locking?</p><p class="a">A: Assume conflicts are rare; check a version/timestamp at write time and retry if it changed.</p></div><div class="qa searchable"><p class="q">Q: What is pessimistic locking?</p><p class="a">A: Assume conflicts are likely; acquire a lock before reading/writing to block others outright.</p></div><div class="qa searchable"><p class="q">Q: What is a super key?</p><p class="a">A: Any column set that uniquely identifies a row, possibly with redundant extra columns beyond a candidate key.</p></div><div class="qa searchable"><p class="q">Q: What is an alternate key?</p><p class="a">A: A candidate key that was not chosen as the primary key.</p></div><div class="qa searchable"><p class="q">Q: What's the difference between a view and a table?</p><p class="a">A: A view has no physical storage of its own (usually) &mdash; it's a saved query executed on demand; a table stores actual data.</p></div><div class="qa searchable"><p class="q">Q: Why avoid SELECT * in production queries?</p><p class="a">A: Pulls unnecessary columns/data, can break with schema changes, and may prevent covering-index optimizations.</p></div><div class="qa searchable"><p class="q">Q: What's a hot shard/hot partition?</p><p class="a">A: A shard/partition receiving disproportionately more traffic than others, often due to a poorly chosen key.</p></div><div class="qa searchable"><p class="q">Q: What is eventual consistency?</p><p class="a">A: A guarantee that, given no new writes, all replicas will eventually converge to the same value, but may briefly diverge.</p></div><div class="qa searchable"><p class="q">Q: What's a common cause of slow queries?</p><p class="a">A: Missing indexes, full table scans, poor join order, stale statistics, or non-sargable predicates (functions on indexed columns).</p></div><div class="qa searchable"><p class="q">Q: What is a non-sargable predicate?</p><p class="a">A: A WHERE condition wrapped in a function/expression on the column (e.g. YEAR(date_col) = 2024) that prevents index usage.</p></div><div class="qa searchable"><p class="q">Q: What is query caching / result caching?</p><p class="a">A: Storing a query's result to reuse for identical subsequent requests, avoiding recomputation.</p></div></div>
+</div><div class="qa-group">
+<h4><span class="badge-adv badge">⚡</span> 15 Advanced / Tricky Questions <span class="count">(15)</span></h4>
+<div class="qa-grid cols-1"><div class="qa searchable"><p class="q">Q: What is Serializable Snapshot Isolation (SSI)?</p><p class="a">A: An optimistic implementation of Serializable isolation (used by Postgres) that detects dangerous dependency cycles and aborts a transaction at commit rather than locking proactively.</p></div><div class="qa searchable"><p class="q">Q: What is Two-Phase Commit (2PC)?</p><p class="a">A: A distributed transaction protocol: all participants vote prepare/ready, then the coordinator tells everyone to commit or abort together.</p></div><div class="qa searchable"><p class="q">Q: Why is 2PC considered a scalability risk?</p><p class="a">A: It blocks all participants (holding locks) until the coordinator responds; a crashed coordinator can leave everyone stuck.</p></div><div class="qa searchable"><p class="q">Q: What is the Saga pattern?</p><p class="a">A: A sequence of local transactions with compensating actions for rollback, used instead of 2PC across microservices.</p></div><div class="qa searchable"><p class="q">Q: What is consistent hashing?</p><p class="a">A: A hashing scheme where adding/removing a shard only remaps a small fraction of keys, instead of nearly all of them.</p></div><div class="qa searchable"><p class="q">Q: What is a version chain in MVCC?</p><p class="a">A: The linked sequence of a row's historical versions, used to serve consistent snapshots to older transactions.</p></div><div class="qa searchable"><p class="q">Q: Why can long-running transactions cause table bloat?</p><p class="a">A: They prevent garbage collection (e.g. Postgres VACUUM) from reclaiming old MVCC row versions still technically visible to them.</p></div><div class="qa searchable"><p class="q">Q: What is quorum-based replication (W+R &gt; N)?</p><p class="a">A: A tunable consistency scheme where enough replicas must acknowledge writes (W) and reads (R) to guarantee overlap and up-to-date reads.</p></div><div class="qa searchable"><p class="q">Q: What is multi-leader replication's main challenge?</p><p class="a">A: Conflict resolution when two leaders accept concurrent writes to the same data (last-write-wins, vector clocks, CRDTs).</p></div><div class="qa searchable"><p class="q">Q: How does a cost-based query optimizer choose a plan?</p><p class="a">A: It estimates the I/O/CPU cost of multiple candidate plans using table statistics and picks the cheapest estimated one.</p></div><div class="qa searchable"><p class="q">Q: Why might a good query suddenly get a bad plan?</p><p class="a">A: Stale or shifted table statistics after data changes, causing the optimizer to misestimate selectivity/costs.</p></div><div class="qa searchable"><p class="q">Q: What are gap locks (InnoDB)?</p><p class="a">A: Locks on the gap between index records, used at Repeatable Read to prevent phantom row insertion.</p></div><div class="qa searchable"><p class="q">Q: What's the tradeoff of a B+Tree's high fanout?</p><p class="a">A: Wider nodes mean fewer tree levels (fewer disk I/Os), but each node needs more memory/comparison work per level.</p></div><div class="qa searchable"><p class="q">Q: What is write amplification in indexing?</p><p class="a">A: Extra physical writes caused by maintaining indexes/logs beyond the actual row data change itself.</p></div><div class="qa searchable"><p class="q">Q: How do distributed databases achieve linearizability?</p><p class="a">A: Via consensus protocols (e.g. Raft/Paxos) that agree on a single, globally-ordered sequence of operations across replicas.</p></div></div>
+</div></section><section id="sql-coding" class="topic-section"><h2>30 SQL Coding Questions <span class="tag">rapid-fire prompts + one-line solution idea</span></h2><div class="qa-grid cols-2"><div class="qa searchable"><p class="q">Write a query to find employees hired in the last 30 days.</p><p class="a">SELECT * FROM Employee WHERE hire_date &gt;= CURRENT_DATE - INTERVAL '30 days';</p></div><div class="qa searchable"><p class="q">Get the count of employees per department.</p><p class="a">SELECT dept_id, COUNT(*) FROM Employee GROUP BY dept_id;</p></div><div class="qa searchable"><p class="q">Find the average salary company-wide.</p><p class="a">SELECT AVG(salary) FROM Employee;</p></div><div class="qa searchable"><p class="q">List employees who don't have a manager.</p><p class="a">SELECT * FROM Employee WHERE manager_id IS NULL;</p></div><div class="qa searchable"><p class="q">Find the top 5 highest-paid employees overall.</p><p class="a">SELECT * FROM Employee ORDER BY salary DESC LIMIT 5;</p></div><div class="qa searchable"><p class="q">Find departments with more than 10 employees.</p><p class="a">SELECT dept_id, COUNT(*) c FROM Employee GROUP BY dept_id HAVING COUNT(*) &gt; 10;</p></div><div class="qa searchable"><p class="q">Get employee names concatenated with department name.</p><p class="a">SELECT e.name, d.name FROM Employee e JOIN Department d ON e.dept_id = d.id;</p></div><div class="qa searchable"><p class="q">List products never ordered.</p><p class="a">SELECT p.* FROM Product p LEFT JOIN OrderItem oi ON p.id = oi.product_id WHERE oi.id IS NULL;</p></div><div class="qa searchable"><p class="q">Find the total revenue per month.</p><p class="a">SELECT DATE_TRUNC('month', order_date) m, SUM(amount) FROM Orders GROUP BY m;</p></div><div class="qa searchable"><p class="q">Find customers who ordered every product in a category.</p><p class="a">Count distinct products ordered per customer in that category and compare to total product count in the category (a division/relational-division query).</p></div><div class="qa searchable"><p class="q">Get the second most recent order per customer.</p><p class="a">Use ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC) and filter rn = 2.</p></div><div class="qa searchable"><p class="q">Find the median salary.</p><p class="a">Use PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY salary), or rank + count-based midpoint logic if unsupported.</p></div><div class="qa searchable"><p class="q">Swap values of two columns in a single UPDATE.</p><p class="a">UPDATE t SET col_a = col_b, col_b = col_a; (evaluated using original row values in most RDBMS).</p></div><div class="qa searchable"><p class="q">Find employees whose name appears more than once.</p><p class="a">SELECT name, COUNT(*) FROM Employee GROUP BY name HAVING COUNT(*) &gt; 1;</p></div><div class="qa searchable"><p class="q">Get cumulative count of signups per day.</p><p class="a">SELECT signup_date, COUNT(*) OVER (ORDER BY signup_date) FROM (SELECT DISTINCT signup_date FROM Users) t; (or SUM of daily counts).</p></div><div class="qa searchable"><p class="q">Find the first and last order date per customer.</p><p class="a">SELECT customer_id, MIN(order_date), MAX(order_date) FROM Orders GROUP BY customer_id;</p></div><div class="qa searchable"><p class="q">Pivot rows into columns (e.g. sales per quarter as columns).</p><p class="a">Use CASE WHEN inside SUM/aggregate per quarter, or the database's native PIVOT syntax.</p></div><div class="qa searchable"><p class="q">Find users who never logged in after signing up.</p><p class="a">LEFT JOIN Users to Logins ON user_id, filter WHERE login.id IS NULL.</p></div><div class="qa searchable"><p class="q">Get the department with the highest total payroll.</p><p class="a">SELECT dept_id, SUM(salary) s FROM Employee GROUP BY dept_id ORDER BY s DESC LIMIT 1;</p></div><div class="qa searchable"><p class="q">Find gaps in an auto-increment id sequence.</p><p class="a">Same as the 'missing records' pattern: generate_series + LEFT JOIN + IS NULL.</p></div><div class="qa searchable"><p class="q">Delete the newest duplicate, keep the oldest.</p><p class="a">DELETE FROM t WHERE id NOT IN (SELECT MIN(id) FROM t GROUP BY dedup_col);</p></div><div class="qa searchable"><p class="q">Find employees earning more than their manager.</p><p class="a">SELECT e.* FROM Employee e JOIN Employee m ON e.manager_id = m.id WHERE e.salary &gt; m.salary;</p></div><div class="qa searchable"><p class="q">Count how many distinct customers ordered each day.</p><p class="a">SELECT order_date, COUNT(DISTINCT customer_id) FROM Orders GROUP BY order_date;</p></div><div class="qa searchable"><p class="q">Find the longest gap between consecutive orders for a customer.</p><p class="a">Use LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date), compute date differences, take MAX.</p></div><div class="qa searchable"><p class="q">Retrieve rows where a JSON/array column contains a specific value.</p><p class="a">Use the DB's JSON/array containment operator, e.g. Postgres: WHERE tags @&gt; ARRAY['x'] or col::jsonb @&gt; '"x"'.</p></div><div class="qa searchable"><p class="q">Write a query to implement upsert (insert or update).</p><p class="a">INSERT ... ON CONFLICT (key) DO UPDATE SET col = EXCLUDED.col; (Postgres) or ON DUPLICATE KEY UPDATE (MySQL).</p></div><div class="qa searchable"><p class="q">Find the most frequently ordered product.</p><p class="a">SELECT product_id, COUNT(*) c FROM OrderItem GROUP BY product_id ORDER BY c DESC LIMIT 1;</p></div><div class="qa searchable"><p class="q">Get a running count of distinct users seen so far, ordered by date.</p><p class="a">Harder pattern: typically needs a self-join or window with a first-seen flag, then a cumulative SUM of that flag.</p></div><div class="qa searchable"><p class="q">Rank customers by total spend into quartiles.</p><p class="a">Use NTILE(4) OVER (ORDER BY total_spend DESC) to bucket customers into 4 equal groups.</p></div><div class="qa searchable"><p class="q">Convert a comma-separated column into multiple rows.</p><p class="a">Use STRING_TO_ARRAY + UNNEST (Postgres) or a recursive CTE / JSON_TABLE depending on the RDBMS.</p></div></div></section><section id="final" class="topic-section final-section" style="border-radius:10px;padding:18px 22px"><h2>🔥 Last 15-Minute DBMS Revision <span class="tag">read this right before walking in</span></h2>
+<div class="grid">
+<article class="card searchable" style="--accent:#ff6b5c">
+<div class="card-head"><h3>Critical Definitions</h3></div>
+<ul>
+<li><b>DBMS/RDBMS</b>: software managing data; RDBMS = tables + relationships + ACID.</li>
+<li><b>Normalization</b>: remove redundancy via 1NF (atomic) &rarr; 2NF (no partial dep.) &rarr; 3NF (no transitive dep.) &rarr; BCNF (determinant = super key).</li>
+<li><b>Index</b>: B+Tree structure for fast lookup; clustered = physical order (1/table), non-clustered = pointer structure (many/table).</li>
+<li><b>Transaction</b>: atomic unit of work; ACID = Atomicity, Consistency, Isolation, Durability.</li>
+<li><b>Isolation levels</b>: Read Uncommitted &lt; Read Committed &lt; Repeatable Read &lt; Serializable.</li>
+</ul>
+</article>
+<article class="card searchable" style="--accent:#ffd166">
+<div class="card-head"><h3>Important SQL Patterns</h3></div>
+<ul>
+<li>Top-N per group &rarr; RANK/DENSE_RANK/ROW_NUMBER + PARTITION BY.</li>
+<li>Anti-join ("no match") &rarr; LEFT JOIN ... WHERE x IS NULL, or NOT EXISTS.</li>
+<li>Running total / MoM &rarr; SUM/LAG OVER (ORDER BY ...).</li>
+<li>Duplicates &rarr; GROUP BY + HAVING COUNT(*) &gt; 1.</li>
+<li>Avoid NOT IN with a nullable subquery &mdash; use NOT EXISTS.</li>
+</ul>
+</article>
+<article class="card searchable" style="--accent:#5ce1e6">
+<div class="card-head"><h3>Important Comparisons</h3></div>
+<ul>
+<li>Clustered (physical order, 1/table) vs Non-clustered (pointer, many/table).</li>
+<li>RANK (gap on tie) vs DENSE_RANK (no gap) vs ROW_NUMBER (no ties).</li>
+<li>Normalization (writes/OLTP) vs Denormalization (reads/OLAP).</li>
+<li>EXISTS (NULL-safe) vs IN (NOT IN breaks on NULL).</li>
+<li>Optimistic (check &amp; retry) vs Pessimistic locking (lock upfront).</li>
+</ul>
+</article>
+</div>
+
+<div class="grid" style="margin-top:14px">
+<article class="card searchable" style="--accent:#b98cff">
+<div class="card-head"><h3>Key Takeaways</h3></div>
+<ul>
+<li>Every answer should connect to WHY the concept exists &mdash; interviewers reward reasoning over memorized definitions.</li>
+<li>Normalize for correctness, denormalize (deliberately) for read speed.</li>
+<li>Concurrency control (locks/MVCC) exists because parallelism + shared data = risk of anomalies.</li>
+<li>Indexes are a read/write tradeoff, never a free win.</li>
+</ul>
+</article>
+<article class="card searchable" style="--accent:#7ee787">
+<div class="card-head"><h3>Common Interview Angles</h3></div>
+<ul>
+<li>"Why do we need X" &mdash; always have the problem X solves ready.</li>
+<li>"What happens internally" &mdash; know the mechanism (log, B+Tree, lock manager), not just the term.</li>
+<li>"Give me a real scenario" &mdash; keep 1 concrete story per topic (bank transfer for ACID, flight seat for lost update).</li>
+<li>Tricky follow-ups usually probe edge cases: ties, NULLs, empty results.</li>
+</ul>
+</article>
+<article class="card searchable" style="--accent:#ff9ecb">
+<div class="card-head"><h3>Common Interview Traps</h3></div>
+<div class="trap">NOT IN + nullable subquery = silently zero rows.</div>
+<div class="trap">WHERE with an aggregate instead of HAVING.</div>
+<div class="trap">Assuming an index always helps (ignores write cost / low cardinality).</div>
+<div class="trap">Confusing RANK vs DENSE_RANK on ties.</div>
+<div class="trap">Forgetting REPEATABLE READ can still allow phantom reads (in theory).</div>
+</article>
+</div>
+
+<div class="flow">
+<span class="step">Data anomalies exist</span><span class="arrow">&rarr;</span>
+<span class="step">Normalize (1NF&rarr;3NF/BCNF)</span><span class="arrow">&rarr;</span>
+<span class="step">Wrap changes in ACID Transactions</span><span class="arrow">&rarr;</span>
+<span class="step">Control concurrency (Isolation/Locks/MVCC)</span><span class="arrow">&rarr;</span>
+<span class="step">Speed up reads (Indexes, denormalize if needed)</span><span class="arrow">&rarr;</span>
+<span class="step">Scale (Replication &rarr; Partitioning &rarr; Sharding)</span>
+</div>
+<p style="text-align:center;color:var(--text-dim);font-family:'Fira Code',monospace;font-size:.85rem">REMEMBER: Anomalies &rarr; Normalize &rarr; Transact (ACID) &rarr; Isolate (Concurrency) &rarr; Index &rarr; Scale</p>
+</section>
+<footer>Built for last-minute revision, not first-time learning. Good luck. 🔥</footer>
+</main>
+</div>
+
+<script>
+(function(){
+  const search = document.getElementById('search');
+  const searchables = () => Array.from(document.querySelectorAll('.searchable'));
+  search.addEventListener('input', function(){
+    const q = this.value.trim().toLowerCase();
+    searchables().forEach(el => {
+      const match = q === '' || el.textContent.toLowerCase().includes(q);
+      el.classList.toggle('hidden', !match);
+    });
+    document.querySelectorAll('.topic-section').forEach(sec => {
+      const anyVisible = Array.from(sec.querySelectorAll('.searchable')).some(el => !el.classList.contains('hidden'));
+      const hasSearchable = sec.querySelectorAll('.searchable').length > 0;
+      if(hasSearchable) sec.style.display = anyVisible ? '' : 'none';
+    });
+  });
+
+  // Sidebar active link highlight on scroll
+  const links = Array.from(document.querySelectorAll('#mainnav a'));
+  const sections = links.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+  const obs = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      const id = entry.target.getAttribute('id');
+      const link = links.find(l => l.getAttribute('href') === '#'+id);
+      if(link){
+        if(entry.isIntersecting){ links.forEach(l=>l.style.color=''); link.style.color = '#fff'; link.style.background='var(--bg-card)'; }
+      }
+    });
+  }, {rootMargin: '-10% 0px -80% 0px'});
+  sections.forEach(s=>obs.observe(s));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OS Revision — D.E. Shaw SDE Interview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1220; --card:#111a2e; --card2:#0f1729; --border:#1e2b47;
+  --text:#e6ecf5; --muted:#93a2bf; --accent1:#ff5d5d; --accent2:#ffb84d;
+  --accent3:#4dd0ff; --accent4:#7ee787; --accent5:#c084fc; --accent6:#ff7ab6;
+  --code-bg:#0a1020; --trap:#3a1414; --trap-b:#ff5d5d; --remember:#0f2a1a; --remember-b:#4dd0ff;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  background:radial-gradient(1200px 800px at 10% -10%, #14203a 0%, var(--bg) 55%);
+  color:var(--text); font-family:'Nunito',sans-serif; line-height:1.5; padding-bottom:80px;
+}
+h1,h2,h3,.badge,.card h4{font-family:'Bebas Neue',sans-serif; letter-spacing:0.5px;}
+code, .cmd, .mono{font-family:'Fira Code',monospace;}
+
+/* HEADER */
+header{
+  position:sticky; top:0; z-index:50; background:rgba(11,18,32,0.92); backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--border); padding:14px 20px; display:flex; gap:16px; align-items:center; flex-wrap:wrap;
+}
+header h1{font-size:28px; color:#fff; white-space:nowrap;}
+header .sub{color:var(--muted); font-size:13px; margin-top:-2px;}
+#searchBox{
+  flex:1; min-width:200px; background:var(--card2); border:1px solid var(--border); color:var(--text);
+  padding:10px 14px; border-radius:8px; font-size:15px; font-family:'Nunito',sans-serif;
+}
+#searchBox:focus{outline:none; border-color:var(--accent3);}
+.top-actions{display:flex; gap:8px;}
+.top-actions button{
+  background:var(--card2); border:1px solid var(--border); color:var(--text); padding:9px 12px;
+  border-radius:8px; font-family:'Nunito',sans-serif; font-weight:700; cursor:pointer; font-size:13px;
+}
+.top-actions button:hover{border-color:var(--accent3);}
+
+/* LAYOUT */
+.layout{display:flex; max-width:1500px; margin:0 auto; align-items:flex-start;}
+nav.sidebar{
+  width:230px; position:sticky; top:76px; max-height:calc(100vh - 90px); overflow-y:auto;
+  padding:18px 12px; flex-shrink:0;
+}
+nav.sidebar a{
+  display:block; color:var(--muted); text-decoration:none; font-size:13.5px; padding:6px 10px;
+  border-radius:6px; margin-bottom:2px; font-weight:600;
+}
+nav.sidebar a:hover{background:var(--card2); color:var(--text);}
+nav.sidebar .navgroup{margin-top:14px; color:#5a6a8c; font-size:11px; text-transform:uppercase; padding:0 10px; letter-spacing:1px;}
+main{flex:1; padding:20px; min-width:0;}
+
+section.block{margin-bottom:34px;}
+section.block > h2{
+  font-size:26px; color:#fff; border-bottom:2px solid var(--border); padding-bottom:8px; margin-bottom:16px;
+  display:flex; align-items:center; gap:10px;
+}
+.grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(340px,1fr)); gap:16px;}
+
+.card{
+  background:linear-gradient(180deg, var(--card) 0%, var(--card2) 100%); border:1px solid var(--border);
+  border-left:5px solid var(--accent1); border-radius:10px; padding:16px 18px; position:relative;
+}
+.card h4{font-size:20px; color:#fff; margin-bottom:8px; display:flex; align-items:center; gap:8px;}
+.card .num{color:#5a6a8c; font-size:14px; font-family:'Fira Code',monospace;}
+.card p{margin-bottom:6px; font-size:14.5px;}
+.card ul{margin:6px 0 6px 18px; font-size:14.5px;}
+.card ul li{margin-bottom:3px;}
+.badge{
+  font-size:11px; padding:2px 8px; border-radius:20px; font-weight:700; letter-spacing:0.5px;
+  border:1px solid; white-space:nowrap;
+}
+.badge.fire{color:var(--accent1); border-color:var(--accent1); background:rgba(255,93,93,0.08);}
+.badge.star{color:var(--accent2); border-color:var(--accent2); background:rgba(255,184,77,0.08);}
+.badge.adv{color:var(--accent3); border-color:var(--accent3); background:rgba(77,208,255,0.08);}
+
+.label{
+  font-family:'Fira Code',monospace; font-size:11.5px; color:var(--accent3); text-transform:uppercase;
+  letter-spacing:0.5px; margin-top:10px; margin-bottom:3px; font-weight:600;
+}
+.label:first-of-type{margin-top:2px;}
+.defbox{
+  background:var(--code-bg); border:1px solid var(--border); border-radius:6px; padding:8px 10px;
+  font-size:14px; margin-bottom:6px;
+}
+.remember{
+  background:var(--remember); border-left:3px solid var(--remember-b); border-radius:6px; padding:8px 10px;
+  font-size:13.5px; margin-top:8px;
+}
+.trap{
+  background:var(--trap); border-left:3px solid var(--trap-b); border-radius:6px; padding:8px 10px;
+  font-size:13.5px; margin-top:8px;
+}
+.codeblock{
+  background:var(--code-bg); border:1px solid var(--border); border-radius:6px; padding:10px 12px;
+  font-family:'Fira Code',monospace; font-size:13px; color:#a8e6a3; overflow-x:auto; margin:6px 0;
+  white-space:pre-wrap;
+}
+.flow{
+  background:var(--code-bg); border:1px dashed var(--border); border-radius:6px; padding:10px 12px;
+  font-family:'Fira Code',monospace; font-size:13px; color:var(--accent3); margin:8px 0; line-height:1.9;
+}
+table{width:100%; border-collapse:collapse; font-size:13.5px; margin:8px 0;}
+table th{background:var(--code-bg); color:var(--accent3); text-align:left; padding:6px 8px; font-family:'Fira Code',monospace; font-size:12px;}
+table td{padding:6px 8px; border-top:1px solid var(--border);}
+table tr:hover td{background:rgba(255,255,255,0.02);}
+
+.card.c1{border-left-color:var(--accent1);}
+.card.c2{border-left-color:var(--accent2);}
+.card.c3{border-left-color:var(--accent3);}
+.card.c4{border-left-color:var(--accent4);}
+.card.c5{border-left-color:var(--accent5);}
+.card.c6{border-left-color:var(--accent6);}
+
+details{margin-bottom:8px;}
+details summary{cursor:pointer; font-weight:700; color:var(--text); padding:4px 0; font-size:15px;}
+details summary:hover{color:var(--accent3);}
+details .qa{padding:6px 0 6px 14px; font-size:14px; color:var(--muted);}
+details .qa b{color:var(--text);}
+
+.qlist{list-style:none; padding:0;}
+.qlist li{padding:8px 0; border-bottom:1px solid var(--border); font-size:14px;}
+.qlist li b{color:#fff; display:block; margin-bottom:2px;}
+.qlist li span{color:var(--muted);}
+
+.final-box{
+  background:linear-gradient(135deg, #14213d, #0f1729); border:1px solid var(--accent3); border-radius:12px;
+  padding:22px; margin-bottom:18px;
+}
+.final-box h3{color:var(--accent3); font-size:22px; margin-bottom:10px;}
+
+.hidden{display:none !important;}
+::-webkit-scrollbar{width:8px; height:8px;}
+::-webkit-scrollbar-thumb{background:var(--border); border-radius:4px;}
+
+@media print{
+  header, nav.sidebar, .top-actions{display:none !important;}
+  body{background:#fff; color:#000;}
+  .card{break-inside:avoid; border:1px solid #ccc; background:#fafafa; color:#000;}
+  .label{color:#333;}
+  a{color:#000;}
+}
+@media(max-width:900px){
+  nav.sidebar{display:none;}
+  .grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>OS REVISION</h1>
+    <div class="sub">D. E. Shaw · SDE Interview Prep</div>
+  </div>
+  <input id="searchBox" type="text" placeholder="Search any topic, command, or keyword… (e.g. 'mutex', 'zombie', 'page fault')">
+  <div class="top-actions">
+    <button onclick="expandAll()">Expand All</button>
+    <button onclick="collapseAll()">Collapse All</button>
+    <button onclick="window.print()">Print</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="sidebar">
+  <a href="#fundamentals">🔥 OS Fundamentals</a>
+  <a href="#process">🔥 Process</a>
+  <a href="#threads">🔥 Threads</a>
+  <a href="#scheduling">🔥 CPU Scheduling</a>
+  <a href="#sync">🔥 Synchronization</a>
+  <a href="#deadlock">🔥 Deadlock</a>
+  <a href="#memory">🔥 Memory Mgmt</a>
+  <a href="#procmem">🔥 Process Memory</a>
+  <a href="#linux">🔥 Linux Commands</a>
+  <a href="#scenarios">🔥 Scenarios</a>
+  <div class="navgroup">Important</div>
+  <a href="#ipc">⭐ IPC & Files</a>
+  <div class="navgroup">Advanced</div>
+  <a href="#advanced">⚡ Advanced Topics</a>
+  <div class="navgroup">Reference</div>
+  <a href="#comparisons">📊 Comparisons</a>
+  <a href="#questions">❓ Question Bank</a>
+  <a href="#final">⏱ Last 15-Min Revision</a>
+</nav>
+
+<main id="mainContent">
+
+<!-- ============ INTRO ============ -->
+<section class="block">
+  <div class="final-box">
+    <h3>How to use this sheet</h3>
+    <p style="font-size:14.5px;">Every 🔥 topic follows: <b>Define → Explain Simply → Why Needed → Internals → X vs Y → Interview Scenario → Follow-up → Must Remember.</b>
+    Practice saying the "Define it in 2 lines" box <i>out loud</i> — that's your exact interview answer. Use the search bar to jump straight to any term.</p>
+  </div>
+</section>
+
+<!-- ============ FUNDAMENTALS ============ -->
+<section class="block" id="fundamentals">
+  <h2><span class="badge fire">🔥</span> OS Fundamentals</h2>
+  <div class="grid">
+
+    <div class="card c1">
+      <h4><span class="num">01</span> What is an Operating System?</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">Software that manages hardware resources (CPU, memory, I/O) and provides a stable, uniform interface for applications to run on. It acts as a resource manager and an intermediary between user programs and hardware.</div>
+      <div class="label">Explain Simply</div>
+      <p>Think of the OS as a hotel manager: it allocates rooms (memory), schedules staff (CPU time), and handles guest requests (I/O) so every guest (process) gets service without chaos.</p>
+      <div class="label">Why Needed</div>
+      <p>Without it, every app would need to talk directly to hardware — no sharing, no protection, no multitasking.</p>
+      <div class="label">What Happens Internally</div>
+      <p>On boot, the kernel loads into memory, initializes drivers, sets up process/memory tables, and starts the scheduler and init process.</p>
+      <div class="remember"><b>Must Remember:</b> OS = resource manager + abstraction layer + protection enforcer.</div>
+    </div>
+
+    <div class="card c2">
+      <h4><span class="num">02</span> Kernel</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">The core part of the OS that runs with full hardware privileges, managing CPU scheduling, memory, devices, and system calls.</div>
+      <div class="label">Explain Simply</div>
+      <p>The kernel is the "engine room" — always running, controls everything, never directly touched by normal apps.</p>
+      <div class="label">Why Needed</div>
+      <p>Centralizes control so resources aren't corrupted by conflicting direct hardware access.</p>
+      <div class="label">Internally</div>
+      <p>Loaded at boot, resides in protected memory, exposes functionality only via system calls.</p>
+      <div class="remember"><b>Must Remember:</b> Kernel = privileged core; everything else (shell, apps) runs in user space.</div>
+    </div>
+
+    <div class="card c3">
+      <h4><span class="num">03</span> User Mode vs Kernel Mode</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">User mode: restricted CPU mode where apps run with limited privileges. Kernel mode: privileged mode where the OS can execute any CPU instruction and access all memory.</div>
+      <div class="label">Why Needed</div>
+      <p>Protects the system — a buggy/malicious app in user mode can't crash the whole OS or access other processes' memory.</p>
+      <div class="label">What Happens Internally</div>
+      <p>A mode bit in the CPU flags the current privilege level. A system call triggers a trap instruction that switches the bit from user→kernel, executes privileged code, then switches back.</p>
+      <table><tr><th>User Mode</th><th>Kernel Mode</th></tr>
+      <tr><td>Restricted instruction set</td><td>Full instruction set</td></tr>
+      <tr><td>Apps, browsers, editors</td><td>Kernel, drivers</td></tr>
+      <tr><td>Crash = process dies</td><td>Crash = system panic</td></tr></table>
+      <div class="remember"><b>Must Remember:</b> Mode switch happens via system call/interrupt, not a function call.</div>
+    </div>
+
+    <div class="card c4">
+      <h4><span class="num">04</span> System Call</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">A controlled entry point through which a user program requests a kernel-mode service, e.g. reading a file or creating a process.</div>
+      <div class="label">Explain Simply</div>
+      <p>It's like ringing a bell for hotel staff — you (the app) can't enter the kitchen (kernel) yourself, so you request service.</p>
+      <div class="label">Internally</div>
+      <div class="flow">App calls read() → library wraps it → trap/interrupt instruction → CPU switches to kernel mode → kernel handler executes → result returned → mode switches back to user</div>
+      <div class="label">Real Interview Scenario</div>
+      <p>"Why is read() slow compared to a normal function call?" → Because it triggers a mode switch (trap), which has real CPU overhead vs a simple jump.</p>
+      <div class="remember"><b>Must Remember:</b> System call = user→kernel boundary crossing; not the same as a library call (see comparisons).</div>
+    </div>
+
+    <div class="card c5">
+      <h4><span class="num">05</span> Process</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">A process is a program in execution — it includes the code, its current activity (PC, registers), and allocated resources (memory, file handles).</div>
+      <div class="label">Why Needed</div>
+      <p>Isolates running programs from each other for stability and security.</p>
+      <div class="remember"><b>Must Remember:</b> Process = program + execution state + resources.</div>
+    </div>
+
+    <div class="card c6">
+      <h4><span class="num">06</span> Program vs Process</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">A program is a passive set of instructions stored on disk. A process is that program actively loaded into memory and executing.</div>
+      <div class="label">Interview Scenario</div>
+      <p>"Can one program create multiple processes?" → Yes, e.g. opening Chrome twice creates two separate processes from the same program/binary.</p>
+      <div class="remember"><b>Must Remember:</b> Program = static file. Process = dynamic instance with its own memory & state.</div>
+    </div>
+
+    <div class="card c1">
+      <h4><span class="num">07</span> Process States</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">The lifecycle stages a process passes through: New → Ready → Running → Waiting(Blocked) → Terminated.</div>
+      <div class="flow">New → Ready ⇄ Running → Terminated
+              ↑           ↓
+              └── Waiting ┘ (on I/O completion)</div>
+      <div class="label">Common Follow-up</div>
+      <p>"What moves a process from Running to Waiting?" → It issues a blocking I/O/system call. "Ready to Running?" → Scheduler dispatches it.</p>
+      <div class="remember"><b>Must Remember:</b> A process never goes directly from Waiting to Running — it must pass through Ready.</div>
+    </div>
+
+    <div class="card c2">
+      <h4><span class="num">08</span> PCB (Process Control Block)</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">A kernel data structure holding all information about a process: PID, state, PC, registers, memory limits, open files, scheduling info.</div>
+      <div class="label">Why Needed</div>
+      <p>Lets the OS suspend a process and later resume it exactly where it left off.</p>
+      <div class="remember"><b>Must Remember:</b> PCB is what gets saved/restored during a context switch.</div>
+    </div>
+
+    <div class="card c3">
+      <h4><span class="num">09</span> Context Switch</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">The process of saving the CPU state (registers, PC) of the currently running process into its PCB and loading the state of the next process to run.</div>
+      <div class="label">Why Needed</div>
+      <p>Enables multitasking — many processes appear to run "simultaneously" on limited CPUs.</p>
+      <div class="label">What Happens Internally</div>
+      <p>Timer interrupt/syscall triggers scheduler → save current registers to PCB → pick next process (scheduling algorithm) → load its registers from its PCB → resume execution.</p>
+      <div class="trap"><b>Common Trap:</b> Context switching is pure overhead — no useful work happens during it. Frequent switching (thrashing) hurts performance.</div>
+      <div class="remember"><b>Must Remember:</b> Threads within the same process context-switch faster (no address space change) than full process switches.</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ PROCESS ============ -->
+<section class="block" id="process">
+  <h2><span class="badge fire">🔥</span> Process Creation & Lifecycle</h2>
+  <div class="grid">
+
+    <div class="card c4">
+      <h4><span class="num">10</span> fork()</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">A system call that creates a new process (child) by duplicating the calling (parent) process's address space.</div>
+      <div class="label">What Happens Internally</div>
+      <p>OS copies the parent's PCB, allocates a new PID, and duplicates memory (often via copy-on-write for efficiency). Both processes continue from the instruction right after fork().</div>
+      <div class="codeblock">pid_t pid = fork();
+if (pid == 0) {
+    // child process
+} else if (pid > 0) {
+    // parent process, pid = child's PID
+} else {
+    // fork failed
+}</div>
+      <div class="label">Common Follow-up</div>
+      <p>"What does fork() return in child vs parent?" → 0 in child, child's PID in parent, negative on failure.</p>
+      <div class="remember"><b>Must Remember:</b> fork() returns twice — once in each process.</div>
+    </div>
+
+    <div class="card c5">
+      <h4><span class="num">11</span> exec()</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">Replaces the current process's memory image (code, data, stack) with a new program, keeping the same PID.</div>
+      <div class="label">Real Interview Scenario</div>
+      <p>Shells typically fork() then exec() — fork creates a new process, exec loads the requested program into it (e.g. running "ls" from bash).</p>
+      <div class="remember"><b>Must Remember:</b> exec() does NOT create a new process — it overlays the existing one. If exec succeeds it never returns.</div>
+    </div>
+
+    <div class="card c6">
+      <h4><span class="num">12</span> wait() / exit()</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">exit() terminates a process and stores its exit status. wait() lets a parent block until a child terminates and retrieves that status, cleaning up the child's PCB.</div>
+      <div class="remember"><b>Must Remember:</b> If a parent never calls wait(), a terminated child becomes a zombie.</div>
+    </div>
+
+    <div class="card c1">
+      <h4><span class="num">13</span> Zombie Process</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">A process that has finished execution (called exit()) but whose entry still exists in the process table because the parent hasn't called wait() yet.</div>
+      <div class="label">Real Interview Scenario</div>
+      <p>"How do you find and clean zombies?" → <span class="mono">ps aux | grep Z</span> to find them; you can't kill a zombie directly (it's already dead) — you must fix/signal the parent to reap it, or kill the parent so init adopts and reaps it.</p>
+      <div class="trap"><b>Common Trap:</b> "kill -9 on a zombie" doesn't work — it has no running code left to signal.</div>
+      <div class="remember"><b>Must Remember:</b> Zombie = dead but not reaped. Uses almost no resources except a PCB slot.</div>
+    </div>
+
+    <div class="card c2">
+      <h4><span class="num">14</span> Orphan Process</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">A process whose parent terminated before it did; it gets re-parented to init/systemd (PID 1), which reaps it when it eventually exits.</div>
+      <div class="remember"><b>Must Remember:</b> Orphan ≠ Zombie. Orphan is still running; zombie is already dead. See comparison table below.</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ THREADS ============ -->
+<section class="block" id="threads">
+  <h2><span class="badge fire">🔥</span> Threads</h2>
+  <div class="grid">
+
+    <div class="card c3">
+      <h4><span class="num">15</span> Thread</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">The smallest unit of CPU execution — a lightweight sub-process that shares its process's memory/resources but has its own stack, registers, and program counter.</div>
+      <div class="label">Why Needed</div>
+      <p>Enables concurrency within a single process without the overhead of creating a full separate process (no separate address space to set up).</p>
+      <div class="remember"><b>Must Remember:</b> Threads share heap/code/data; each thread has its own stack.</div>
+    </div>
+
+    <div class="card c4">
+      <h4><span class="num">16</span> User-level vs Kernel-level Threads</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">User-level threads are managed entirely by a user-space library, invisible to the kernel. Kernel-level threads are managed and scheduled directly by the OS kernel.</div>
+      <table><tr><th>User-level</th><th>Kernel-level</th></tr>
+      <tr><td>Fast to create/switch</td><td>Slower (kernel involved)</td></tr>
+      <tr><td>Kernel unaware — one blocks all</td><td>True parallelism on multi-core</td></tr>
+      <tr><td>e.g. green threads</td><td>e.g. Linux pthreads (1:1 model)</td></tr></table>
+      <div class="remember"><b>Must Remember:</b> If a user-level thread blocks on I/O, the whole process can block (no kernel visibility) unless using a many-to-many model.</div>
+    </div>
+
+    <div class="card c5">
+      <h4><span class="num">17</span> Concurrency vs Parallelism</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">Concurrency: multiple tasks make progress by interleaving (may be on one core). Parallelism: multiple tasks literally execute at the same instant on multiple cores.</div>
+      <div class="label">Real Interview Scenario</div>
+      <p>"Is a single-core CPU running 2 threads concurrent or parallel?" → Concurrent only — it rapidly switches, giving the illusion of simultaneity, but never truly executes both at once.</p>
+      <div class="remember"><b>Must Remember:</b> Concurrency is about structure (dealing with many things), parallelism is about execution (doing many things at once).</div>
+    </div>
+
+    <div class="card c6">
+      <h4><span class="num">18</span> Thread Safety</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">A property of code that behaves correctly when accessed by multiple threads simultaneously, without race conditions or corrupted shared state.</div>
+      <div class="label">Common Follow-up</div>
+      <p>"How do you make code thread-safe?" → Locks/mutexes, atomic operations, avoiding shared mutable state, using thread-local storage.</p>
+      <div class="remember"><b>Must Remember:</b> Immutable data is automatically thread-safe.</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ SCHEDULING ============ -->
+<section class="block" id="scheduling">
+  <h2><span class="badge fire">🔥</span> CPU Scheduling</h2>
+  <div class="grid">
+
+    <div class="card c1">
+      <h4><span class="num">19</span> Scheduling & Preemptive vs Non-preemptive</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">CPU scheduling decides which ready process runs next. Preemptive: OS can forcibly interrupt a running process. Non-preemptive: a running process keeps the CPU until it voluntarily yields/finishes.</div>
+      <div class="label">Key Terms</div>
+      <p><b>Waiting time</b> = time spent in ready queue. <b>Turnaround time</b> = completion − arrival. <b>Response time</b> = first CPU burst start − arrival.</p>
+      <div class="remember"><b>Must Remember:</b> Turnaround = Waiting + Burst time.</div>
+    </div>
+
+    <div class="card c2">
+      <h4><span class="num">20</span> FCFS (First Come First Serve)</h4>
+      <div class="label">Define</div>
+      <div class="defbox">Non-preemptive; processes run strictly in arrival order.</div>
+      <div class="label">Numerical Example</div>
+      <table><tr><th>Process</th><th>Arrival</th><th>Burst</th><th>Waiting</th><th>Turnaround</th></tr>
+      <tr><td>P1</td><td>0</td><td>5</td><td>0</td><td>5</td></tr>
+      <tr><td>P2</td><td>1</td><td>3</td><td>4</td><td>7</td></tr>
+      <tr><td>P3</td><td>2</td><td>8</td><td>6</td><td>14</td></tr></table>
+      <div class="trap"><b>Common Trap:</b> FCFS suffers the "convoy effect" — a long process delays all shorter ones behind it.</div>
+    </div>
+
+    <div class="card c3">
+      <h4><span class="num">21</span> SJF & SRTF</h4>
+      <div class="label">Define</div>
+      <div class="defbox">SJF (non-preemptive): picks the process with the smallest total burst time next. SRTF (preemptive SJF): can interrupt current process if a new arrival has a shorter remaining time.</div>
+      <div class="label">Why Needed</div>
+      <p>Minimizes average waiting time — provably optimal for that metric (if burst times are known in advance).</p>
+      <div class="trap"><b>Common Trap:</b> SJF can cause starvation for long processes if short ones keep arriving.</div>
+    </div>
+
+    <div class="card c4">
+      <h4><span class="num">22</span> Round Robin</h4>
+      <div class="label">Define</div>
+      <div class="defbox">Preemptive; each process gets a fixed time quantum in a circular queue; if not finished, it goes to the back of the queue.</div>
+      <div class="label">Numerical Example (Quantum = 2)</div>
+      <table><tr><th>Process</th><th>Burst</th><th>Order Executed</th></tr>
+      <tr><td>P1</td><td>4</td><td>0-2, 6-8</td></tr>
+      <tr><td>P2</td><td>3</td><td>2-4, 8-9</td></tr>
+      <tr><td>P3</td><td>2</td><td>4-6</td></tr></table>
+      <div class="label">Common Follow-up</div>
+      <p>"Effect of very small quantum?" → Behaves like fair-share but context-switch overhead dominates. "Very large quantum?" → Degrades to FCFS.</p>
+      <div class="remember"><b>Must Remember:</b> Quantum size is a critical tuning trade-off between responsiveness and overhead.</div>
+    </div>
+
+    <div class="card c5">
+      <h4><span class="num">23</span> Priority Scheduling, Starvation & Aging</h4>
+      <div class="label">Define</div>
+      <div class="defbox">Priority scheduling runs the highest-priority ready process first. Starvation: low-priority processes may never run. Aging: gradually increases the priority of waiting processes to prevent starvation.</div>
+      <div class="remember"><b>Must Remember:</b> Aging is the standard fix for starvation in priority scheduling.</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ SYNCHRONIZATION ============ -->
+<section class="block" id="sync">
+  <h2><span class="badge fire">🔥</span> Synchronization</h2>
+  <div class="grid">
+
+    <div class="card c6">
+      <h4><span class="num">24</span> Race Condition</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">A bug where the final outcome depends on the unpredictable timing/interleaving of multiple threads accessing shared data.</div>
+      <div class="label">Real Interview Scenario</div>
+      <p>Two threads do <span class="mono">counter++</span> simultaneously; that's really read→increment→write, so one increment can be lost.</p>
+      <div class="remember"><b>Must Remember:</b> Race condition is the cause; data corruption is the symptom.</div>
+    </div>
+
+    <div class="card c1">
+      <h4><span class="num">25</span> Critical Section & Mutual Exclusion</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">Critical section: the code segment that accesses shared resources and must not be executed by more than one thread at a time. Mutual exclusion: the guarantee that only one thread is in the critical section at once.</div>
+      <div class="label">Key Points</div>
+      <p>A valid solution needs: mutual exclusion, progress, and bounded waiting.</p>
+    </div>
+
+    <div class="card c2">
+      <h4><span class="num">26</span> Mutex vs Semaphore</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">Mutex: a locking mechanism owned by the thread that locked it — only that thread can unlock it. Semaphore: a counter-based signaling mechanism, can be incremented/decremented by any thread; not strictly "owned."</div>
+      <table><tr><th>Mutex</th><th>Semaphore</th></tr>
+      <tr><td>Binary (locked/unlocked)</td><td>Can be binary or counting</td></tr>
+      <tr><td>Ownership — only locker unlocks</td><td>No ownership — any thread can signal</td></tr>
+      <tr><td>Used for mutual exclusion</td><td>Used for signaling + resource counting</td></tr></table>
+      <div class="label">Common Follow-up</div>
+      <p>"Can a semaphore be used for mutual exclusion?" → Yes, a binary semaphore can, but it lacks ownership semantics, making it less safe than a mutex for that purpose.</p>
+      <div class="remember"><b>Must Remember:</b> Mutex = locking; Semaphore = signaling.</div>
+    </div>
+
+    <div class="card c3">
+      <h4><span class="num">27</span> Binary vs Counting Semaphore</h4>
+      <div class="defbox">Binary semaphore: value is 0 or 1, works like a lock. Counting semaphore: value can range over N, controls access to N identical resource instances (e.g. a connection pool of 5).</div>
+    </div>
+
+    <div class="card c4">
+      <h4><span class="num">28</span> Mutex vs Spinlock</h4>
+      <table><tr><th>Mutex</th><th>Spinlock</th></tr>
+      <tr><td>Blocking wait — thread sleeps</td><td>Busy-waiting — thread loops checking</td></tr>
+      <tr><td>Good for long critical sections</td><td>Good for very short critical sections</td></tr>
+      <tr><td>Context switch overhead</td><td>Wastes CPU cycles while waiting</td></tr></table>
+      <div class="label">Real Interview Scenario</div>
+      <p>Kernel code often uses spinlocks for very short sections (avoids the cost of sleeping/waking on a multi-core system) since a context switch would cost more than the wait itself.</p>
+      <div class="remember"><b>Must Remember:</b> Spinlocks are dangerous on single-core systems — the spinning thread can starve the lock holder if preempted.</div>
+    </div>
+
+    <div class="card c5">
+      <h4><span class="num">29</span> Atomic Operations & Compare-and-Swap</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">Atomic operations execute as a single, indivisible step — no thread can observe a partial result. Compare-and-swap (CAS) atomically checks if a memory location equals an expected value and, if so, swaps in a new value.</div>
+      <div class="label">Why Needed</div>
+      <p>CAS is the building block of lock-free data structures — avoids the overhead of locks entirely for simple updates.</p>
+      <div class="remember"><b>Must Remember:</b> CAS = read + compare + write, done atomically by hardware instruction.</div>
+    </div>
+
+    <div class="card c6">
+      <h4><span class="num">30</span> Race Condition vs Deadlock</h4>
+      <table><tr><th>Race Condition</th><th>Deadlock</th></tr>
+      <tr><td>Wrong/inconsistent result</td><td>Processes freeze, no progress</td></tr>
+      <tr><td>Caused by missing synchronization</td><td>Caused by improper/over synchronization</td></tr>
+      <tr><td>Timing-dependent bug</td><td>Circular resource dependency</td></tr></table>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ DEADLOCK ============ -->
+<section class="block" id="deadlock">
+  <h2><span class="badge fire">🔥</span> Deadlock</h2>
+  <div class="grid">
+
+    <div class="card c1">
+      <h4><span class="num">31</span> Deadlock — Definition & 4 Conditions</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">A state where a set of processes are each waiting for a resource held by another process in the set, so none can proceed — permanently.</div>
+      <div class="label">Four Necessary Conditions (all must hold)</div>
+      <ul>
+        <li><b>Mutual Exclusion</b> — resource can't be shared</li>
+        <li><b>Hold and Wait</b> — process holds a resource while waiting for another</li>
+        <li><b>No Preemption</b> — resource can't be forcibly taken away</li>
+        <li><b>Circular Wait</b> — a cycle of processes each waiting on the next</li>
+      </ul>
+      <div class="remember"><b>Must Remember:</b> Breaking ANY ONE condition prevents deadlock. This is the #1 asked deadlock question.</div>
+    </div>
+
+    <div class="card c2">
+      <h4><span class="num">32</span> Prevention vs Avoidance vs Detection vs Recovery</h4>
+      <table><tr><th>Strategy</th><th>Approach</th></tr>
+      <tr><td>Prevention</td><td>Design system to break one of the 4 conditions statically</td></tr>
+      <tr><td>Avoidance</td><td>Grant requests only if system stays in a "safe state" (e.g. Banker's Algorithm)</td></tr>
+      <tr><td>Detection</td><td>Let deadlocks happen, periodically check via resource-allocation graph cycles</td></tr>
+      <tr><td>Recovery</td><td>Kill process(es) or preempt resources to break the deadlock</td></tr></table>
+      <div class="remember"><b>Must Remember:</b> Avoidance needs future resource-request knowledge in advance; detection doesn't.</div>
+    </div>
+
+    <div class="card c3">
+      <h4><span class="num">33</span> Banker's Algorithm (Basics)</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">A deadlock-avoidance algorithm that simulates resource allocation before granting it, only proceeding if the resulting state is "safe" (a sequence exists where all processes can finish).</div>
+      <div class="label">Real Interview Scenario</div>
+      <p>"Why is it called Banker's Algorithm?" → Like a bank that won't lend money unless it can still satisfy all customers even in the worst case.</p>
+    </div>
+
+    <div class="card c4">
+      <h4><span class="num">34</span> Deadlock vs Starvation vs Livelock</h4>
+      <table><tr><th>Deadlock</th><th>Starvation</th><th>Livelock</th></tr>
+      <tr><td>Processes blocked forever</td><td>Process waits indefinitely but system progresses</td><td>Processes keep changing state but make no progress</td></tr>
+      <tr><td>Circular wait</td><td>Unfair scheduling</td><td>Both retry/yield to each other repeatedly</td></tr></table>
+      <div class="trap"><b>Common Trap:</b> Interviewers love asking "is deadlock a type of starvation or vice versa?" → No — they're related but distinct; deadlock implies zero progress for the involved set, starvation can persist while the rest of the system runs fine.</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ MEMORY ============ -->
+<section class="block" id="memory">
+  <h2><span class="badge fire">🔥</span> Memory Management</h2>
+  <div class="grid">
+
+    <div class="card c5">
+      <h4><span class="num">35</span> Virtual Memory & Address Translation</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">Virtual memory is an abstraction giving each process its own private address space, larger than physical RAM, translated to real physical addresses by the MMU.</div>
+      <div class="label">Why Needed</div>
+      <p>Isolation between processes, ability to run programs bigger than physical RAM, simpler programming model (each process thinks it owns all memory).</p>
+      <div class="label">MOST IMPORTANT INTERNAL FLOW — Memorize This</div>
+      <div class="flow">Virtual Address generated by CPU
+   → MMU checks TLB (fast cache of recent translations)
+      → TLB HIT: get physical frame number instantly
+      → TLB MISS: walk the Page Table
+           → Page present? → get frame number, update TLB
+           → Page NOT present? → PAGE FAULT
+                → OS trap handler runs
+                → locate page on disk (swap)
+                → load page into a free frame
+                → update page table + TLB
+                → resume the instruction</div>
+      <div class="label">Common Follow-up</div>
+      <p>"What's the cost order?" → TLB hit (nanoseconds) &lt;&lt; Page table walk in RAM (tens-hundreds of ns) &lt;&lt; Page fault to disk (milliseconds — ~100,000x slower).</p>
+      <div class="remember"><b>Must Remember:</b> TLB miss ≠ page fault. TLB miss just means "look up the page table in RAM." Page fault means "the page isn't in RAM at all."</div>
+    </div>
+
+    <div class="card c6">
+      <h4><span class="num">36</span> Paging, Page Table, TLB</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">Paging divides virtual memory into fixed-size pages and physical memory into same-size frames; a page table maps pages→frames. The TLB is a small hardware cache of recent page-table lookups.</div>
+      <div class="label">Why Needed</div>
+      <p>Avoids external fragmentation (unlike pure segmentation) and enables non-contiguous physical allocation.</p>
+      <div class="remember"><b>Must Remember:</b> Page table lookup happens on every memory access — that's why the TLB (hardware cache) is essential for performance.</div>
+    </div>
+
+    <div class="card c1">
+      <h4><span class="num">37</span> Page Fault & Demand Paging</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">A page fault is a trap raised when a process accesses a page not currently in RAM. Demand paging loads pages into memory only when they're actually accessed, not all upfront.</div>
+      <div class="label">Real Interview Scenario</div>
+      <p>"Is every page fault bad?" → No — the first access to any page is always a (minor) page fault under demand paging; it's expected behavior, not an error.</p>
+      <div class="remember"><b>Must Remember:</b> Minor page fault = page exists in memory but not mapped yet (fast). Major page fault = must read from disk (slow).</div>
+    </div>
+
+    <div class="card c2">
+      <h4><span class="num">38</span> Page Replacement — FIFO, LRU, Optimal, Belady's Anomaly</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">When RAM is full and a new page must be loaded, a replacement algorithm decides which existing page to evict. FIFO evicts oldest-loaded; LRU evicts least-recently-used; Optimal evicts the page used furthest in the future (theoretical best).</div>
+      <div class="label">Belady's Anomaly</div>
+      <p>With FIFO, increasing the number of memory frames can sometimes <i>increase</i> the number of page faults — counter-intuitive! LRU and Optimal don't suffer this.</p>
+      <div class="remember"><b>Must Remember:</b> Optimal is provably best but unimplementable in practice (needs future knowledge) — used only as a benchmark.</div>
+    </div>
+
+    <div class="card c3">
+      <h4><span class="num">39</span> Thrashing</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">A state where the system spends more time swapping pages in/out than doing actual work, because processes don't have enough frames to hold their working set.</div>
+      <div class="label">Real Interview Scenario</div>
+      <p>"How would you detect thrashing on a live server?" → High page-fault rate + low CPU utilization despite many ready processes; check with <span class="mono">vmstat</span> (high si/so columns).</p>
+      <div class="remember"><b>Must Remember:</b> Fix = reduce degree of multiprogramming (fewer processes) or add more RAM, not add more processes.</div>
+    </div>
+
+    <div class="card c4">
+      <h4><span class="num">40</span> Fragmentation</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">Internal fragmentation: wasted space inside an allocated fixed-size block (e.g. a page allocated but not fully used). External fragmentation: free memory exists but is scattered in small non-contiguous chunks.</div>
+      <table><tr><th>Internal</th><th>External</th></tr>
+      <tr><td>Waste within a block</td><td>Waste between blocks</td></tr>
+      <tr><td>Common in paging</td><td>Common in segmentation</td></tr>
+      <tr><td>Fix: smaller page size</td><td>Fix: compaction</td></tr></table>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ PROCESS MEMORY ============ -->
+<section class="block" id="procmem">
+  <h2><span class="badge fire">🔥</span> Process Memory Layout</h2>
+  <div class="grid">
+
+    <div class="card c5">
+      <h4><span class="num">41</span> Process Address Space</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">Every process has a layered virtual address space: Text (code) → Data (globals/statics) → Heap (grows up, dynamic alloc) → ... free space ... → Stack (grows down, function calls/locals).</div>
+      <div class="flow">High Address
+  Stack        ↓ grows down (function calls, local vars)
+  ... free space ...
+  Heap         ↑ grows up (malloc/new)
+  BSS (uninit globals)
+  Data (init globals)
+  Text/Code (instructions)
+Low Address</div>
+    </div>
+
+    <div class="card c6">
+      <h4><span class="num">42</span> Stack vs Heap</h4>
+      <div class="label">Define in 2 lines</div>
+      <div class="defbox">Stack: automatically managed LIFO memory for function calls, local variables, and return addresses — fixed size, fast. Heap: manually/dynamically managed memory for objects with flexible lifetime — larger, slower, needs explicit allocation/free.</div>
+      <table><tr><th>Stack</th><th>Heap</th></tr>
+      <tr><td>Fast (pointer bump)</td><td>Slower (allocator bookkeeping)</td></tr>
+      <tr><td>Auto freed on function return</td><td>Must be freed manually / GC'd</td></tr>
+      <tr><td>Fixed size — overflow risk</td><td>Large, flexible, can fragment</td></tr>
+      <tr><td>Thread-local (each thread own stack)</td><td>Shared across threads in a process</td></tr>
+      <tr><td>Stack overflow if too deep recursion</td><td>Memory leak if not freed</td></tr></table>
+      <div class="label">Real Interview Scenario</div>
+      <p>"What causes a stack overflow?" → Unbounded/too-deep recursion, or a very large local array, exceeding the thread's fixed stack size.</p>
+      <div class="remember"><b>Must Remember:</b> Stack = automatic + fast + small. Heap = manual + flexible + shared.</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ LINUX COMMANDS ============ -->
+<section class="block" id="linux">
+  <h2><span class="badge fire">🔥</span> Linux Commands & Troubleshooting</h2>
+  <div class="grid">
+
+    <div class="card c1"><h4>ps / top / htop</h4>
+      <p><b>ps aux</b> — snapshot of all running processes (PID, CPU%, MEM%, command). <b>top</b> / <b>htop</b> — live, auto-refreshing process monitor sorted by resource usage.</p>
+      <div class="codeblock">ps aux --sort=-%cpu | head
+top
+htop</div>
+      <p><b>Scenario:</b> Process using 100% CPU → run <span class="mono">top</span>, note PID, then investigate what it's doing (strace, logs) before deciding to kill it.</p>
+    </div>
+
+    <div class="card c2"><h4>kill / kill -9</h4>
+      <p><b>kill PID</b> sends SIGTERM (graceful shutdown, process can clean up). <b>kill -9 PID</b> sends SIGKILL (immediate, un-catchable termination).</p>
+      <div class="codeblock">kill 1234        # graceful
+kill -9 1234      # force kill</div>
+      <div class="trap"><b>Trap:</b> Always try SIGTERM first — SIGKILL skips cleanup (open files, temp data) and can corrupt state.</div>
+    </div>
+
+    <div class="card c3"><h4>jobs / bg / fg</h4>
+      <p><b>jobs</b> lists background/suspended jobs in the current shell. <b>bg</b> resumes a stopped job in background. <b>fg</b> brings a background job to foreground.</p>
+      <div class="codeblock">longrunning &      # start in background
+jobs               # list jobs
+fg %1              # bring job 1 to foreground</div>
+    </div>
+
+    <div class="card c4"><h4>grep / find</h4>
+      <p><b>grep</b> searches text for a pattern. <b>find</b> searches the filesystem for files matching criteria.</p>
+      <div class="codeblock">grep -r "ERROR" /var/log/
+find / -name "*.log" -size +100M</div>
+      <p><b>Scenario:</b> Find largest files → <span class="mono">find / -type f -exec du -h {} + | sort -rh | head</span></p>
+    </div>
+
+    <div class="card c5"><h4>chmod / chown</h4>
+      <p><b>chmod</b> changes file permissions (read/write/execute). <b>chown</b> changes file owner/group.</p>
+      <div class="codeblock">chmod 755 script.sh
+chown user:group file.txt</div>
+    </div>
+
+    <div class="card c6"><h4>df / du / free</h4>
+      <p><b>df -h</b> shows disk space usage per filesystem/mount. <b>du -sh</b> shows size of a directory/file. <b>free -h</b> shows RAM/swap usage.</p>
+      <div class="codeblock">df -h
+du -sh /var/log/*
+free -h</div>
+      <p><b>Scenario:</b> Server running out of memory → <span class="mono">free -h</span> to check available/swap, then <span class="mono">ps aux --sort=-%mem</span> to find the culprit.</p>
+    </div>
+
+    <div class="card c1"><h4>vmstat / lsof</h4>
+      <p><b>vmstat</b> reports memory, swap, I/O, CPU stats over time (great for spotting thrashing). <b>lsof</b> lists open files (and which process has them open, or which process uses a network port).</p>
+      <div class="codeblock">vmstat 2 5
+lsof -i :8080      # who's using port 8080</div>
+    </div>
+
+    <div class="card c2"><h4>ss / netstat</h4>
+      <p>Both show network connections/sockets. <b>ss</b> is the modern, faster replacement for <b>netstat</b>.</p>
+      <div class="codeblock">ss -tulnp          # listening ports + owning process
+netstat -tulnp      # legacy equivalent</div>
+    </div>
+
+    <div class="card c3"><h4>dmesg / uptime</h4>
+      <p><b>dmesg</b> shows kernel ring buffer messages (hardware errors, OOM killer events). <b>uptime</b> shows how long the system's been up plus load averages.</p>
+      <div class="codeblock">dmesg | tail -50
+dmesg | grep -i "oom"
+uptime</div>
+      <p><b>Scenario:</b> Process mysteriously killed → check <span class="mono">dmesg</span> for OOM-killer log entries.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ SCENARIOS ============ -->
+<section class="block" id="scenarios">
+  <h2><span class="badge fire">🔥</span> Scenario Questions</h2>
+  <div class="grid">
+
+    <div class="card c4"><h4>Process using 100% CPU</h4>
+      <p><b>Think first:</b> Is it expected load or a bug (infinite loop)?</p>
+      <p><b>Commands:</b> <span class="mono">top</span>, <span class="mono">ps -p PID -o %cpu,cmd</span>, <span class="mono">strace -p PID</span></p>
+      <p><b>Answer:</b> "I'd identify the PID via top, check what it's doing with strace/logs, and decide whether to restart it or investigate the code for an infinite loop or busy-wait."</p>
+    </div>
+    <div class="card c5"><h4>Server running out of memory</h4>
+      <p><b>Commands:</b> <span class="mono">free -h</span>, <span class="mono">ps aux --sort=-%mem</span>, <span class="mono">dmesg | grep -i oom</span></p>
+      <p><b>Answer:</b> "Check free memory and swap usage, identify top memory consumers, check dmesg for OOM killer activity, and check for memory leaks in the offending process."</p>
+    </div>
+    <div class="card c6"><h4>Process becomes zombie</h4>
+      <p><b>Commands:</b> <span class="mono">ps aux | grep Z</span></p>
+      <p><b>Answer:</b> "A zombie means the child exited but the parent hasn't called wait(). I'd check/fix the parent process code, or if unfixable, restart the parent so init reaps the zombie."</p>
+    </div>
+    <div class="card c1"><h4>Program is extremely slow</h4>
+      <p><b>Think first:</b> CPU-bound, memory-bound, I/O-bound, or lock contention?</p>
+      <p><b>Commands:</b> <span class="mono">top</span>, <span class="mono">vmstat</span>, <span class="mono">iostat</span>, <span class="mono">strace -c</span></p>
+      <p><b>Answer:</b> "I'd profile first to classify the bottleneck (CPU/memory/I/O/lock) rather than guessing, then target that resource."</p>
+    </div>
+    <div class="card c2"><h4>Excessive page faults</h4>
+      <p><b>Commands:</b> <span class="mono">vmstat</span> (look at si/so), <span class="mono">/proc/[pid]/status</span></p>
+      <p><b>Answer:</b> "High major page faults suggest the working set doesn't fit in RAM — possible thrashing. I'd check available memory and reduce concurrent load or add RAM."</p>
+    </div>
+    <div class="card c3"><h4>Process is stuck</h4>
+      <p><b>Commands:</b> <span class="mono">ps -o stat</span> (check D/T state), <span class="mono">strace -p PID</span>, check for locks</p>
+      <p><b>Answer:</b> "Check its state — 'D' means stuck in uninterruptible I/O wait, which often points to a disk/NFS issue rather than the app itself."</p>
+    </div>
+    <div class="card c4"><h4>Thread occasionally gives wrong output</h4>
+      <p><b>Think first:</b> Classic race condition symptom — intermittent, timing-dependent.</p>
+      <p><b>Answer:</b> "I'd look for unsynchronized shared state and add proper locking (mutex) around the critical section, or use atomic operations."</p>
+    </div>
+    <div class="card c5"><h4>Deadlock suspected</h4>
+      <p><b>Commands:</b> <span class="mono">ps -o stat</span> (D state), thread dump / <span class="mono">jstack</span> for JVM, check lock order in code</p>
+      <p><b>Answer:</b> "I'd take a thread dump to see which threads are blocked on which locks, look for a circular wait pattern, and fix by enforcing a consistent lock-acquisition order."</p>
+    </div>
+    <div class="card c6"><h4>High disk usage</h4>
+      <p><b>Commands:</b> <span class="mono">df -h</span>, <span class="mono">du -sh /* | sort -rh</span></p>
+      <p><b>Answer:</b> "Check df to find which mount is full, then du to drill down to the largest directories/files, often logs that need rotation."</p>
+    </div>
+    <div class="card c1"><h4>High disk I/O</h4>
+      <p><b>Commands:</b> <span class="mono">iostat -x 2</span>, <span class="mono">iotop</span></p>
+      <p><b>Answer:</b> "iotop shows which process is doing the I/O; I'd check if it's expected (backup job) or a bug (excessive logging/swap thrashing)."</p>
+    </div>
+    <div class="card c2"><h4>Find which process uses a port</h4>
+      <p><b>Commands:</b> <span class="mono">lsof -i :PORT</span> or <span class="mono">ss -tulnp | grep PORT</span></p>
+    </div>
+    <div class="card c3"><h4>Find largest files</h4>
+      <p><b>Commands:</b> <span class="mono">find / -type f -exec du -h {} + | sort -rh | head -20</span></p>
+    </div>
+    <div class="card c4"><h4>Identify memory pressure</h4>
+      <p><b>Commands:</b> <span class="mono">free -h</span>, <span class="mono">vmstat 2</span> (watch swap in/out columns)</p>
+    </div>
+    <div class="card c5"><h4>Kill a process safely</h4>
+      <p><b>Answer:</b> "Send SIGTERM first (kill PID) to allow graceful shutdown; only use SIGKILL (kill -9) if it doesn't respond, since that skips cleanup."</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ IPC ============ -->
+<section class="block" id="ipc">
+  <h2><span class="badge star">⭐</span> IPC, Files & Related</h2>
+  <div class="grid">
+
+    <div class="card c6"><h4>IPC & Pipes</h4>
+      <p><b>Definition:</b> Inter-Process Communication mechanisms let independent processes exchange data. <b>Pipes</b>: unidirectional byte stream between related processes (parent-child). <b>Named pipes (FIFOs)</b>: same idea but accessible via a filesystem path, so unrelated processes can use them.</p>
+      <p><b>Key points:</b> Pipes are one-way & in-memory; shared memory is fastest but needs manual synchronization; message queues are structured & buffered by the kernel.</p>
+      <p><b>Example:</b> <span class="mono">ls | grep txt</span> — shell connects ls's stdout to grep's stdin via a pipe.</p>
+      <p><b>Important Q:</b> "Fastest IPC mechanism?" → Shared memory (no kernel copy on each access), but requires explicit synchronization (semaphores).</p>
+    </div>
+
+    <div class="card c1"><h4>Shared Memory & Message Queues</h4>
+      <p><b>Definition:</b> Shared memory maps the same physical memory region into multiple processes' address spaces. Message queues let processes exchange discrete, structured messages via the kernel.</p>
+      <p><b>Key point:</b> Shared memory = fastest but unsynchronized by default; message queues = safer, kernel-managed, slightly slower.</p>
+    </div>
+
+    <div class="card c2"><h4>Signals</h4>
+      <p><b>Definition:</b> Asynchronous notifications sent to a process to notify it of an event (e.g. SIGTERM, SIGKILL, SIGINT, SIGSEGV).</p>
+      <p><b>Example:</b> Pressing Ctrl+C sends SIGINT to the foreground process.</p>
+      <p><b>Important Q:</b> "Can SIGKILL be caught or ignored?" → No — it's un-catchable/un-ignorable, forcing immediate termination.</p>
+    </div>
+
+    <div class="card c3"><h4>Sockets & File Descriptors</h4>
+      <p><b>Definition:</b> Sockets are endpoints for network/inter-process communication. File descriptors are small integers the OS uses to reference open files, sockets, or pipes per-process.</p>
+      <p><b>Key point:</b> Every process has 0=stdin, 1=stdout, 2=stderr by default. "Too many open files" errors mean FD limit exceeded.</p>
+    </div>
+
+    <div class="card c4"><h4>Inodes, Hard Links & Soft Links</h4>
+      <p><b>Definition:</b> An inode stores a file's metadata (permissions, size, block pointers) but not its name. A hard link is another directory entry pointing to the same inode. A soft (symbolic) link is a separate file containing a path to the target.</p>
+      <p><b>Important Q:</b> "What happens to a hard link if the original file is deleted?" → Data survives — inode is only freed when link count reaches zero. A soft link would break (dangling).</p>
+    </div>
+
+    <div class="card c5"><h4>File Permissions</h4>
+      <p><b>Definition:</b> rwx bits for owner/group/others control read/write/execute access, e.g. <span class="mono">755</span> = owner rwx, group/others r-x.</p>
+    </div>
+
+    <div class="card c6"><h4>mmap & Copy-on-Write</h4>
+      <p><b>Definition:</b> mmap maps a file (or memory region) directly into a process's address space. Copy-on-write (COW) delays copying shared memory pages until one side actually writes to them.</p>
+      <p><b>Important Q:</b> "How does fork() avoid copying all memory immediately?" → Via COW — parent and child share physical pages marked read-only until either writes, triggering an actual copy of just that page.</p>
+    </div>
+
+    <div class="card c1"><h4>Page Cache & Disk Scheduling</h4>
+      <p><b>Definition:</b> Page cache holds recently-read disk blocks in RAM to speed up future reads. Disk scheduling algorithms (e.g. SCAN, C-SCAN) order pending disk I/O requests to minimize seek time.</p>
+    </div>
+
+    <div class="card c2"><h4>Interrupts, Exceptions, Traps</h4>
+      <p><b>Definition:</b> Interrupt: asynchronous signal from hardware (e.g. keyboard, timer). Exception: synchronous event caused by the CPU itself during instruction execution (e.g. divide-by-zero). Trap: a deliberate, software-triggered exception (e.g. a system call).</p>
+      <p><b>Important Q:</b> See Interrupt vs System Call comparison table below.</p>
+    </div>
+
+    <div class="card c3"><h4>DMA, CPU Cache, Memory Hierarchy</h4>
+      <p><b>Definition:</b> DMA (Direct Memory Access) lets devices transfer data to/from memory without CPU involvement for every byte. CPU cache (L1/L2/L3) is small, fast memory reducing average access latency. Memory hierarchy: registers → cache → RAM → disk, trading speed for capacity/cost.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ ADVANCED ============ -->
+<section class="block" id="advanced">
+  <h2><span class="badge adv">⚡</span> Advanced / Less Likely</h2>
+  <div class="grid">
+    <div class="card c4"><h4>NUMA</h4><p><b>Definition:</b> Non-Uniform Memory Access — multi-CPU systems where each CPU has faster access to its "local" memory bank than to others'.</p><p><b>Likely Q:</b> "Why does NUMA matter for performance?" → Cross-node memory access is slower; schedulers try to keep a thread and its memory on the same node.</p></div>
+    <div class="card c5"><h4>Microkernel vs Monolithic Kernel</h4><p><b>Definition:</b> Monolithic: OS services (drivers, FS) run in kernel space as one large program. Microkernel: only bare minimum (IPC, scheduling) is in kernel space; other services run in user space as separate processes.</p><p><b>Likely Q:</b> "Trade-off?" → Microkernels are more robust/modular but slower (more IPC overhead); monolithic is faster but a driver bug can crash the whole OS.</p></div>
+    <div class="card c6"><h4>Lock-free Programming</h4><p><b>Definition:</b> Concurrent algorithms that guarantee system-wide progress without using locks, typically built on atomic CAS operations.</p><p><b>Likely Q:</b> "Downside?" → Much harder to reason about correctness (ABA problem, memory ordering).</p></div>
+    <div class="card c1"><h4>ASLR</h4><p><b>Definition:</b> Address Space Layout Randomization — randomizes memory addresses of key regions (stack, heap, libraries) each run to make memory-corruption exploits harder.</p><p><b>Likely Q:</b> "Why does it matter for security?" → Prevents attackers from reliably predicting addresses for buffer-overflow exploits.</p></div>
+    <div class="card c2"><h4>Advanced Memory Allocators</h4><p><b>Definition:</b> Allocators like slab/buddy/jemalloc manage heap memory efficiently, reducing fragmentation and allocation latency.</p><p><b>Likely Q:</b> "What's the buddy system?" → Splits memory into power-of-2 blocks, merging free "buddy" blocks back together to reduce external fragmentation.</p></div>
+    <div class="card c3"><h4>Advanced Filesystem Internals</h4><p><b>Definition:</b> Journaling filesystems (ext4, XFS) log metadata changes before committing, enabling fast crash recovery.</p><p><b>Likely Q:</b> "Why journaling?" → Avoids full filesystem-check after a crash by replaying the log instead.</p></div>
+  </div>
+</section>
+
+<!-- ============ COMPARISONS ============ -->
+<section class="block" id="comparisons">
+  <h2>📊 Mandatory Comparisons</h2>
+  <div class="grid">
+
+    <div class="card c1"><h4>Process vs Thread</h4><table><tr><th>Process</th><th>Thread</th></tr><tr><td>Own address space</td><td>Shares address space</td></tr><tr><td>Heavyweight, slow to create</td><td>Lightweight, fast to create</td></tr><tr><td>Isolated — crash doesn't affect others</td><td>Crash can take down whole process</td></tr></table></div>
+
+    <div class="card c2"><h4>Program vs Process</h4><table><tr><th>Program</th><th>Process</th></tr><tr><td>Passive, on disk</td><td>Active, in memory</td></tr><tr><td>No PCB</td><td>Has PCB, PID, state</td></tr></table></div>
+
+    <div class="card c3"><h4>Concurrency vs Parallelism</h4><table><tr><th>Concurrency</th><th>Parallelism</th></tr><tr><td>Structure — interleaved tasks</td><td>Execution — simultaneous tasks</td></tr><tr><td>Possible on 1 core</td><td>Needs multiple cores</td></tr></table></div>
+
+    <div class="card c4"><h4>Deadlock vs Starvation</h4><table><tr><th>Deadlock</th><th>Starvation</th></tr><tr><td>No progress at all for involved set</td><td>System progresses, one process waits indefinitely</td></tr><tr><td>Circular wait</td><td>Unfair scheduling / priority</td></tr></table></div>
+
+    <div class="card c5"><h4>Paging vs Segmentation</h4><table><tr><th>Paging</th><th>Segmentation</th></tr><tr><td>Fixed-size blocks</td><td>Variable-size, logical units</td></tr><tr><td>No external fragmentation</td><td>External fragmentation possible</td></tr><tr><td>Invisible to programmer</td><td>Reflects program structure (code/data/stack)</td></tr></table></div>
+
+    <div class="card c6"><h4>Virtual vs Physical Memory</h4><table><tr><th>Virtual</th><th>Physical</th></tr><tr><td>Per-process abstraction</td><td>Actual RAM hardware</td></tr><tr><td>Translated via MMU/page table</td><td>Real addresses</td></tr></table></div>
+
+    <div class="card c1"><h4>User Mode vs Kernel Mode</h4><table><tr><th>User</th><th>Kernel</th></tr><tr><td>Restricted instructions</td><td>Privileged, all instructions</td></tr><tr><td>Crash = process dies</td><td>Crash = system panic</td></tr></table></div>
+
+    <div class="card c2"><h4>fork() vs exec()</h4><table><tr><th>fork()</th><th>exec()</th></tr><tr><td>Creates new process (copy)</td><td>Replaces current process image</td></tr><tr><td>Returns twice</td><td>Doesn't return on success</td></tr><tr><td>New PID</td><td>Same PID</td></tr></table></div>
+
+    <div class="card c3"><h4>Zombie vs Orphan</h4><table><tr><th>Zombie</th><th>Orphan</th></tr><tr><td>Child dead, not reaped</td><td>Parent dead, child still running</td></tr><tr><td>Needs parent to call wait()</td><td>Re-parented to init/systemd</td></tr></table></div>
+
+    <div class="card c4"><h4>Hard Link vs Soft Link</h4><table><tr><th>Hard Link</th><th>Soft Link</th></tr><tr><td>Same inode</td><td>Separate file with path</td></tr><tr><td>Survives original deletion</td><td>Breaks (dangling) if original deleted</td></tr><tr><td>Can't cross filesystems</td><td>Can cross filesystems</td></tr></table></div>
+
+    <div class="card c5"><h4>Stack vs Heap</h4><table><tr><th>Stack</th><th>Heap</th></tr><tr><td>Auto-managed, fast</td><td>Manually/GC managed, slower</td></tr><tr><td>Fixed size</td><td>Flexible size</td></tr></table></div>
+
+    <div class="card c6"><h4>System Call vs Library Call</h4><table><tr><th>System Call</th><th>Library Call</th></tr><tr><td>Crosses into kernel mode</td><td>Runs entirely in user mode</td></tr><tr><td>e.g. read(), write()</td><td>e.g. strlen(), sort()</td></tr><tr><td>Higher overhead</td><td>Lower overhead</td></tr></table></div>
+
+    <div class="card c1"><h4>Interrupt vs System Call</h4><table><tr><th>Interrupt</th><th>System Call</th></tr><tr><td>Triggered by hardware, asynchronous</td><td>Triggered by software (deliberate trap)</td></tr><tr><td>e.g. timer, keyboard</td><td>e.g. requesting file read</td></tr></table></div>
+
+    <div class="card c2"><h4>Internal vs External Fragmentation</h4><table><tr><th>Internal</th><th>External</th></tr><tr><td>Wasted space inside a block</td><td>Wasted space between blocks</td></tr><tr><td>Fix: smaller block size</td><td>Fix: compaction</td></tr></table></div>
+
+    <div class="card c3"><h4>Binary vs Counting Semaphore</h4><table><tr><th>Binary</th><th>Counting</th></tr><tr><td>Value 0 or 1</td><td>Value 0 to N</td></tr><tr><td>Acts like a lock</td><td>Controls N resource instances</td></tr></table></div>
+
+  </div>
+</section>
+
+<!-- ============ QUESTION BANK ============ -->
+<section class="block" id="questions">
+  <h2>❓ Question Bank</h2>
+
+  <details open>
+    <summary>🔥 Core OS Questions (35)</summary>
+    <div class="qa"><b>1. What is an OS?</b> Resource manager + hardware abstraction layer for applications.</div>
+    <div class="qa"><b>2. Kernel vs Shell?</b> Kernel = privileged core managing hardware; shell = user-facing command interpreter.</div>
+    <div class="qa"><b>3. What triggers a mode switch?</b> System calls, interrupts, and exceptions.</div>
+    <div class="qa"><b>4. What is stored in a PCB?</b> PID, state, registers, PC, memory limits, open files, scheduling info.</div>
+    <div class="qa"><b>5. Why is context switching expensive?</b> Saving/restoring registers, cache/TLB flush, no useful work done during the switch.</div>
+    <div class="qa"><b>6. What's the difference between fork and clone?</b> clone() (Linux) allows fine-grained sharing of resources like memory (used to implement threads); fork() copies everything (with COW).</div>
+    <div class="qa"><b>7. Can a child process outlive its parent?</b> Yes — becomes an orphan, reparented to init.</div>
+    <div class="qa"><b>8. What's a daemon process?</b> A background process detached from a terminal, typically started at boot, providing a service.</div>
+    <div class="qa"><b>9. Why do threads share heap but not stack?</b> Heap is process-wide dynamic memory; each thread needs its own execution context (call stack) to run independently.</div>
+    <div class="qa"><b>10. What is a race condition's root cause?</b> Unsynchronized access to shared mutable state across threads.</div>
+    <div class="qa"><b>11. Why can't semaphores alone guarantee ownership?</b> Any thread can signal/wait on them — there's no enforcement that only the locker unlocks.</div>
+    <div class="qa"><b>12. What are the 4 deadlock conditions?</b> Mutual exclusion, hold-and-wait, no preemption, circular wait.</div>
+    <div class="qa"><b>13. How does aging prevent starvation?</b> Gradually raises priority of long-waiting processes until they eventually get scheduled.</div>
+    <div class="qa"><b>14. What's the difference between logical and physical address?</b> Logical/virtual is what the CPU generates; physical is the actual RAM location after MMU translation.</div>
+    <div class="qa"><b>15. What is the working set of a process?</b> The set of pages it's actively using in a given time window — must fit in RAM to avoid thrashing.</div>
+    <div class="qa"><b>16. What is a page table entry composed of?</b> Frame number, valid bit, protection bits, dirty bit, reference bit.</div>
+    <div class="qa"><b>17. Why is TLB a cache and not the main lookup structure?</b> Page tables can be large (stored in RAM); TLB is small/fast hardware cache to avoid a RAM access on every memory reference.</div>
+    <div class="qa"><b>18. What's a dirty bit used for?</b> Marks whether a page was modified, so the OS knows if it must be written back to disk before eviction.</div>
+    <div class="qa"><b>19. What is swapping?</b> Moving an entire process (or its pages, in demand paging) between RAM and disk to free memory.</div>
+    <div class="qa"><b>20. Difference between preemptive and cooperative multitasking?</b> Preemptive: OS forcibly switches tasks. Cooperative: tasks must voluntarily yield control.</div>
+    <div class="qa"><b>21. What is priority inversion?</b> A high-priority task is blocked waiting on a lock held by a low-priority task, while a medium-priority task runs freely — fixed via priority inheritance.</div>
+    <div class="qa"><b>22. What is a spurious wakeup?</b> A thread waiting on a condition variable wakes up without the condition actually being true — always re-check the condition in a loop.</div>
+    <div class="qa"><b>23. What does "reentrant" mean for code/functions?</b> Can be safely interrupted mid-execution and called again ("re-entered") before the first call finishes, without corrupting state.</div>
+    <div class="qa"><b>24. Why do modern OSes use multilevel page tables?</b> A single flat page table for a large address space wastes huge memory; multilevel tables only allocate entries for regions actually used.</div>
+    <div class="qa"><b>25. What is copy-on-write used for besides fork()?</b> Efficient snapshotting (e.g. some databases, container filesystems).</div>
+    <div class="qa"><b>26. What's the difference between a hard and soft real-time system?</b> Hard: missing a deadline is a system failure. Soft: missing a deadline degrades quality but is tolerable.</div>
+    <div class="qa"><b>27. What's the purpose of the ready queue?</b> Holds all processes that are loaded in memory and waiting for CPU time.</div>
+    <div class="qa"><b>28. What is I/O bound vs CPU bound process?</b> I/O bound spends more time waiting on I/O than computing; CPU bound spends most time computing.</div>
+    <div class="qa"><b>29. Why prefer multiple threads over multiple processes for a web server?</b> Lower memory overhead, faster context switch, easy shared state (e.g. connection pool/cache) without IPC.</div>
+    <div class="qa"><b>30. What is a monitor (in concurrency)?</b> A higher-level synchronization construct combining a mutex and condition variables, encapsulated with the shared data it protects.</div>
+    <div class="qa"><b>31. Explain the producer-consumer problem.</b> Producers add items to a shared bounded buffer, consumers remove them; needs synchronization so producers don't overflow and consumers don't read empty buffer.</div>
+    <div class="qa"><b>32. What's the dining philosophers problem illustrating?</b> Classic deadlock scenario from circular resource acquisition — solved via ordering, arbitrator, or resource hierarchy.</div>
+    <div class="qa"><b>33. What is a critical section's entry/exit protocol?</b> Code that requests the lock before entering (entry section) and releases it after (exit section).</div>
+    <div class="qa"><b>34. Why is spinlock dangerous in single-core preemptive systems?</b> The spinning thread might preempt the lock holder before it can release, causing indefinite spinning.</div>
+    <div class="qa"><b>35. What's the OOM killer?</b> Linux kernel mechanism that kills a process (by heuristic "badness" score) when the system is critically low on memory.</div>
+  </details>
+
+  <details>
+    <summary>⭐ Important Questions (20)</summary>
+    <div class="qa"><b>1. What's a pipe's buffer limit?</b> Typically 64KB on Linux — writer blocks if full, reader blocks if empty.</div>
+    <div class="qa"><b>2. Difference between named and unnamed pipes?</b> Named pipes (FIFOs) exist as filesystem entries usable by unrelated processes; unnamed pipes only work between related processes (e.g. parent-child).</div>
+    <div class="qa"><b>3. What's an inode number, and is it unique?</b> Unique per filesystem — identifies file metadata regardless of the file's name(s).</div>
+    <div class="qa"><b>4. Why can two files share content but have different inodes?</b> Because they're separate files whose content happens to be identical, not hard-linked.</div>
+    <div class="qa"><b>5. What is the umask?</b> A mask that determines default permissions removed when new files/directories are created.</div>
+    <div class="qa"><b>6. What does mmap achieve besides memory-mapped files?</b> Efficient shared memory between processes, and lazy loading of large files.</div>
+    <div class="qa"><b>7. What's the difference between a trap and an interrupt?</b> Trap is software-initiated and synchronous (e.g. syscall); interrupt is hardware-initiated and asynchronous.</div>
+    <div class="qa"><b>8. What's DMA's benefit?</b> Frees the CPU from managing every byte of a large data transfer (e.g. disk to RAM), improving throughput.</div>
+    <div class="qa"><b>9. What's cache coherence?</b> Ensuring multiple CPU cores see a consistent view of memory when they each have their own cache copies.</div>
+    <div class="qa"><b>10. Why does memory hierarchy exist?</b> Trade-off between speed and cost/capacity — faster memory (registers/cache) is smaller and pricier per byte.</div>
+    <div class="qa"><b>11. What are file descriptors 0, 1, 2?</b> stdin, stdout, stderr respectively.</div>
+    <div class="qa"><b>12. What is a socket used for beyond networking?</b> Unix domain sockets enable fast local IPC between processes on the same machine.</div>
+    <div class="qa"><b>13. What's the purpose of a message queue over shared memory?</b> Kernel handles synchronization and message boundaries automatically — simpler but slightly slower.</div>
+    <div class="qa"><b>14. What does "ulimit" control?</b> Per-process resource limits, e.g. max open file descriptors, max processes.</div>
+    <div class="qa"><b>15. Why can "too many open files" happen?</b> Process leaked file descriptors (didn't close them) and hit the ulimit.</div>
+    <div class="qa"><b>16. What's a page cache eviction policy generally based on?</b> LRU-like approximations to keep frequently accessed disk data in RAM.</div>
+    <div class="qa"><b>17. What is disk seek time, and why does scheduling matter?</b> Physical time for the disk head to move to the right track; algorithms like SCAN minimize total head movement.</div>
+    <div class="qa"><b>18. What signal does Ctrl+Z send?</b> SIGTSTP — suspends (stops) the foreground process; resume with `fg`/`bg`.</div>
+    <div class="qa"><b>19. What happens if you don't handle SIGCHLD?</b> Default action reaps the child automatically in some setups, but explicit wait() is still the standard robust approach.</div>
+    <div class="qa"><b>20. What's the difference between a symlink to a directory and a hard link to a directory?</b> Hard links to directories are generally disallowed (would break filesystem tree integrity); symlinks to directories are fine.</div>
+  </details>
+
+  <details>
+    <summary>⚡ Advanced / Tricky Questions (12)</summary>
+    <div class="qa"><b>1. What is the ABA problem in lock-free programming?</b> A value changes from A→B→A between reads, fooling a CAS check into thinking nothing changed.</div>
+    <div class="qa"><b>2. Why do microkernels have higher IPC overhead?</b> Services that were in-kernel (fast function calls) become separate processes needing message passing.</div>
+    <div class="qa"><b>3. What's false sharing in multi-core systems?</b> Two threads modify different variables that happen to sit on the same cache line, causing unnecessary cache invalidation traffic.</div>
+    <div class="qa"><b>4. Why can NUMA hurt naive multi-threaded performance?</b> Threads/memory not pinned to the same node incur cross-node latency on every access.</div>
+    <div class="qa"><b>5. What's the buddy allocation system's trade-off?</b> Easy/fast merging of free blocks but potential internal fragmentation from power-of-2 rounding.</div>
+    <div class="qa"><b>6. How does ASLR interact with debugging?</b> Complicates reliable breakpoint/address-based debugging; often disabled during dev/debug sessions.</div>
+    <div class="qa"><b>7. What's a memory barrier / fence?</b> An instruction enforcing ordering of memory operations, preventing CPU/compiler reordering that could break concurrent correctness.</div>
+    <div class="qa"><b>8. Why is a monolithic kernel generally faster than a microkernel?</b> Fewer context switches / message-passing hops for common OS services.</div>
+    <div class="qa"><b>9. What's journaling's trade-off?</b> Extra write overhead (writing to the log) in exchange for much faster crash recovery.</div>
+    <div class="qa"><b>10. What is priority inheritance?</b> A low-priority thread holding a lock needed by a high-priority thread temporarily inherits the higher priority to finish faster — mitigates priority inversion.</div>
+    <div class="qa"><b>11. Why might increasing RAM frames increase FIFO page faults (Belady's anomaly)?</b> FIFO doesn't consider actual usage patterns, so eviction order can pathologically worsen with more frames in specific access sequences.</div>
+    <div class="qa"><b>12. What's the difference between hard and soft real-time scheduling guarantees?</b> Hard real-time uses guaranteed worst-case scheduling (e.g. rate monotonic); soft real-time is best-effort with statistical guarantees.</div>
+  </details>
+
+  <details>
+    <summary>🔥 Scenario-Based Questions (15)</summary>
+    <div class="qa"><b>1. A production server suddenly has 0 free memory — what's your first command?</b> free -h, then ps aux --sort=-%mem.</div>
+    <div class="qa"><b>2. CPU usage is 100% but the app seems unresponsive — why?</b> Possibly stuck in a busy-wait/infinite loop, or heavy GC/thrashing; check with top + strace.</div>
+    <div class="qa"><b>3. An app randomly hangs under load — what would you check?</b> Lock contention/deadlock — take a thread dump, look for circular waits.</div>
+    <div class="qa"><b>4. A background job never finishes and its parent already exited — what state is it in?</b> Likely orphaned, reparented to init; check if it's actually still making progress.</div>
+    <div class="qa"><b>5. You see many 'D' state processes — what does that mean?</b> Uninterruptible sleep, usually stuck on disk/NFS I/O — investigate storage health.</div>
+    <div class="qa"><b>6. Users report the app got "randomly killed" — where do you look?</b> dmesg for OOM killer log entries.</div>
+    <div class="qa"><b>7. A multi-threaded counter sometimes shows an incorrect final value — diagnosis?</b> Race condition on the shared counter — needs atomic increment or a lock.</div>
+    <div class="qa"><b>8. Disk is 100% full but du on visible files doesn't add up — why?</b> A deleted file may still be held open by a running process, so its space isn't freed until the process closes/exits — check <span class="mono">lsof | grep deleted</span>.</div>
+    <div class="qa"><b>9. Web server response times spike periodically — what would you check first?</b> vmstat/iostat for I/O or swap spikes, and GC logs if applicable.</div>
+    <div class="qa"><b>10. Two threads always deadlock when both functions are called together — root cause?</b> They likely acquire two locks in opposite order — fix by enforcing a global lock ordering.</div>
+    <div class="qa"><b>11. A process is consuming an ever-growing amount of memory — what do you suspect?</b> A memory leak — objects allocated on the heap that are never freed/dereferenced.</div>
+    <div class="qa"><b>12. You need to free up a port held by a crashed-looking process — steps?</b> lsof -i :PORT to find the PID, verify it's safe, then kill (SIGTERM, then SIGKILL if needed).</div>
+    <div class="qa"><b>13. System load average is high but CPU% looks low — why?</b> Load average includes processes waiting on I/O (D state), not just CPU-runnable ones.</div>
+    <div class="qa"><b>14. An application performs worse after adding more worker threads — why?</b> Likely exceeding core count causing excessive context switching, or lock contention increasing with more threads.</div>
+    <div class="qa"><b>15. A cron job silently fails only in production — first troubleshooting step?</b> Check its logs/exit status and environment differences (env vars, permissions, PATH) vs local.</div>
+  </details>
+
+  <details>
+    <summary>🔥 "What Happens Internally?" Questions (12)</summary>
+    <div class="qa"><b>1. What happens internally when you call malloc()?</b> Library checks its free list/heap metadata; if space available, returns a pointer; if not, requests more memory from OS via brk()/mmap().</div>
+    <div class="qa"><b>2. What happens internally on a page fault?</b> Trap → OS handler → locate page (disk/swap) → allocate frame → load page → update page table & TLB → resume instruction.</div>
+    <div class="qa"><b>3. What happens internally during fork()?</b> Kernel duplicates PCB, sets up COW-shared memory mappings, assigns new PID, adds to ready queue.</div>
+    <div class="qa"><b>4. What happens internally on a context switch?</b> Save current registers/PC to PCB → scheduler picks next process → load its registers from its PCB → update memory-management registers → resume.</div>
+    <div class="qa"><b>5. What happens internally when you press Ctrl+C?</b> Terminal driver generates SIGINT → delivered to the foreground process group → default handler terminates it (unless caught).</div>
+    <div class="qa"><b>6. What happens internally on a system call like read()?</b> Library wrapper → trap instruction → mode switch to kernel → kernel's syscall handler executes → data copied to user buffer → mode switch back.</div>
+    <div class="qa"><b>7. What happens internally when a mutex is locked by a busy thread?</b> Calling thread is put to sleep on a wait queue associated with the mutex; scheduler removes it from the run queue until woken.</div>
+    <div class="qa"><b>8. What happens internally when the OOM killer triggers?</b> Kernel scores all processes by "badness" (memory usage, priority) and sends SIGKILL to the worst offender to free memory.</div>
+    <div class="qa"><b>9. What happens internally during a TLB miss?</b> Hardware/OS walks the page table hierarchy in RAM to find the mapping, then caches the result in the TLB.</div>
+    <div class="qa"><b>10. What happens internally when you exec() a new program?</b> Current process's memory image (code/data/stack) is replaced, PC reset to new entry point, PID retained.</div>
+    <div class="qa"><b>11. What happens internally with copy-on-write after fork()?</b> Pages are shared read-only between parent/child; the first write by either triggers a page fault that copies just that page.</div>
+    <div class="qa"><b>12. What happens internally when a process exceeds its stack size?</b> A guard page beyond the stack limit is touched, triggering a segmentation fault (SIGSEGV).</div>
+  </details>
+
+  <details>
+    <summary>Definition Questions (20)</summary>
+    <div class="qa"><b>1. Define kernel.</b> Core, privileged part of OS managing hardware and system resources.</div>
+    <div class="qa"><b>2. Define process.</b> A program in execution with its own memory and state.</div>
+    <div class="qa"><b>3. Define thread.</b> Smallest schedulable unit of execution, sharing process resources.</div>
+    <div class="qa"><b>4. Define context switch.</b> Saving/restoring process state to switch CPU between processes/threads.</div>
+    <div class="qa"><b>5. Define deadlock.</b> Circular resource-wait causing indefinite blocking of a process set.</div>
+    <div class="qa"><b>6. Define starvation.</b> A process indefinitely denied needed resources due to scheduling unfairness.</div>
+    <div class="qa"><b>7. Define virtual memory.</b> Abstraction giving each process its own large, private address space mapped to physical RAM.</div>
+    <div class="qa"><b>8. Define paging.</b> Dividing memory into fixed-size pages/frames for non-contiguous allocation.</div>
+    <div class="qa"><b>9. Define TLB.</b> Hardware cache of recent virtual-to-physical address translations.</div>
+    <div class="qa"><b>10. Define page fault.</b> Trap raised when accessing a page not currently mapped in RAM.</div>
+    <div class="qa"><b>11. Define thrashing.</b> Excessive paging activity dominating over useful CPU work.</div>
+    <div class="qa"><b>12. Define mutex.</b> Ownership-based lock ensuring only one thread accesses a critical section.</div>
+    <div class="qa"><b>13. Define semaphore.</b> Counter-based synchronization primitive for signaling/resource control.</div>
+    <div class="qa"><b>14. Define race condition.</b> Outcome-dependent bug from unsynchronized concurrent access to shared data.</div>
+    <div class="qa"><b>15. Define critical section.</b> Code segment accessing shared resources needing mutual exclusion.</div>
+    <div class="qa"><b>16. Define zombie process.</b> A terminated process not yet reaped by its parent.</div>
+    <div class="qa"><b>17. Define orphan process.</b> A process whose parent terminated first, now owned by init.</div>
+    <div class="qa"><b>18. Define system call.</b> Controlled request from user space for a kernel-mode service.</div>
+    <div class="qa"><b>19. Define fragmentation.</b> Wasted memory, either within (internal) or between (external) allocations.</div>
+    <div class="qa"><b>20. Define copy-on-write.</b> Deferred copying of shared memory pages until a write occurs.</div>
+  </details>
+
+  <details>
+    <summary>Comparison Questions (15)</summary>
+    <div class="qa"><b>1. Process vs Thread?</b> Own vs shared address space; heavy vs lightweight.</div>
+    <div class="qa"><b>2. Mutex vs Semaphore?</b> Ownership lock vs counting signal mechanism.</div>
+    <div class="qa"><b>3. Deadlock vs Livelock?</b> No state change vs constant state change, both without progress.</div>
+    <div class="qa"><b>4. Paging vs Segmentation?</b> Fixed-size physical blocks vs variable-size logical units.</div>
+    <div class="qa"><b>5. Internal vs External Fragmentation?</b> Waste inside a block vs waste between blocks.</div>
+    <div class="qa"><b>6. fork() vs exec()?</b> Create a copy vs replace the image.</div>
+    <div class="qa"><b>7. User mode vs Kernel mode?</b> Restricted vs full CPU privilege.</div>
+    <div class="qa"><b>8. Zombie vs Orphan?</b> Dead-not-reaped vs alive-reparented.</div>
+    <div class="qa"><b>9. Hard link vs Soft link?</b> Same inode vs separate path-pointer file.</div>
+    <div class="qa"><b>10. Preemptive vs Non-preemptive scheduling?</b> Can interrupt running process vs must wait for voluntary yield.</div>
+    <div class="qa"><b>11. Spinlock vs Mutex?</b> Busy-wait vs sleep-wait.</div>
+    <div class="qa"><b>12. TLB miss vs Page fault?</b> Slow lookup in RAM vs page not in RAM at all.</div>
+    <div class="qa"><b>13. Stack vs Heap?</b> Auto/fast/fixed vs manual/flexible/shared.</div>
+    <div class="qa"><b>14. Concurrency vs Parallelism?</b> Interleaved progress vs simultaneous execution.</div>
+    <div class="qa"><b>15. System call vs Library call?</b> Crosses into kernel vs stays in user space.</div>
+  </details>
+
+  <details>
+    <summary>Linux Troubleshooting Questions (15)</summary>
+    <div class="qa"><b>1. How do you find the process using the most CPU?</b> top, or ps aux --sort=-%cpu.</div>
+    <div class="qa"><b>2. How do you find the process using the most memory?</b> ps aux --sort=-%mem.</div>
+    <div class="qa"><b>3. How do you gracefully vs forcefully kill a process?</b> kill PID (SIGTERM) vs kill -9 PID (SIGKILL).</div>
+    <div class="qa"><b>4. How do you check disk space per mount?</b> df -h.</div>
+    <div class="qa"><b>5. How do you find what's eating disk space in a directory?</b> du -sh * | sort -rh.</div>
+    <div class="qa"><b>6. How do you check available/used RAM?</b> free -h.</div>
+    <div class="qa"><b>7. How do you find which process holds a port open?</b> lsof -i :PORT or ss -tulnp.</div>
+    <div class="qa"><b>8. How do you check kernel-level errors/OOM events?</b> dmesg | tail, dmesg | grep -i oom.</div>
+    <div class="qa"><b>9. How do you monitor live system performance?</b> top / htop, vmstat 2.</div>
+    <div class="qa"><b>10. How do you check system uptime and load average?</b> uptime.</div>
+    <div class="qa"><b>11. How do you search for a pattern across many files?</b> grep -r "pattern" /path.</div>
+    <div class="qa"><b>12. How do you find files by size?</b> find / -type f -size +100M.</div>
+    <div class="qa"><b>13. How do you check open file descriptors for a process?</b> lsof -p PID.</div>
+    <div class="qa"><b>14. How do you check network connections?</b> ss -tulnp or netstat -tulnp.</div>
+    <div class="qa"><b>15. How do you bring a background job to the foreground?</b> fg %jobnumber.</div>
+  </details>
+
+</section>
+
+<!-- ============ FINAL REVISION ============ -->
+<section class="block" id="final">
+  <h2>⏱ Last 15-Minute Revision</h2>
+
+  <div class="final-box">
+    <h3>Critical Definitions Rapid-Fire</h3>
+    <ul>
+      <li><b>Process</b> = program in execution. <b>Thread</b> = lightweight unit sharing process memory.</li>
+      <li><b>Context switch</b> = save/restore CPU state to swap running process/thread.</li>
+      <li><b>Race condition</b> = unsynchronized shared access → wrong result. <b>Critical section</b> = code needing mutual exclusion.</li>
+      <li><b>Mutex</b> = ownership lock. <b>Semaphore</b> = counter-based signal.</li>
+      <li><b>Deadlock</b> = 4 conditions (mutual exclusion, hold-and-wait, no preemption, circular wait) → zero progress.</li>
+      <li><b>Virtual memory</b> → MMU → TLB → Page table → Page fault (if absent) → Disk load.</li>
+      <li><b>Stack</b> = auto, per-thread, function calls. <b>Heap</b> = manual, shared, dynamic objects.</li>
+    </ul>
+  </div>
+
+  <div class="final-box">
+    <h3>Scheduling in One Breath</h3>
+    <p>FCFS (simple, convoy effect) → SJF/SRTF (optimal avg wait, can starve) → Round Robin (fair, quantum trade-off) → Priority (+ Aging to avoid starvation).</p>
+    <p><b>Turnaround = Waiting + Burst.</b> <b>Response time</b> = first run − arrival.</p>
+  </div>
+
+  <div class="final-box">
+    <h3>Memory Flow to Say Out Loud</h3>
+    <div class="flow">CPU generates virtual address → MMU → TLB hit? use it : walk page table → page present? get frame : PAGE FAULT → load from disk → update table/TLB → resume</div>
+  </div>
+
+  <div class="final-box">
+    <h3>Linux Troubleshooting Reflexes</h3>
+    <p>CPU issue → top. Memory issue → free -h + ps --sort=-%mem. Disk full → df -h + du -sh. Port lookup → lsof -i. Kernel/OOM → dmesg. Network → ss -tulnp.</p>
+  </div>
+
+  <div class="final-box">
+    <h3>COMMON OS INTERVIEW TRAPS</h3>
+    <ul>
+      <li>Confusing TLB miss (slow lookup) with page fault (page not in RAM at all).</li>
+      <li>Saying deadlock and starvation are the same thing — they're related but distinct.</li>
+      <li>Forgetting that breaking just ONE of the 4 deadlock conditions is enough to prevent it.</li>
+      <li>Thinking kill -9 always "cleans up" — it skips cleanup entirely, unlike SIGTERM.</li>
+      <li>Mixing up internal (within block) vs external (between blocks) fragmentation.</li>
+      <li>Forgetting mutex has ownership, semaphore doesn't.</li>
+      <li>Saying concurrency requires multiple cores — it doesn't; parallelism does.</li>
+    </ul>
+  </div>
+
+  <div class="final-box">
+    <h3>KEY TAKEAWAYS</h3>
+    <ul>
+      <li>Every OS concept exists to solve resource sharing, isolation, or performance.</li>
+      <li>Interviewers reward clear, structured 2-line definitions over rambling explanations.</li>
+      <li>Always be ready to walk through "what happens internally" — that's the most-tested skill.</li>
+      <li>For troubleshooting scenarios: state your reasoning first, then the command, then interpretation.</li>
+    </ul>
+  </div>
+
+  <div class="final-box">
+    <h3>COMMON INTERVIEW ANGLES</h3>
+    <ul>
+      <li>Define → Why needed → Internals → Comparison → Scenario (the standard drill-down pattern).</li>
+      <li>"What would you check first?" scenario questions testing practical debugging instinct, not textbook recall.</li>
+      <li>Trick comparisons designed to catch surface-level memorization (deadlock vs starvation, TLB miss vs page fault).</li>
+    </ul>
+  </div>
+
+  <div class="final-box" style="text-align:center;">
+    <h3 style="font-size:28px; color:#fff;">REMEMBER: PROCESS → CPU → MEMORY → I/O</h3>
+  </div>
+
+</section>
+
+</main>
+</div>
+
+<script>
+function expandAll(){document.querySelectorAll('details').forEach(d=>d.open=true);}
+function collapseAll(){document.querySelectorAll('details').forEach(d=>d.open=false);}
+
+const searchBox = document.getElementById('searchBox');
+searchBox.addEventListener('input', function(){
+  const q = this.value.trim().toLowerCase();
+  const cards = document.querySelectorAll('.card');
+  const qaBlocks = document.querySelectorAll('details .qa');
+  const detailsList = document.querySelectorAll('details');
+
+  if(q === ''){
+    cards.forEach(c => c.classList.remove('hidden'));
+    qaBlocks.forEach(q => q.classList.remove('hidden'));
+    document.querySelectorAll('section.block').forEach(s => s.classList.remove('hidden'));
+    return;
+  }
+
+  cards.forEach(c => {
+    c.classList.toggle('hidden', !c.textContent.toLowerCase().includes(q));
+  });
+  qaBlocks.forEach(qa => {
+    qa.classList.toggle('hidden', !qa.textContent.toLowerCase().includes(q));
+  });
+  detailsList.forEach(d => {
+    const anyVisible = Array.from(d.querySelectorAll('.qa')).some(qa => !qa.classList.contains('hidden'));
+    if(anyVisible) d.open = true;
+  });
+
+  document.querySelectorAll('section.block').forEach(sec => {
+    const visibleCards = sec.querySelectorAll('.card:not(.hidden)').length;
+    const totalCards = sec.querySelectorAll('.card').length;
+    const visibleQa = sec.querySelectorAll('.qa:not(.hidden)').length;
+    const totalQa = sec.querySelectorAll('.qa').length;
+    if(totalCards === 0 && totalQa === 0) return; // intro/final-box sections always show
+    const hasVisible = visibleCards > 0 || visibleQa > 0;
+    sec.classList.toggle('hidden', !hasVisible);
+  });
+});
+</script>
+
+</body>
+</html>

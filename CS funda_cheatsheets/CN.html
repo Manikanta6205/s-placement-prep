@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CN Interview Cheat Sheet — D.E. Shaw SDE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1220;
+  --bg-elev:#111a2c;
+  --bg-card:#0f1830;
+  --line:#22304d;
+  --text:#e7ecf5;
+  --text-dim:#93a2c2;
+  --text-faint:#5f7196;
+
+  --c1:#2dd4bf; /* teal */
+  --c2:#f59e0b; /* amber */
+  --c3:#a78bfa; /* violet */
+  --c4:#fb7185; /* rose */
+  --c5:#38bdf8; /* sky */
+  --c6:#a3e635; /* lime */
+
+  --p1:#fb7185; /* super important fire */
+  --p2:#f59e0b; /* important star */
+  --p3:#38bdf8; /* advanced lightning */
+
+  --radius:10px;
+  --font-head:'Bebas Neue', sans-serif;
+  --font-body:'Nunito', sans-serif;
+  --font-mono:'Fira Code', monospace;
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  background-image:
+    radial-gradient(circle at 15% 8%, rgba(45,212,191,0.06), transparent 40%),
+    radial-gradient(circle at 85% 15%, rgba(167,139,250,0.06), transparent 40%);
+  color:var(--text);
+  font-family:var(--font-body);
+  line-height:1.5;
+}
+
+::selection{background:var(--c1);color:#04121a;}
+
+h1,h2,h3,h4{font-family:var(--font-head);letter-spacing:0.02em;font-weight:400;margin:0;}
+code, .mono, .tag{font-family:var(--font-mono);}
+
+a{color:var(--c5);}
+
+/* ---------- Layout shell ---------- */
+.shell{
+  display:grid;
+  grid-template-columns:280px 1fr;
+  max-width:1500px;
+  margin:0 auto;
+}
+.topbar{
+  position:sticky; top:0; z-index:50;
+  background:rgba(11,18,32,0.92);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+  padding:14px 24px;
+  grid-column:1/-1;
+  display:flex; align-items:center; gap:18px; flex-wrap:wrap;
+}
+.topbar h1{font-size:30px; color:var(--text); white-space:nowrap;}
+.topbar .sub{color:var(--text-faint); font-size:13px; font-family:var(--font-mono); white-space:nowrap;}
+.searchwrap{flex:1; min-width:220px; display:flex; justify-content:flex-end; gap:10px;}
+#search{
+  width:100%; max-width:340px;
+  background:var(--bg-elev);
+  border:1px solid var(--line);
+  color:var(--text);
+  padding:9px 12px;
+  border-radius:8px;
+  font-family:var(--font-body);
+  font-size:14px;
+}
+#search:focus{outline:2px solid var(--c1); outline-offset:1px;}
+.printbtn{
+  background:var(--bg-elev); border:1px solid var(--line); color:var(--text-dim);
+  padding:9px 14px; border-radius:8px; font-family:var(--font-body); font-size:13px; cursor:pointer;
+}
+.printbtn:hover{color:var(--text); border-color:var(--c1);}
+
+/* ---------- Sidebar / TOC ---------- */
+.toc{
+  position:sticky; top:64px; align-self:start;
+  height:calc(100vh - 64px);
+  overflow-y:auto;
+  padding:20px 14px 60px;
+  border-right:1px solid var(--line);
+  font-size:13.5px;
+}
+.toc::-webkit-scrollbar{width:6px;}
+.toc::-webkit-scrollbar-thumb{background:var(--line); border-radius:3px;}
+.toc .toc-group{margin-bottom:4px;}
+.toc summary{
+  cursor:pointer; padding:7px 8px; border-radius:6px; color:var(--text);
+  font-family:var(--font-mono); font-weight:600; list-style:none; display:flex; align-items:center; gap:6px;
+}
+.toc summary::-webkit-details-marker{display:none;}
+.toc summary:hover{background:var(--bg-elev);}
+.toc a{
+  display:block; color:var(--text-dim); text-decoration:none; padding:5px 8px 5px 26px;
+  border-radius:6px; font-size:12.5px;
+}
+.toc a:hover{color:var(--text); background:var(--bg-elev);}
+
+/* ---------- Main content ---------- */
+main{padding:26px 30px 100px; min-width:0;}
+.section-head{
+  display:flex; align-items:baseline; gap:12px; margin:46px 0 18px;
+  border-bottom:2px solid var(--line); padding-bottom:10px;
+}
+.section-head:first-of-type{margin-top:6px;}
+.section-head h2{font-size:34px; color:var(--text);}
+.badge{
+  font-family:var(--font-mono); font-size:11.5px; padding:3px 9px; border-radius:20px;
+  border:1px solid; white-space:nowrap;
+}
+.badge.p1{color:var(--p1); border-color:var(--p1); background:rgba(251,113,133,0.08);}
+.badge.p2{color:var(--p2); border-color:var(--p2); background:rgba(245,158,11,0.08);}
+.badge.p3{color:var(--p3); border-color:var(--p3); background:rgba(56,189,248,0.08);}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(400px,1fr));
+  gap:16px;
+}
+.grid.wide{grid-template-columns:repeat(auto-fill, minmax(560px,1fr));}
+.grid.single{grid-template-columns:1fr;}
+
+.card{
+  background:var(--bg-card);
+  border:1px solid var(--line);
+  border-left:4px solid var(--c1);
+  border-radius:var(--radius);
+  padding:16px 18px;
+}
+.card.c1{border-left-color:var(--c1);}
+.card.c2{border-left-color:var(--c2);}
+.card.c3{border-left-color:var(--c3);}
+.card.c4{border-left-color:var(--c4);}
+.card.c5{border-left-color:var(--c5);}
+.card.c6{border-left-color:var(--c6);}
+
+.card-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:8px;}
+.card-num{font-family:var(--font-mono); color:var(--text-faint); font-size:12px;}
+.card h3{font-size:22px; color:var(--text); line-height:1.1;}
+.card h3 .sub-h{font-family:var(--font-body); font-size:12px; color:var(--text-faint); display:block; font-weight:600; margin-top:2px;}
+
+.card details{margin-top:6px;}
+.card details > summary{
+  cursor:pointer; color:var(--text-dim); font-family:var(--font-mono); font-size:12px;
+  padding:4px 0; list-style:none;
+}
+.card details > summary::-webkit-details-marker{display:none;}
+.card details > summary::before{content:"▸ "; color:var(--c1);}
+.card details[open] > summary::before{content:"▾ "; }
+
+.blk{margin-top:10px;}
+.blk-label{
+  font-family:var(--font-mono); font-size:10.5px; text-transform:uppercase; letter-spacing:0.08em;
+  color:var(--text-faint); margin-bottom:4px; display:block;
+}
+.def-box{
+  background:rgba(45,212,191,0.06); border:1px dashed var(--c1); border-radius:8px;
+  padding:10px 12px; font-size:14px;
+}
+.remember-box{
+  background:rgba(163,230,53,0.06); border:1px solid var(--c6); border-radius:8px;
+  padding:10px 12px; font-size:13.5px;
+}
+.trap-box{
+  background:rgba(251,113,133,0.07); border:1px solid var(--c4); border-radius:8px;
+  padding:10px 12px; font-size:13.5px;
+}
+.scenario-box{
+  background:rgba(56,189,248,0.06); border:1px solid var(--c5); border-radius:8px;
+  padding:10px 12px; font-size:13.5px;
+}
+ul.tight{margin:4px 0; padding-left:18px;}
+ul.tight li{margin:3px 0; font-size:13.5px;}
+.flow{
+  font-family:var(--font-mono); font-size:12.5px; background:var(--bg-elev);
+  border:1px dashed var(--text-faint); border-radius:8px; padding:10px 12px;
+  white-space:pre-wrap; line-height:1.7; color:var(--c1);
+}
+.faq{margin:4px 0; font-size:13px;}
+.faq b{color:var(--text);}
+
+table{width:100%; border-collapse:collapse; font-size:13px; margin-top:6px;}
+th,td{text-align:left; padding:6px 8px; border-bottom:1px solid var(--line);}
+th{font-family:var(--font-mono); font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.05em;}
+tr:hover td{background:rgba(255,255,255,0.02);}
+
+.qa-list{list-style:none; margin:0; padding:0;}
+.qa-list li{padding:8px 0; border-bottom:1px solid var(--line); font-size:13.5px;}
+.qa-list li:last-child{border-bottom:none;}
+.qa-list b{color:var(--text); display:block; margin-bottom:2px;}
+.qa-list .a{color:var(--text-dim);}
+
+.mini-card{
+  background:var(--bg-card); border:1px solid var(--line); border-left:3px solid var(--c3);
+  border-radius:8px; padding:10px 12px; font-size:13px;
+}
+.mini-card b{color:var(--text); font-family:var(--font-mono); font-size:12.5px;}
+
+.hidden{display:none !important;}
+mark{background:var(--c2); color:#0b1220; border-radius:3px; padding:0 2px;}
+
+footer{
+  text-align:center; color:var(--text-faint); font-size:12px; padding:30px; font-family:var(--font-mono);
+  border-top:1px solid var(--line);
+}
+
+@media (max-width: 900px){
+  .shell{grid-template-columns:1fr;}
+  .toc{position:static; height:auto; border-right:none; border-bottom:1px solid var(--line);}
+  .grid, .grid.wide{grid-template-columns:1fr;}
+  .topbar h1{font-size:22px;}
+}
+
+@media print{
+  .toc, .topbar{display:none;}
+  .shell{grid-template-columns:1fr; display:block;}
+  main{padding:0;}
+  body{background:#fff; color:#000;}
+  .card{break-inside:avoid; border:1px solid #ccc; background:#fff;}
+  .def-box,.remember-box,.trap-box,.scenario-box,.flow{background:#f4f4f4; border-color:#999; color:#000;}
+  a{color:#000;}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<div class="topbar">
+  <h1>CN Cheat Sheet</h1>
+  <div class="sub">SDE Interview Prep — D. E. Shaw</div>
+  <div class="searchwrap">
+    <input type="text" id="search" placeholder="Search any topic, term, command…">
+    <button class="printbtn" onclick="window.print()">Print</button>
+  </div>
+</div>
+
+<nav class="toc" id="toc">
+  <details class="toc-group" open><summary>🔥 Fundamentals</summary>
+    <a href="#fundamentals">Networking Basics</a>
+    <a href="#osi-tcpip">OSI &amp; TCP/IP</a>
+    <a href="#tcp-udp">TCP / UDP</a>
+    <a href="#http-https">HTTP / HTTPS</a>
+    <a href="#dns">DNS</a>
+    <a href="#ip-routing">IP / Routing</a>
+    <a href="#arp-switching">ARP / Switching</a>
+    <a href="#google-flow">google.com Flow</a>
+    <a href="#troubleshoot">Troubleshooting &amp; Commands</a>
+  </details>
+  <details class="toc-group"><summary>⭐ Important</summary>
+    <a href="#important-topics">25 Important Topics</a>
+  </details>
+  <details class="toc-group"><summary>⚡ Advanced</summary>
+    <a href="#advanced-topics">Advanced / Less Likely</a>
+  </details>
+  <details class="toc-group"><summary>📋 Question Banks</summary>
+    <a href="#top30">Top 30 Must-Know</a>
+    <a href="#imp30">30 Important Qs</a>
+    <a href="#adv20">20 Advanced/Tricky</a>
+    <a href="#define20">20 "Define This"</a>
+    <a href="#xvsy20">20 "X vs Y"</a>
+    <a href="#internal15">15 "What Happens Internally"</a>
+    <a href="#scenario15">15 Scenario Qs</a>
+  </details>
+  <details class="toc-group"><summary>📊 Comparisons</summary>
+    <a href="#comparisons">All Comparison Tables</a>
+  </details>
+  <details class="toc-group"><summary>⏱️ Final Revision</summary>
+    <a href="#last15">Last 15-Min Revision</a>
+    <a href="#traps">Common Traps</a>
+    <a href="#takeaways">Key Takeaways</a>
+    <a href="#angles">Common Interview Angles</a>
+  </details>
+</nav>
+
+<main id="main">
+<section id="fundamentals">
+<div class="section-head"><span class="badge p1">🔥 SUPER SUPER IMPORTANT</span><h2>1. Networking Fundamentals</h2></div>
+
+<div class="grid wide">
+
+<div class="card c1">
+<div class="card-top"><div><span class="card-num">01</span><h3>Network, Client &amp; Server</h3></div></div>
+<div class="def-box"><b>Network:</b> a set of devices connected to share resources and exchange data. <b>Client:</b> requests a service. <b>Server:</b> listens on a port and provides that service.</div>
+<div class="blk"><span class="blk-label">Why needed</span>Without a shared model of "who asks, who answers" every app would need its own connection logic.</div>
+<div class="blk"><span class="blk-label">Internally</span>
+<div class="flow">Step 1: Server binds to a port and listens
+Step 2: Client opens a socket, connects to server IP:port
+Step 3: Request/response exchanged over that connection</div></div>
+<div class="remember-box"><b>Must remember:</b> one server can serve many clients concurrently using one socket per connection (same local port, different client IP/port = different socket).</div>
+</div>
+
+<div class="card c2">
+<div class="card-top"><div><span class="card-num">02</span><h3>LAN vs WAN</h3></div></div>
+<div class="def-box"><b>LAN:</b> network confined to a small area (office, home) with high speed, low latency. <b>WAN:</b> spans cities/countries, links multiple LANs, higher latency, uses public infra/internet.</div>
+<table><tr><th></th><th>LAN</th><th>WAN</th></tr>
+<tr><td>Area</td><td>Building/campus</td><td>City/country/global</td></tr>
+<tr><td>Speed</td><td>Very high</td><td>Lower, variable</td></tr>
+<tr><td>Owner</td><td>Single org</td><td>Multiple orgs/ISPs</td></tr>
+<tr><td>Example</td><td>Office Wi-Fi</td><td>The Internet</td></tr></table>
+</div>
+
+<div class="card c3">
+<div class="card-top"><div><span class="card-num">03</span><h3>IP Address</h3></div></div>
+<div class="def-box">A logical, hierarchical address assigned to a device on a network, used for <b>routing</b> packets between networks (Layer 3).</div>
+<div class="blk"><span class="blk-label">Why needed</span>MAC addresses aren't hierarchical/routable across networks — IP gives every device a globally (or locally) unique, routable address.</div>
+<div class="blk"><span class="blk-label">Must remember</span>IP = logical/routable (Layer 3), changes across networks. MAC = physical (Layer 2), fixed to the NIC.</div>
+</div>
+
+<div class="card c4">
+<div class="card-top"><div><span class="card-num">04</span><h3>MAC Address</h3></div></div>
+<div class="def-box">A 48-bit, hardware-burned physical address unique to a NIC, used for delivery <b>within</b> the same local network (Layer 2).</div>
+<div class="blk"><span class="blk-label">Follow-up</span><div class="faq"><b>Q: Can two devices have the same MAC?</b> Not by spec, but it can be spoofed/duplicated causing conflicts.</div></div>
+</div>
+
+<div class="card c5">
+<div class="card-top"><div><span class="card-num">05</span><h3>Port &amp; Socket</h3></div></div>
+<div class="def-box"><b>Port:</b> a 16-bit number identifying a specific process/service on a host. <b>Socket:</b> the combination (IP, Port, Protocol) that uniquely identifies one end of a connection.</div>
+<div class="blk"><span class="blk-label">Internally</span>A TCP connection is uniquely identified by the 4-tuple: <span class="mono">(src IP, src port, dst IP, dst port)</span> — this is how a server tells apart thousands of clients on the same port 443.</div>
+<div class="remember-box"><b>Must remember:</b> Well-known ports: HTTP 80, HTTPS 443, DNS 53, SSH 22, FTP 21, SMTP 25.</div>
+</div>
+
+<div class="card c6">
+<div class="card-top"><div><span class="card-num">06</span><h3>Packet, Bandwidth, Latency, Throughput</h3></div></div>
+<div class="def-box"><b>Packet:</b> a formatted unit of data (header + payload) sent over a network. <b>Bandwidth:</b> max data capacity of a link (Mbps). <b>Latency:</b> time for one bit to travel source→destination. <b>Throughput:</b> actual data delivered per second (real-world, ≤ bandwidth).</div>
+<div class="scenario-box"><b>Scenario:</b> "High bandwidth but page still feels slow" → bandwidth is capacity, latency/RTT and congestion/packet loss determine felt speed. A high-bandwidth satellite link can still feel laggy due to high latency.</div>
+</div>
+
+<div class="card c1">
+<div class="card-top"><div><span class="card-num">07</span><h3>Unicast / Multicast / Broadcast</h3></div></div>
+<div class="def-box"><b>Unicast:</b> one sender → one receiver. <b>Multicast:</b> one sender → a specific group of receivers. <b>Broadcast:</b> one sender → all devices on the local network.</div>
+<ul class="tight"><li>DHCP discovery uses broadcast. Video conferencing/streaming groups can use multicast. Normal web traffic is unicast.</li></ul>
+</div>
+
+</div>
+</section>
+<section id="osi-tcpip">
+<div class="section-head"><span class="badge p1">🔥 SUPER SUPER IMPORTANT</span><h2>2. OSI &amp; TCP/IP Model</h2></div>
+<div class="grid wide">
+
+<div class="card c2">
+<div class="card-top"><div><span class="card-num">08</span><h3>OSI 7-Layer Model</h3></div></div>
+<div class="def-box">A 7-layer conceptual model describing how data moves from an application on one host to an application on another, each layer handling one responsibility.</div>
+<div class="blk"><span class="blk-label">Why needed</span>Splits a complex problem into independent layers — each can evolve/be swapped without breaking the others (e.g. change Wi-Fi→Ethernet without touching HTTP).</div>
+<div class="blk"><span class="blk-label">Layers (top→bottom), PDU &amp; protocols</span>
+<table>
+<tr><th>#</th><th>Layer</th><th>PDU</th><th>Job</th><th>Example protocols</th></tr>
+<tr><td>7</td><td>Application</td><td>Data</td><td>User-facing services</td><td>HTTP, DNS, SMTP, FTP</td></tr>
+<tr><td>6</td><td>Presentation</td><td>Data</td><td>Encryption, compression, encoding</td><td>TLS, JPEG, ASCII</td></tr>
+<tr><td>5</td><td>Session</td><td>Data</td><td>Establish/manage sessions</td><td>NetBIOS, RPC</td></tr>
+<tr><td>4</td><td>Transport</td><td>Segment</td><td>End-to-end delivery, reliability</td><td>TCP, UDP</td></tr>
+<tr><td>3</td><td>Network</td><td>Packet</td><td>Logical addressing, routing</td><td>IP, ICMP</td></tr>
+<tr><td>2</td><td>Data Link</td><td>Frame</td><td>Physical addressing, local delivery</td><td>Ethernet, ARP, switches</td></tr>
+<tr><td>1</td><td>Physical</td><td>Bits</td><td>Raw bit transmission</td><td>Cables, radio, hubs</td></tr>
+</table></div>
+<div class="remember-box"><b>Must remember:</b> mnemonic "Please Do Not Throw Sausage Pizza Away" (Physical→Application). In practice, real systems mostly follow TCP/IP's 4-5 layers.</div>
+</div>
+
+<div class="card c3">
+<div class="card-top"><div><span class="card-num">09</span><h3>TCP/IP Model</h3></div></div>
+<div class="def-box">The practical 4-layer model the real Internet is built on: Network Access (Link), Internet, Transport, Application.</div>
+<table><tr><th>TCP/IP Layer</th><th>Maps to OSI</th><th>Protocols</th></tr>
+<tr><td>Application</td><td>App + Presentation + Session</td><td>HTTP, DNS, SMTP</td></tr>
+<tr><td>Transport</td><td>Transport</td><td>TCP, UDP</td></tr>
+<tr><td>Internet</td><td>Network</td><td>IP, ICMP, ARP*</td></tr>
+<tr><td>Network Access</td><td>Data Link + Physical</td><td>Ethernet, Wi-Fi</td></tr></table>
+</div>
+
+<div class="card c4">
+<div class="card-top"><div><span class="card-num">10</span><h3>Encapsulation / Decapsulation</h3></div></div>
+<div class="def-box">Encapsulation = each layer wraps the data from the layer above with its own header (and sometimes trailer) as it goes down the stack. Decapsulation = the reverse, stripping headers as it goes up on the receiver.</div>
+<div class="blk"><span class="blk-label">Internally</span>
+<div class="flow">Sender:  Data → [TCP hdr]Data → [IP hdr][TCP hdr]Data → [Eth hdr][IP][TCP]Data[Eth trailer]
+Receiver: strips Eth → strips IP → strips TCP → hands Data to app</div></div>
+</div>
+
+<div class="card c5">
+<div class="card-top"><div><span class="card-num">11</span><h3>OSI vs TCP/IP</h3></div></div>
+<table><tr><th></th><th>OSI</th><th>TCP/IP</th></tr>
+<tr><td>Layers</td><td>7</td><td>4 (sometimes shown as 5)</td></tr>
+<tr><td>Nature</td><td>Theoretical reference model</td><td>Practical, implemented on the Internet</td></tr>
+<tr><td>Developed by</td><td>ISO</td><td>DoD/DARPA</td></tr>
+<tr><td>Usage today</td><td>Used to teach/reason about networking</td><td>What the Internet actually runs on</td></tr></table>
+<div class="blk"><span class="blk-label">Follow-up</span><div class="faq"><b>Q: Why learn OSI if the internet runs TCP/IP?</b> OSI gives precise vocabulary for troubleshooting ("this is a Layer 2 issue") even though TCP/IP is the implementation.</div></div>
+</div>
+
+</div>
+</section>
+<section id="tcp-udp">
+<div class="section-head"><span class="badge p1">🔥 SUPER SUPER IMPORTANT</span><h2>3. TCP / UDP</h2></div>
+<div class="grid wide">
+
+<div class="card c6">
+<div class="card-top"><div><span class="card-num">12</span><h3>TCP</h3></div></div>
+<div class="def-box">Transmission Control Protocol — a connection-oriented, reliable, ordered, byte-stream Transport-layer protocol.</div>
+<div class="blk"><span class="blk-label">Why needed</span>IP alone is best-effort — packets can be lost, duplicated, or arrive out of order. TCP adds reliability, ordering and flow/congestion control on top of IP.</div>
+<div class="blk"><span class="blk-label">Internally</span>
+<div class="flow">Step 1: 3-way handshake establishes connection
+Step 2: Data sent in segments, each with a sequence number
+Step 3: Receiver ACKs; lost/unACKed segments are retransmitted
+Step 4: Flow &amp; congestion control throttle send rate
+Step 5: Connection closed via FIN/ACK exchange</div></div>
+<div class="scenario-box"><b>Scenario:</b> "Why does a file download always use TCP, not UDP?" — correctness matters more than speed; one missing byte can corrupt the file, so you need retransmission + ordering.</div>
+</div>
+
+<div class="card c1">
+<div class="card-top"><div><span class="card-num">13</span><h3>UDP</h3></div></div>
+<div class="def-box">User Datagram Protocol — a connectionless, unreliable, unordered, lightweight Transport-layer protocol with minimal overhead.</div>
+<div class="blk"><span class="blk-label">Why needed</span>Some apps (video calls, DNS, gaming) prefer speed over guaranteed delivery — retransmitting a late video frame is often worse than dropping it.</div>
+<div class="blk"><span class="blk-label">Must remember</span>UDP header is only 8 bytes (src port, dst port, length, checksum) vs TCP's 20+ bytes — no seq/ack/window fields.</div>
+</div>
+
+<div class="card c2" style="grid-column:1/-1">
+<div class="card-top"><div><span class="card-num">14</span><h3>TCP vs UDP</h3></div></div>
+<table><tr><th></th><th>TCP</th><th>UDP</th></tr>
+<tr><td>Connection</td><td>Connection-oriented (handshake)</td><td>Connectionless</td></tr>
+<tr><td>Reliability</td><td>Guaranteed delivery, retransmits</td><td>Best-effort, no retransmission</td></tr>
+<tr><td>Ordering</td><td>In-order via sequence numbers</td><td>No ordering guarantee</td></tr>
+<tr><td>Speed</td><td>Slower (overhead)</td><td>Faster, lightweight</td></tr>
+<tr><td>Header size</td><td>20+ bytes</td><td>8 bytes</td></tr>
+<tr><td>Flow/congestion control</td><td>Yes</td><td>No (app must handle if needed)</td></tr>
+<tr><td>Use cases</td><td>HTTP, FTP, SSH, email</td><td>DNS, video/voice calls, DHCP, gaming</td></tr></table>
+</div>
+
+<div class="card c3">
+<div class="card-top"><div><span class="card-num">15</span><h3>TCP 3-Way Handshake</h3></div></div>
+<div class="def-box">The process TCP uses to establish a reliable connection before data transfer, synchronizing sequence numbers on both sides.</div>
+<div class="blk"><span class="blk-label">Internally</span>
+<div class="flow">Step 1: Client → Server   SYN (seq=x)
+Step 2: Server → Client   SYN-ACK (seq=y, ack=x+1)
+Step 3: Client → Server   ACK (ack=y+1)
+→ Connection ESTABLISHED, both sides can now send data</div></div>
+<div class="blk"><span class="blk-label">Follow-up</span><div class="faq"><b>Q: Why 3-way and not 2-way?</b> Both sides must independently confirm they can send AND receive; 2-way can't guarantee the server's SYN was received, risking half-open connections.</div>
+<div class="faq"><b>Q: What is a SYN flood?</b> Attacker sends many SYNs, never completes handshake — exhausts server's half-open connection table (a DoS attack).</div></div>
+</div>
+
+<div class="card c4">
+<div class="card-top"><div><span class="card-num">16</span><h3>TCP Connection Termination</h3></div></div>
+<div class="def-box">Graceful TCP teardown uses a 4-way FIN/ACK exchange (each side closes its own direction independently); RST is an abrupt, immediate abort.</div>
+<div class="blk"><span class="blk-label">Internally</span>
+<div class="flow">Step 1: A → B  FIN
+Step 2: B → A  ACK           (B may still send data)
+Step 3: B → A  FIN           (B done sending)
+Step 4: A → B  ACK  → A enters TIME_WAIT</div></div>
+<div class="remember-box"><b>Must remember:</b> TIME_WAIT exists so delayed duplicate packets from the old connection don't get confused with a new one on the same port pair.</div>
+</div>
+
+<div class="card c5">
+<div class="card-top"><div><span class="card-num">17</span><h3>Sequence Numbers, ACKs, Retransmission, Timeout</h3></div></div>
+<div class="def-box">Every TCP byte is numbered (sequence number); the receiver ACKs the next expected byte. If an ACK isn't received before a retransmission timeout (RTO), the sender resends.</div>
+<div class="blk"><span class="blk-label">Why needed</span>This is literally how TCP detects and recovers from loss over an unreliable IP layer.</div>
+<div class="blk"><span class="blk-label">Follow-up</span><div class="faq"><b>Q: What triggers a fast retransmit?</b> Receiving 3 duplicate ACKs for the same byte (before timeout) — signals a likely single lost segment, so TCP resends immediately instead of waiting.</div></div>
+</div>
+
+<div class="card c6">
+<div class="card-top"><div><span class="card-num">18</span><h3>Flow Control vs Congestion Control (Sliding Window)</h3></div></div>
+<div class="def-box"><b>Flow control:</b> prevents sender from overwhelming the <i>receiver</i> (uses receiver's advertised window). <b>Congestion control:</b> prevents sender from overwhelming the <i>network</i> (uses a sender-side congestion window, e.g. slow start).</div>
+<div class="blk"><span class="blk-label">Internally — Sliding Window</span>Sender can have multiple unACKed segments "in flight" up to <span class="mono">min(receiver window, congestion window)</span>; the window slides forward as ACKs arrive.</div>
+<div class="scenario-box"><b>Scenario:</b> "Client is slow to read from socket" → receiver advertises a smaller window → sender throttles even if network is fine. That's flow control, not congestion control.</div>
+</div>
+
+</div>
+</section>
+<section id="http-https">
+<div class="section-head"><span class="badge p1">🔥 SUPER SUPER IMPORTANT</span><h2>4. HTTP / HTTPS</h2></div>
+<div class="grid wide">
+
+<div class="card c1">
+<div class="card-top"><div><span class="card-num">19</span><h3>HTTP</h3></div></div>
+<div class="def-box">HyperText Transfer Protocol — an application-layer, stateless, request-response protocol used to transfer resources (mostly over TCP).</div>
+<div class="blk"><span class="blk-label">Methods</span>
+<table><tr><th>Method</th><th>Purpose</th><th>Idempotent?</th></tr>
+<tr><td>GET</td><td>Retrieve a resource</td><td>Yes</td></tr>
+<tr><td>POST</td><td>Create / submit data</td><td>No</td></tr>
+<tr><td>PUT</td><td>Replace a resource entirely</td><td>Yes</td></tr>
+<tr><td>PATCH</td><td>Partially update a resource</td><td>No (usually)</td></tr>
+<tr><td>DELETE</td><td>Remove a resource</td><td>Yes</td></tr>
+<tr><td>HEAD</td><td>Like GET, headers only</td><td>Yes</td></tr>
+<tr><td>OPTIONS</td><td>Discover allowed methods (CORS preflight)</td><td>Yes</td></tr></table></div>
+<div class="blk"><span class="blk-label">Status codes</span>
+<table><tr><th>Range</th><th>Meaning</th><th>Examples</th></tr>
+<tr><td>1xx</td><td>Informational</td><td>100 Continue</td></tr>
+<tr><td>2xx</td><td>Success</td><td>200 OK, 201 Created, 204 No Content</td></tr>
+<tr><td>3xx</td><td>Redirection</td><td>301 Moved Permanently, 302 Found, 304 Not Modified</td></tr>
+<tr><td>4xx</td><td>Client error</td><td>400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 429 Too Many Requests</td></tr>
+<tr><td>5xx</td><td>Server error</td><td>500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable, 504 Gateway Timeout</td></tr></table></div>
+<div class="remember-box"><b>Must remember:</b> 401 = not authenticated (who are you?). 403 = authenticated but not allowed (I know you, you can't). This is a classic trick question.</div>
+</div>
+
+<div class="card c2">
+<div class="card-top"><div><span class="card-num">20</span><h3>HTTPS &amp; TLS</h3></div></div>
+<div class="def-box">HTTPS = HTTP running over a TLS-encrypted connection, giving confidentiality, integrity, and server authentication.</div>
+<div class="blk"><span class="blk-label">Internally — TLS handshake (simplified TLS 1.2)</span>
+<div class="flow">Step 1: ClientHello (supported ciphers, TLS version, random)
+Step 2: ServerHello + Certificate (public key) + ServerHelloDone
+Step 3: Client verifies cert, generates pre-master secret, encrypts with server's public key
+Step 4: Both derive a shared symmetric session key from the secrets
+Step 5: Finished messages exchanged (encrypted) → symmetric encryption used for actual data</div></div>
+<div class="blk"><span class="blk-label">Why asymmetric AND symmetric?</span>Asymmetric (RSA/ECDHE) safely negotiates a shared secret over an insecure channel; symmetric (AES) is much faster for bulk data encryption afterward.</div>
+</div>
+
+<div class="card c3">
+<div class="card-top"><div><span class="card-num">21</span><h3>HTTP vs HTTPS</h3></div></div>
+<table><tr><th></th><th>HTTP</th><th>HTTPS</th></tr>
+<tr><td>Port</td><td>80</td><td>443</td></tr>
+<tr><td>Encryption</td><td>None (plaintext)</td><td>TLS-encrypted</td></tr>
+<tr><td>Integrity/Auth</td><td>No</td><td>Yes (via certificates)</td></tr>
+<tr><td>Overhead</td><td>Lower</td><td>Slightly higher (handshake, encryption)</td></tr></table>
+</div>
+
+<div class="card c4">
+<div class="card-top"><div><span class="card-num">22</span><h3>Certificates &amp; Symmetric vs Asymmetric Encryption</h3></div></div>
+<div class="def-box">A <b>certificate</b> binds a public key to an identity (domain), signed by a trusted CA, proving "this key really belongs to google.com". <b>Symmetric:</b> same key encrypts &amp; decrypts (fast, key-sharing problem). <b>Asymmetric:</b> public key encrypts, private key decrypts (solves key-sharing, slower).</div>
+<div class="scenario-box"><b>Scenario:</b> "Browser shows 'certificate not trusted'" → either cert is self-signed/expired, hostname mismatch, or CA isn't in the trust store — a classic MITM red flag, browser rightly blocks it.</div>
+</div>
+
+<div class="card c5" style="grid-column:1/-1">
+<div class="card-top"><div><span class="card-num">23</span><h3>Stateless HTTP — Cookies &amp; Sessions (quick)</h3></div></div>
+<div class="def-box">HTTP itself is stateless — each request is independent. Servers add state using cookies (client-stored token) and server-side sessions (server-stored data keyed by a session ID cookie).</div>
+<div class="remember-box"><b>Must remember:</b> HTTP being stateless is why we need cookies/sessions/tokens (like JWT) at all — a very common "why is X needed" question.</div>
+</div>
+
+</div>
+</section>
+<section id="dns">
+<div class="section-head"><span class="badge p1">🔥 SUPER SUPER IMPORTANT</span><h2>5. DNS</h2></div>
+<div class="grid wide">
+
+<div class="card c6">
+<div class="card-top"><div><span class="card-num">24</span><h3>DNS — Domain Name System</h3></div></div>
+<div class="def-box">A distributed, hierarchical system that translates human-readable domain names (google.com) into IP addresses machines use for routing.</div>
+<div class="blk"><span class="blk-label">Why needed</span>Humans remember names, routers route on numeric IPs — DNS is the directory that maps one to the other.</div>
+<div class="blk"><span class="blk-label">Hierarchy</span>
+<div class="flow">Root (.) → TLD (.com) → Authoritative (google.com's own nameservers)</div></div>
+<div class="blk"><span class="blk-label">Internally — full lookup</span>
+<div class="flow">Step 1: Browser checks its own cache
+Step 2: OS checks local resolver cache / hosts file
+Step 3: Query sent to Recursive Resolver (usually ISP or 8.8.8.8)
+Step 4: Resolver asks Root server → "ask the .com TLD server"
+Step 5: Resolver asks TLD server → "ask google.com's authoritative NS"
+Step 6: Resolver asks Authoritative server → gets the actual A record
+Step 7: Resolver caches &amp; returns IP to client</div></div>
+<div class="remember-box"><b>Must remember:</b> Recursive resolver does all the legwork for the client; root/TLD/authoritative servers answer iteratively (they just point to the next server, they don't recurse themselves).</div>
+</div>
+
+<div class="card c1">
+<div class="card-top"><div><span class="card-num">25</span><h3>DNS Record Types</h3></div></div>
+<table><tr><th>Record</th><th>Purpose</th></tr>
+<tr><td>A</td><td>Domain → IPv4 address</td></tr>
+<tr><td>AAAA</td><td>Domain → IPv6 address</td></tr>
+<tr><td>CNAME</td><td>Alias — domain → another domain name</td></tr>
+<tr><td>MX</td><td>Mail server(s) for the domain</td></tr>
+<tr><td>NS</td><td>Authoritative nameservers for the domain</td></tr>
+<tr><td>TXT</td><td>Arbitrary text (SPF, domain verification)</td></tr>
+<tr><td>PTR</td><td>Reverse lookup — IP → domain name</td></tr></table>
+</div>
+
+<div class="card c2">
+<div class="card-top"><div><span class="card-num">26</span><h3>DNS Caching</h3></div></div>
+<div class="def-box">DNS answers are cached at multiple levels (browser, OS, resolver) for a duration set by the record's TTL, to avoid repeating the full lookup for every request.</div>
+<div class="scenario-box"><b>Scenario:</b> "I updated my DNS record but users still hit the old server" → stale cached entries at resolvers/clients until TTL expires — classic "DNS propagation delay" question.</div>
+<div class="blk"><span class="blk-label">Follow-up</span><div class="faq"><b>Q: Is DNS TCP or UDP?</b> UDP port 53 for normal queries (fast, small); falls back to TCP for large responses (e.g. zone transfers, DNSSEC, &gt;512 bytes).</div></div>
+</div>
+
+</div>
+</section>
+
+<section id="ip-routing">
+<div class="section-head"><span class="badge p1">🔥 SUPER SUPER IMPORTANT</span><h2>6. IP / Routing</h2></div>
+<div class="grid wide">
+
+<div class="card c3">
+<div class="card-top"><div><span class="card-num">27</span><h3>IPv4 vs IPv6</h3></div></div>
+<div class="def-box"><b>IPv4:</b> 32-bit address (~4.3B addresses), dotted-decimal e.g. 192.168.1.1. <b>IPv6:</b> 128-bit address (huge space), hex-colon e.g. 2001:db8::1, built to fix IPv4 exhaustion.</div>
+<table><tr><th></th><th>IPv4</th><th>IPv6</th></tr>
+<tr><td>Length</td><td>32-bit</td><td>128-bit</td></tr>
+<tr><td>Format</td><td>192.168.1.1</td><td>2001:db8::1</td></tr>
+<tr><td>Address space</td><td>~4.3 billion</td><td>~340 undecillion</td></tr>
+<tr><td>NAT needed?</td><td>Usually yes (scarcity)</td><td>No, enough for every device</td></tr>
+<tr><td>Header</td><td>Variable, has checksum</td><td>Fixed, simpler, no checksum</td></tr></table>
+</div>
+
+<div class="card c4">
+<div class="card-top"><div><span class="card-num">28</span><h3>Public vs Private IP, Subnet Mask, CIDR</h3></div></div>
+<div class="def-box"><b>Public IP:</b> globally routable on the internet. <b>Private IP:</b> only valid within a local network (10.x, 172.16-31.x, 192.168.x), not routable on the internet. <b>Subnet mask/CIDR</b> (e.g. /24) splits an IP into network + host portions.</div>
+<div class="blk"><span class="blk-label">Why needed</span>Private ranges let every home/office reuse the same addresses internally without conflicting globally — NAT bridges private↔public.</div>
+</div>
+
+<div class="card c5">
+<div class="card-top"><div><span class="card-num">29</span><h3>Router, Default Gateway, Routing Table</h3></div></div>
+<div class="def-box">A <b>router</b> forwards packets between different networks based on destination IP. The <b>default gateway</b> is the router a host sends traffic to when the destination isn't on its local subnet. The <b>routing table</b> maps destination networks → next-hop.</div>
+<div class="blk"><span class="blk-label">Internally</span>
+<div class="flow">Step 1: Host checks if destination IP is on its own subnet
+Step 2: If not, sends packet to default gateway (its MAC, via ARP)
+Step 3: Gateway/router consults routing table for next hop
+Step 4: Repeats hop-by-hop until destination network is reached</div></div>
+</div>
+
+<div class="card c6">
+<div class="card-top"><div><span class="card-num">30</span><h3>NAT — Network Address Translation</h3></div></div>
+<div class="def-box">NAT rewrites private source IP:port to a public IP:port (and back) so multiple devices on a private network can share one public IP.</div>
+<div class="blk"><span class="blk-label">Why needed</span>IPv4 address scarcity — an office of 500 devices can share 1 public IP.</div>
+<div class="blk"><span class="blk-label">Follow-up</span><div class="faq"><b>Q: Does NAT break incoming connections?</b> Yes — unsolicited inbound connections can't reach a private-IP host without port forwarding, since NAT only maps entries it created outbound.</div></div>
+</div>
+
+<div class="card c1">
+<div class="card-top"><div><span class="card-num">31</span><h3>DHCP</h3></div></div>
+<div class="def-box">Dynamic Host Configuration Protocol — automatically assigns IP address, subnet mask, gateway, and DNS servers to a device joining a network.</div>
+<div class="blk"><span class="blk-label">Internally — DORA</span>
+<div class="flow">Step 1: Discover (client broadcasts)
+Step 2: Offer (DHCP server offers an IP)
+Step 3: Request (client requests that IP)
+Step 4: Ack (server confirms lease)</div></div>
+</div>
+
+<div class="card c2">
+<div class="card-top"><div><span class="card-num">32</span><h3>ICMP</h3></div></div>
+<div class="def-box">Internet Control Message Protocol — used for diagnostics/error reporting at the network layer (not for regular data transfer). Basis of <span class="mono">ping</span> and <span class="mono">traceroute</span>.</div>
+<div class="remember-box"><b>Must remember:</b> ICMP has no ports — "ping works but website doesn't open" is possible because ICMP and HTTP/TCP are handled completely separately (a firewall can allow ICMP but block TCP/443).</div>
+</div>
+
+</div>
+</section>
+
+<section id="arp-switching">
+<div class="section-head"><span class="badge p1">🔥 SUPER SUPER IMPORTANT</span><h2>7. ARP / Switching</h2></div>
+<div class="grid wide">
+
+<div class="card c3">
+<div class="card-top"><div><span class="card-num">33</span><h3>ARP — Address Resolution Protocol</h3></div></div>
+<div class="def-box">Resolves a known IP address to its corresponding MAC address on the local network, so a frame can actually be delivered at Layer 2.</div>
+<div class="blk"><span class="blk-label">Internally</span>
+<div class="flow">Step 1: Host broadcasts "Who has 192.168.1.5? Tell 192.168.1.10"
+Step 2: Owner of that IP replies unicast with its MAC
+Step 3: Sender caches the mapping in its ARP cache (for a TTL)</div></div>
+<div class="remember-box"><b>Must remember:</b> ARP only works within the same broadcast domain/subnet — you never ARP for a remote IP, you ARP for your default gateway's MAC instead.</div>
+</div>
+
+<div class="card c4">
+<div class="card-top"><div><span class="card-num">34</span><h3>Hub vs Switch vs Router</h3></div></div>
+<table><tr><th></th><th>Hub</th><th>Switch</th><th>Router</th></tr>
+<tr><td>Layer</td><td>1 (Physical)</td><td>2 (Data Link)</td><td>3 (Network)</td></tr>
+<tr><td>Forwards using</td><td>Nothing — broadcasts all</td><td>MAC address table</td><td>IP routing table</td></tr>
+<tr><td>Collision domain</td><td>1 shared</td><td>1 per port</td><td>1 per port</td></tr>
+<tr><td>Broadcast domain</td><td>1 shared</td><td>1 shared (unless VLANs)</td><td>Separates broadcast domains</td></tr>
+<tr><td>Connects</td><td>Devices in same LAN</td><td>Devices in same LAN</td><td>Different networks</td></tr></table>
+</div>
+
+<div class="card c5">
+<div class="card-top"><div><span class="card-num">35</span><h3>MAC vs IP, Collision vs Broadcast Domain</h3></div></div>
+<div class="def-box"><b>MAC vs IP:</b> MAC is physical/Layer 2/local delivery; IP is logical/Layer 3/routable across networks. <b>Collision domain:</b> set of devices where frame collisions can occur (switch = 1 per port). <b>Broadcast domain:</b> set of devices that receive each other's broadcasts (routers separate them, switches don't by default).</div>
+<div class="scenario-box"><b>Scenario:</b> "Why does adding a router (not a switch) reduce broadcast traffic on a busy network?" — router doesn't forward broadcast frames between its interfaces, so it splits one large broadcast domain into smaller ones.</div>
+</div>
+
+</div>
+</section>
+<section id="google-flow">
+<div class="section-head"><span class="badge p1">🔥 THE MOST ASKED QUESTION</span><h2>8. "What happens when you type google.com?"</h2></div>
+<div class="grid single">
+<div class="card c6">
+<div class="def-box" style="font-size:15px;"><b>This single question can test almost your entire CN knowledge — always answer it as a numbered flow, not a wall of text.</b></div>
+<div class="blk">
+<div class="flow">Step 1  — URL parsing
+  Browser parses the URL: scheme (https), host (google.com), path (/)
+
+Step 2  — DNS resolution
+  Browser cache → OS cache → recursive resolver → root → TLD → authoritative
+  Returns google.com's IP address (often cached, so usually near-instant)
+
+Step 3  — TCP connection (3-way handshake)
+  SYN → SYN-ACK → ACK  established with the server IP on port 443
+
+Step 4  — TLS handshake
+  ClientHello/ServerHello, certificate verification, key exchange
+  → secure, encrypted channel established (HTTPS)
+
+Step 5  — HTTP request
+  Browser sends GET / HTTP/1.1 with headers (Host, cookies, User-Agent...)
+
+Step 6  — Server processing
+  Load balancer → web server → app server → DB if needed → builds response
+
+Step 7  — HTTP response
+  Server replies with status code + headers + HTML body
+
+Step 8  — Browser rendering
+  Parse HTML → build DOM → fetch CSS/JS/images (more requests) →
+  build CSSOM → render tree → layout → paint → page visible</div>
+</div>
+<div class="remember-box"><b>Must remember:</b> mention connection reuse — modern browsers keep the TCP+TLS connection alive (HTTP keep-alive / HTTP/2 multiplexing) so subsequent requests on the same page skip steps 3-4.</div>
+<div class="blk"><span class="blk-label">Common follow-ups</span>
+<div class="faq"><b>Q: What if DNS is cached?</b> Step 2 is skipped/near-instant, goes straight from cache.</div>
+<div class="faq"><b>Q: What if it's HTTP not HTTPS?</b> Step 4 (TLS) is skipped entirely.</div>
+<div class="faq"><b>Q: Where does a CDN fit in?</b> DNS may resolve to the nearest CDN edge server's IP (via geo-DNS/anycast), so Steps 3-7 might hit a cache/edge node instead of the origin server.</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="troubleshoot">
+<div class="section-head"><span class="badge p1">🔥 SUPER SUPER IMPORTANT</span><h2>9. Troubleshooting &amp; Commands</h2></div>
+
+<div class="grid wide">
+<div class="card c1">
+<div class="card-top"><div><span class="card-num">36</span><h3>Website Doesn't Open — Reasoning Flow</h3></div></div>
+<div class="blk"><span class="blk-label">Diagnostic order</span>
+<div class="flow">1. Is it just one site or everything?      → check other sites
+2. Is DNS resolving?                        → nslookup / dig
+3. Is there IP connectivity at all?          → ping the IP directly
+4. Is the specific port reachable?           → curl / telnet / nc to port 443
+5. Is it a routing issue along the way?      → traceroute
+6. Is it a server-side error?                → check curl status code / logs</div></div>
+</div>
+
+<div class="card c2">
+<div class="card-top"><div><span class="card-num">37</span><h3>"Ping works but website doesn't" — classic trap</h3></div></div>
+<div class="def-box">Ping only tests ICMP reachability at Layer 3. HTTP needs a working TCP handshake on port 80/443, which can be blocked by a firewall while ICMP is still allowed (or vice versa).</div>
+<div class="trap-box"><b>Trap:</b> Don't say "network is fine" just because ping succeeds — always test the actual port/protocol the app uses.</div>
+</div>
+
+<div class="card c3">
+<div class="card-top"><div><span class="card-num">38</span><h3>High Latency / Packet Loss / Connection Timeout / Port Unreachable</h3></div></div>
+<table><tr><th>Symptom</th><th>Likely cause</th><th>Check with</th></tr>
+<tr><td>High latency</td><td>Long/congested route, distant server</td><td>ping (RTT), traceroute</td></tr>
+<tr><td>Packet loss</td><td>Congestion, bad link/hardware</td><td>ping (% loss), mtr</td></tr>
+<tr><td>Connection timeout</td><td>Firewall dropping silently, host down, routing black hole</td><td>traceroute, curl -v</td></tr>
+<tr><td>Port unreachable</td><td>No service listening / firewall rejecting (not just dropping)</td><td>ss / netstat, curl</td></tr></table>
+</div>
+
+<div class="card c4" style="grid-column:1/-1">
+<div class="card-top"><div><span class="card-num">39</span><h3>Command Toolbox</h3></div></div>
+<table>
+<tr><th>Command</th><th>What it does</th><th>Tells you</th><th>When to use</th></tr>
+<tr><td class="mono">ping</td><td>Sends ICMP echo requests</td><td>Basic reachability, RTT, packet loss</td><td>First sanity check</td></tr>
+<tr><td class="mono">traceroute / tracepath</td><td>Sends packets with increasing TTL</td><td>Every hop along the path, where it breaks</td><td>Isolate where latency/loss is introduced</td></tr>
+<tr><td class="mono">nslookup</td><td>Queries DNS for a domain</td><td>Resolved IP, which DNS server answered</td><td>Quick DNS sanity check</td></tr>
+<tr><td class="mono">dig</td><td>Detailed DNS query tool</td><td>Full record data, TTL, query time, per-server info</td><td>Deep DNS debugging</td></tr>
+<tr><td class="mono">curl</td><td>Makes an actual HTTP(S) request</td><td>Status code, headers, response body, timing</td><td>Test the real application-layer request</td></tr>
+<tr><td class="mono">ss</td><td>Shows socket statistics</td><td>Open connections, listening ports, states</td><td>Modern replacement for netstat</td></tr>
+<tr><td class="mono">netstat</td><td>Shows network connections/ports (legacy)</td><td>Same as ss, older tool</td><td>Older systems / habit</td></tr>
+<tr><td class="mono">ip</td><td>Shows/configures interfaces, routes</td><td>IP addresses, routing table, link status</td><td>Check local network config</td></tr>
+<tr><td class="mono">arp</td><td>Shows/edits the ARP cache</td><td>IP→MAC mappings the host knows</td><td>Debug local-network delivery issues</td></tr>
+</table>
+</div>
+</div>
+</section>
+<section id="important-topics">
+<div class="section-head"><span class="badge p2">⭐ IMPORTANT</span><h2>10. Important Topics</h2></div>
+<div class="grid wide">
+
+<div class="mini-card"><b>VLAN</b> — Virtual LAN: logically splits one physical switch into multiple isolated broadcast domains. <i>Why:</i> segment traffic/security without extra physical switches. <i>Q: How does a switch know which VLAN a frame belongs to?</i> 802.1Q tag in the frame header.</div>
+
+<div class="mini-card"><b>CSMA/CD</b> — Carrier Sense Multiple Access with Collision Detection: used in classic Ethernet; a device listens before sending, detects collisions, backs off &amp; retries. Mostly obsolete with switched full-duplex Ethernet.</div>
+
+<div class="mini-card"><b>CSMA/CA</b> — Collision Avoidance version used in Wi-Fi (can't reliably detect collisions over radio) — waits a random backoff before sending, uses ACKs to confirm receipt.</div>
+
+<div class="mini-card"><b>Error Detection / CRC</b> — Cyclic Redundancy Check: a checksum appended to a frame; receiver recomputes and compares to detect corruption in transit (Data Link layer). Doesn't correct errors, just detects &amp; drops/requests resend.</div>
+
+<div class="mini-card"><b>Flow Control at Data-Link Level</b> — Similar idea to TCP flow control but between adjacent link-layer devices, preventing a fast sender from overrunning a slower receiver's buffer on one hop.</div>
+
+<div class="mini-card"><b>Fragmentation &amp; TTL</b> — <b>Fragmentation:</b> splitting an IP packet larger than a link's MTU into smaller pieces. <b>TTL:</b> a hop-count field decremented at each router; packet dropped at 0, prevents infinite routing loops.</div>
+
+<div class="mini-card"><b>IPv6 Addressing (brief)</b> — 128-bit, written in 8 groups of hex separated by colons, supports zero-compression (<span class="mono">::</span>), no broadcast (uses multicast/anycast instead), built-in autoconfiguration (SLAAC).</div>
+
+<div class="mini-card"><b>Routing Protocols (basics)</b> — Algorithms routers use to build routing tables automatically. <b>Distance-vector</b> (RIP): shares routing table with neighbors. <b>Link-state</b> (OSPF): shares full topology map, computes shortest path (Dijkstra). <b>BGP:</b> routes between different organizations/ISPs on the internet.</div>
+
+<div class="mini-card"><b>Proxy vs Reverse Proxy</b> — <b>Forward proxy:</b> sits in front of clients, hides client identity from server (e.g. corporate proxy). <b>Reverse proxy:</b> sits in front of servers, hides server identity from client, does load balancing/caching/TLS termination (e.g. Nginx).</div>
+
+<div class="mini-card"><b>Firewall</b> — A system that filters traffic based on rules (IP, port, protocol, state) to allow/block packets. Can be stateless (per-packet rules) or stateful (tracks connection state).</div>
+
+<div class="mini-card"><b>VPN</b> — Virtual Private Network: creates an encrypted tunnel over an untrusted network (like the internet) so traffic looks like it's on a private network — used for remote access &amp; privacy.</div>
+
+<div class="mini-card"><b>WebSocket</b> — A protocol providing a persistent, full-duplex connection over a single TCP connection (starts as an HTTP upgrade request) — used for real-time bidirectional communication (chat, live feeds), unlike request-response HTTP.</div>
+
+<div class="mini-card"><b>REST</b> — An architectural style for APIs using stateless HTTP requests, resources identified by URLs, and standard methods (GET/POST/PUT/DELETE) to operate on them.</div>
+
+<div class="mini-card"><b>HTTP Cookies</b> — Small key-value data the server asks the browser to store and resend with future requests to the same domain (used for sessions, auth, tracking). Attributes: <span class="mono">Secure</span>, <span class="mono">HttpOnly</span>, <span class="mono">SameSite</span>.</div>
+
+<div class="mini-card"><b>HTTP Caching</b> — Reusing a previous response instead of re-fetching, controlled by headers like <span class="mono">Cache-Control</span>, <span class="mono">ETag</span>, <span class="mono">Last-Modified</span>; <b>304 Not Modified</b> means the cached copy is still valid.</div>
+
+<div class="mini-card"><b>HTTP/1.1 vs HTTP/2</b> — HTTP/1.1: text-based, one request per connection at a time (head-of-line blocking) unless pipelined. HTTP/2: binary framing, multiplexing (many requests over one TCP connection in parallel), header compression (HPACK), server push.</div>
+
+<div class="mini-card"><b>HTTP/2 vs HTTP/3 / QUIC</b> — HTTP/2 still runs over TCP (so one lost packet blocks all streams on that connection — TCP head-of-line blocking). HTTP/3 runs over QUIC (built on UDP), giving independent streams so one lost packet only affects its own stream, plus faster connection setup (combines transport + TLS handshake).</div>
+
+<div class="mini-card"><b>DNS over HTTPS / DNS over TLS</b> — Encrypt DNS queries (normally plaintext UDP/53) inside HTTPS (port 443) or TLS (port 853) respectively, to stop ISPs/attackers from snooping or tampering with DNS lookups.</div>
+
+<div class="mini-card"><b>SMTP</b> — Simple Mail Transfer Protocol: application-layer protocol for sending email between mail servers (port 25/587). Receiving uses separate protocols (IMAP/POP3).</div>
+
+<div class="mini-card"><b>SSH</b> — Secure Shell: encrypted protocol (port 22) for secure remote login and command execution, replacing insecure Telnet.</div>
+
+<div class="mini-card"><b>FTP</b> — File Transfer Protocol (port 21 control + 20 data): transfers files between client/server; largely replaced by SFTP/HTTPS since it's unencrypted by default.</div>
+
+</div>
+</section>
+
+<section id="advanced-topics">
+<div class="section-head"><span class="badge p3">⚡ ADVANCED / LESS LIKELY</span><h2>11. Advanced Topics</h2></div>
+<div class="grid wide">
+
+<div class="mini-card"><b>TCP Congestion Control Phases</b> — Slow start (exponential growth of cwnd until threshold) → Congestion avoidance (linear growth, AIMD) → on loss: Fast retransmit (3 dup ACKs, resend immediately) → Fast recovery (halve cwnd, don't restart from scratch). <i>Q: Why start slow then grow linearly?</i> Probe available bandwidth without immediately flooding the network.</div>
+
+<div class="mini-card"><b>TCP States</b> — LISTEN, SYN_SENT, SYN_RCVD, ESTABLISHED, FIN_WAIT_1/2, CLOSE_WAIT, TIME_WAIT, CLOSED. <i>Q: Why can a server have many sockets stuck in TIME_WAIT?</i> Each closed connection waits there briefly to catch stray packets — high churn (many short connections) can exhaust ports.</div>
+
+<div class="mini-card"><b>Anycast</b> — Multiple servers share the same IP address; routing delivers the request to the topologically nearest one (used by DNS root servers, CDNs). <i>Q: Anycast vs Load Balancer?</i> Anycast works at the routing layer across locations; a load balancer distributes within one location.</div>
+
+<div class="mini-card"><b>IPv6 Extension Headers</b> — Optional headers chained after the main IPv6 header (e.g. for fragmentation, routing, security) instead of bloating a single fixed header like IPv4's options field.</div>
+
+<div class="mini-card"><b>Advanced Routing (OSPF/BGP internals)</b> — OSPF uses Dijkstra's shortest-path-first on a link-state database; BGP is a path-vector protocol between autonomous systems, chooses routes by policy, not just shortest path.</div>
+
+<div class="mini-card"><b>Advanced TLS internals</b> — TLS 1.3 cuts handshake to 1-RTT (vs 2-RTT in 1.2), removes weak ciphers, supports 0-RTT resumption for repeat connections (with replay-attack caveats).</div>
+
+<div class="mini-card"><b>QUIC internals</b> — Combines transport + TLS 1.3 handshake into one round trip, multiplexes independent streams to avoid TCP head-of-line blocking, supports connection migration (survives client IP change, e.g. Wi-Fi→cellular) via connection IDs.</div>
+
+<div class="mini-card"><b>Advanced Network Security</b> — MITM attacks, ARP spoofing, DNS spoofing/cache poisoning, SYN flood DoS, TLS downgrade attacks — know the one-line definition and the corresponding defense (cert pinning, DNSSEC, SYN cookies).</div>
+
+</div>
+</section>
+<section id="top30">
+<div class="section-head"><span class="badge p1">🔥 TOP 30 MUST-KNOW CN QUESTIONS</span><h2>12. Top 30 Must-Know</h2></div>
+<div class="grid single"><div class="card c1"><ul class="qa-list">
+<li><b>1. What is the OSI model and why do we need it?</b><span class="a">7-layer reference model splitting networking into independent responsibilities so each layer can evolve independently.</span></li>
+<li><b>2. What's the difference between TCP and UDP?</b><span class="a">TCP is connection-oriented and reliable; UDP is connectionless and best-effort, used where speed matters more than guarantees.</span></li>
+<li><b>3. Explain the TCP 3-way handshake.</b><span class="a">SYN → SYN-ACK → ACK; both sides confirm they can send and receive before data flows.</span></li>
+<li><b>4. What happens when you type google.com in a browser?</b><span class="a">DNS lookup → TCP handshake → TLS handshake → HTTP request/response → browser renders the page.</span></li>
+<li><b>5. What is DNS and why is it needed?</b><span class="a">Translates domain names to IP addresses; humans use names, routers route on numeric IPs.</span></li>
+<li><b>6. Difference between HTTP and HTTPS?</b><span class="a">HTTPS is HTTP over TLS — adds encryption, integrity, and server authentication; runs on port 443 vs 80.</span></li>
+<li><b>7. What is a MAC address vs an IP address?</b><span class="a">MAC is a fixed physical Layer-2 address for local delivery; IP is a logical, routable Layer-3 address.</span></li>
+<li><b>8. What is ARP?</b><span class="a">Resolves a known IP to its MAC address on the local network via broadcast request/unicast reply.</span></li>
+<li><b>9. What is NAT and why is it needed?</b><span class="a">Translates private IPs to a shared public IP; solves IPv4 address scarcity.</span></li>
+<li><b>10. Difference between a switch and a router?</b><span class="a">Switch forwards by MAC within a LAN (Layer 2); router forwards by IP between networks (Layer 3).</span></li>
+<li><b>11. What is a socket?</b><span class="a">The (IP, port, protocol) tuple uniquely identifying one endpoint of a network connection.</span></li>
+<li><b>12. What are the TCP flow and congestion control mechanisms?</b><span class="a">Flow control protects the receiver (advertised window); congestion control protects the network (congestion window, slow start).</span></li>
+<li><b>13. What is the sliding window in TCP?</b><span class="a">Lets multiple unACKed segments be "in flight" at once, bounded by min(receiver window, congestion window), improving throughput.</span></li>
+<li><b>14. Explain the DNS lookup process end to end.</b><span class="a">Browser/OS cache → recursive resolver → root → TLD → authoritative server → IP returned and cached.</span></li>
+<li><b>15. What is the difference between authentication and authorization?</b><span class="a">Authentication verifies identity (who you are); authorization checks permissions (what you can do).</span></li>
+<li><b>16. Why is HTTP stateless, and how do we maintain state?</b><span class="a">Each HTTP request is independent by design; state is added via cookies, sessions, or tokens.</span></li>
+<li><b>17. What is TLS and why is it needed over HTTP?</b><span class="a">Encrypts and authenticates the connection so data can't be read or tampered with in transit.</span></li>
+<li><b>18. Symmetric vs asymmetric encryption — where is each used in HTTPS?</b><span class="a">Asymmetric negotiates a shared secret safely; symmetric then encrypts the bulk data (faster).</span></li>
+<li><b>19. What is a subnet mask / CIDR used for?</b><span class="a">Splits an IP address into network and host portions to define subnet boundaries.</span></li>
+<li><b>20. What's the difference between public and private IP addresses?</b><span class="a">Public IPs are globally routable; private IPs are only valid within a local network and need NAT to reach the internet.</span></li>
+<li><b>21. What is DHCP and what does it do?</b><span class="a">Automatically assigns IP address, gateway, and DNS config to a device joining a network (via Discover-Offer-Request-Ack).</span></li>
+<li><b>22. What is a collision domain vs broadcast domain?</b><span class="a">Collision domain = devices that could collide sending simultaneously; broadcast domain = devices that receive each other's broadcasts. Switches limit collision domains per port; routers limit broadcast domains.</span></li>
+<li><b>23. What are HTTP status code categories?</b><span class="a">1xx informational, 2xx success, 3xx redirection, 4xx client error, 5xx server error.</span></li>
+<li><b>24. Difference between 401 and 403?</b><span class="a">401 = not authenticated; 403 = authenticated but not authorized.</span></li>
+<li><b>25. What is a default gateway?</b><span class="a">The router a host sends traffic to when the destination is outside its own subnet.</span></li>
+<li><b>26. How does TCP handle packet loss?</b><span class="a">Via retransmission on timeout or fast retransmit after 3 duplicate ACKs.</span></li>
+<li><b>27. What is the difference between bandwidth and latency?</b><span class="a">Bandwidth is capacity (bits/sec); latency is delay (time for one bit to arrive) — high bandwidth doesn't mean low latency.</span></li>
+<li><b>28. What is a reverse proxy used for?</b><span class="a">Sits in front of servers to load balance, cache, terminate TLS, and hide backend server identity.</span></li>
+<li><b>29. How does TCP connection termination work?</b><span class="a">4-way FIN/ACK exchange — each side independently closes its own sending direction.</span></li>
+<li><b>30. What tools would you use to debug "website not loading"?</b><span class="a">ping → nslookup/dig → curl → traceroute, narrowing down from connectivity to DNS to app layer to routing.</span></li>
+</ul></div></div>
+</section>
+
+<section id="imp30">
+<div class="section-head"><span class="badge p2">⭐ 30 IMPORTANT CN QUESTIONS</span><h2>13. 30 Important Questions</h2></div>
+<div class="grid single"><div class="card c2"><ul class="qa-list">
+<li><b>1. What is a VLAN and why use one?</b><span class="a">A logically separate broadcast domain on a shared switch, used for segmentation/security without extra hardware.</span></li>
+<li><b>2. What is CSMA/CD vs CSMA/CA?</b><span class="a">CD detects collisions (wired Ethernet); CA avoids them proactively (Wi-Fi, since collisions can't be reliably sensed over radio).</span></li>
+<li><b>3. What is CRC used for?</b><span class="a">Detecting frame corruption in transit using a checksum recomputed by the receiver.</span></li>
+<li><b>4. What is IP fragmentation?</b><span class="a">Splitting a packet larger than a link's MTU into smaller pieces so it can be transmitted.</span></li>
+<li><b>5. What is TTL and why does it exist?</b><span class="a">A hop-count field decremented per router hop; prevents packets from looping forever.</span></li>
+<li><b>6. What is the difference between distance-vector and link-state routing?</b><span class="a">Distance-vector shares routing tables with neighbors; link-state shares full topology and computes shortest paths itself.</span></li>
+<li><b>7. What is BGP used for?</b><span class="a">Routing between different autonomous systems/ISPs across the internet, chosen by policy not just shortest path.</span></li>
+<li><b>8. What's the difference between a forward proxy and reverse proxy?</b><span class="a">Forward proxy hides the client from the server; reverse proxy hides the server from the client.</span></li>
+<li><b>9. What does a firewall do?</b><span class="a">Filters traffic by rules (IP/port/protocol/state); can be stateless or stateful.</span></li>
+<li><b>10. How does a VPN work at a high level?</b><span class="a">Wraps traffic in an encrypted tunnel over an untrusted network so it appears to originate from a private network.</span></li>
+<li><b>11. What is a WebSocket and how does it differ from HTTP polling?</b><span class="a">A persistent full-duplex connection (upgraded from HTTP) allowing real-time push, vs polling which repeatedly opens new HTTP requests.</span></li>
+<li><b>12. What makes an API RESTful?</b><span class="a">Stateless requests, resources identified by URLs, standard HTTP methods used semantically.</span></li>
+<li><b>13. What are HttpOnly and Secure cookie flags for?</b><span class="a">HttpOnly blocks JS access (mitigates XSS theft); Secure ensures the cookie is only sent over HTTPS.</span></li>
+<li><b>14. What is the purpose of ETag/Last-Modified headers?</b><span class="a">Enable conditional requests so the server can return 304 Not Modified instead of resending unchanged content.</span></li>
+<li><b>15. Why is HTTP/2 faster than HTTP/1.1?</b><span class="a">Multiplexes many requests over one TCP connection with header compression, avoiding per-request connection overhead.</span></li>
+<li><b>16. Why did HTTP/3 move to UDP (QUIC)?</b><span class="a">To avoid TCP's head-of-line blocking — one lost packet in QUIC only stalls its own stream, not all streams.</span></li>
+<li><b>17. What is DNS over HTTPS for?</b><span class="a">Encrypts DNS queries so ISPs/attackers can't see or tamper with lookups.</span></li>
+<li><b>18. What port does SSH use and what problem does it solve?</b><span class="a">Port 22; provides encrypted remote login/command execution, replacing insecure Telnet.</span></li>
+<li><b>19. What is SMTP used for?</b><span class="a">Sending email between mail servers (receiving uses IMAP/POP3 instead).</span></li>
+<li><b>20. Why is FTP considered insecure?</b><span class="a">Transmits credentials and data in plaintext by default; SFTP/FTPS or HTTPS are preferred.</span></li>
+<li><b>21. What is the purpose of a load balancer?</b><span class="a">Distributes incoming traffic across multiple backend servers for scalability and availability.</span></li>
+<li><b>22. What is the difference between Layer 4 and Layer 7 load balancing?</b><span class="a">L4 balances based on IP/port (TCP/UDP); L7 balances based on application data like HTTP headers/URL paths.</span></li>
+<li><b>23. What is a CDN and why does it reduce latency?</b><span class="a">A distributed network of edge servers caching content closer to users, reducing round-trip distance.</span></li>
+<li><b>24. What is the difference between anycast and unicast (brief)?</b><span class="a">Anycast: one address, multiple servers, nearest one answers. Unicast: one address, one destination.</span></li>
+<li><b>25. What is a MTU and why does it matter?</b><span class="a">Maximum Transmission Unit — largest frame size a link supports; exceeding it triggers fragmentation or drops.</span></li>
+<li><b>26. What is the difference between IPv4 NAT and IPv6's approach?</b><span class="a">IPv4 needs NAT due to address scarcity; IPv6 has enough addresses that every device can have a public one, so NAT is largely unnecessary.</span></li>
+<li><b>27. What is a routing loop and how is it prevented?</b><span class="a">Packets circulating endlessly between routers; prevented mainly via TTL and loop-avoidance in routing protocols.</span></li>
+<li><b>28. What's the role of a session in web apps?</b><span class="a">Server-side storage of user state keyed by a session ID (usually stored in a cookie) since HTTP itself is stateless.</span></li>
+<li><b>29. What is a man-in-the-middle attack and how does TLS prevent it?</b><span class="a">An attacker intercepts/alters traffic between two parties; TLS certificates authenticate the server, preventing silent impersonation.</span></li>
+<li><b>30. What's the difference between DNS A and CNAME records?</b><span class="a">A maps a name directly to an IPv4 address; CNAME maps a name to another domain name (an alias).</span></li>
+</ul></div></div>
+</section>
+
+<section id="adv20">
+<div class="section-head"><span class="badge p3">⚡ 20 ADVANCED / TRICKY QUESTIONS</span><h2>14. 20 Advanced / Tricky</h2></div>
+<div class="grid single"><div class="card c3"><ul class="qa-list">
+<li><b>1. Why does TCP slow start grow exponentially at first?</b><span class="a">To quickly discover available bandwidth without a slow linear ramp-up wasting capacity.</span></li>
+<li><b>2. What triggers fast retransmit vs a timeout retransmit?</b><span class="a">3 duplicate ACKs trigger fast retransmit immediately; no ACK at all before RTO triggers a timeout-based retransmit.</span></li>
+<li><b>3. Why can a server run out of ports under heavy short-lived connection churn?</b><span class="a">Each closed TCP connection lingers in TIME_WAIT, and with a finite ephemeral port range, rapid churn can exhaust it.</span></li>
+<li><b>4. How does QUIC survive a client's IP changing (Wi-Fi to cellular)?</b><span class="a">Connections are identified by a connection ID, not the IP/port tuple, so the session persists across network changes.</span></li>
+<li><b>5. Why is TLS 1.3 faster than TLS 1.2?</b><span class="a">Reduces the handshake to 1 round trip (vs 2) and drops legacy weak cipher negotiation.</span></li>
+<li><b>6. What is a SYN flood and how do SYN cookies help?</b><span class="a">Attacker sends many SYNs without completing the handshake to exhaust the half-open connection table; SYN cookies avoid storing state until the ACK arrives.</span></li>
+<li><b>7. What is ARP spoofing?</b><span class="a">Attacker sends forged ARP replies to associate their MAC with another host's IP, redirecting/intercepting traffic (MITM on a LAN).</span></li>
+<li><b>8. What is DNS cache poisoning?</b><span class="a">Injecting false DNS responses into a resolver's cache so it returns an attacker-controlled IP for a legitimate domain.</span></li>
+<li><b>9. Why does BGP choose routes by policy rather than shortest path?</b><span class="a">Because inter-AS routing involves business/peering agreements, not just topology — an AS may prefer a longer but cheaper/contracted path.</span></li>
+<li><b>10. What is the difference between OSPF areas and a single flat OSPF network?</b><span class="a">Areas limit the scope of link-state flooding/recalculation, improving scalability for large networks.</span></li>
+<li><b>11. Why doesn't IPv6 use broadcast?</b><span class="a">It relies on multicast/anycast instead, which is more efficient and targeted than flooding every host.</span></li>
+<li><b>12. What is 0-RTT in TLS 1.3 and what's its risk?</b><span class="a">Lets a returning client send data on the very first flight using a previous session's keys; risk is replay attacks since there's no fresh handshake to prevent resubmission.</span></li>
+<li><b>13. Why is UDP preferred as QUIC's base instead of raw new transport design?</b><span class="a">UDP is already universally supported at the OS/network level (unlike deploying a brand-new IP protocol), letting QUIC innovate at the application/user-space level.</span></li>
+<li><b>14. What causes TCP head-of-line blocking and how does HTTP/2 differ from HTTP/3 here?</b><span class="a">A single lost TCP segment blocks all multiplexed HTTP/2 streams on that connection since TCP guarantees strict ordering; HTTP/3's QUIC streams are independent, so loss only affects one stream.</span></li>
+<li><b>15. What's the difference between congestion avoidance's AIMD and slow start?</b><span class="a">Slow start grows cwnd exponentially until a threshold; congestion avoidance then grows linearly (Additive Increase) and halves on loss (Multiplicative Decrease).</span></li>
+<li><b>16. Why is anycast commonly used for DNS root servers?</b><span class="a">It lets the same IP be served from many global locations, improving resilience and reducing latency by routing to the nearest instance.</span></li>
+<li><b>17. What is a TLS downgrade attack?</b><span class="a">Forcing a connection to negotiate an older, weaker TLS version/cipher suite that's easier to break.</span></li>
+<li><b>18. Why does IPv6 not need a header checksum like IPv4?</b><span class="a">Relies on lower (link) and upper (transport) layer checksums instead, simplifying router processing per hop.</span></li>
+<li><b>19. What's the difference between stateful and stateless firewalls?</b><span class="a">Stateful tracks connection state (only allows return traffic for an established connection); stateless filters each packet independently by static rules.</span></li>
+<li><b>20. Why might increasing TCP window size not improve throughput on a high-latency link beyond a point?</b><span class="a">Throughput is bounded by window size / RTT (bandwidth-delay product) — once the window matches the BDP, further increases don't help unless RTT or loss changes.</span></li>
+</ul></div></div>
+</section>
+<section id="define20">
+<div class="section-head"><span class="badge p1">🔥</span><h2>15. Top 20 "Define This" Questions</h2></div>
+<div class="grid single"><div class="card c4"><ul class="qa-list">
+<li><b>1. Define a packet.</b><span class="a">A formatted unit of data with a header and payload, transmitted across a network.</span></li>
+<li><b>2. Define bandwidth.</b><span class="a">The maximum data-carrying capacity of a link, measured in bits per second.</span></li>
+<li><b>3. Define latency.</b><span class="a">The time taken for a bit of data to travel from source to destination.</span></li>
+<li><b>4. Define throughput.</b><span class="a">The actual amount of data successfully transferred per second, always ≤ bandwidth.</span></li>
+<li><b>5. Define a socket.</b><span class="a">The (IP address, port, protocol) tuple that uniquely identifies one endpoint of a network connection.</span></li>
+<li><b>6. Define TCP.</b><span class="a">A connection-oriented, reliable, ordered Transport-layer protocol providing guaranteed delivery.</span></li>
+<li><b>7. Define UDP.</b><span class="a">A connectionless, best-effort, lightweight Transport-layer protocol with no delivery guarantees.</span></li>
+<li><b>8. Define DNS.</b><span class="a">A distributed, hierarchical system that resolves domain names into IP addresses.</span></li>
+<li><b>9. Define NAT.</b><span class="a">A technique that translates private IP addresses to a shared public IP (and back) for internet access.</span></li>
+<li><b>10. Define a subnet mask.</b><span class="a">A value that splits an IP address into its network and host portions.</span></li>
+<li><b>11. Define a default gateway.</b><span class="a">The router a device sends traffic to when the destination is outside its own local subnet.</span></li>
+<li><b>12. Define ARP.</b><span class="a">A protocol that resolves a known IP address to its corresponding MAC address on the local network.</span></li>
+<li><b>13. Define a collision domain.</b><span class="a">A network segment where two devices transmitting simultaneously can cause a collision.</span></li>
+<li><b>14. Define a broadcast domain.</b><span class="a">A set of devices that all receive each other's broadcast traffic.</span></li>
+<li><b>15. Define TLS.</b><span class="a">A cryptographic protocol that provides encryption, integrity, and authentication for data in transit.</span></li>
+<li><b>16. Define a certificate.</b><span class="a">A CA-signed document binding a public key to an identity (e.g. a domain name).</span></li>
+<li><b>17. Define a reverse proxy.</b><span class="a">A server that sits in front of backend servers, forwarding client requests to them and returning the response.</span></li>
+<li><b>18. Define flow control.</b><span class="a">A mechanism preventing a sender from overwhelming the receiver's ability to process incoming data.</span></li>
+<li><b>19. Define congestion control.</b><span class="a">A mechanism preventing a sender from overwhelming the network's capacity, adjusting send rate based on perceived congestion.</span></li>
+<li><b>20. Define a routing table.</b><span class="a">A data structure on a router mapping destination networks to the next hop to reach them.</span></li>
+</ul></div></div>
+</section>
+
+<section id="xvsy20">
+<div class="section-head"><span class="badge p1">🔥</span><h2>16. Top 20 "X vs Y" Questions</h2></div>
+<div class="grid single"><div class="card c5"><ul class="qa-list">
+<li><b>1. TCP vs UDP?</b><span class="a">Reliable/connection-oriented vs unreliable/connectionless — see full table above.</span></li>
+<li><b>2. HTTP vs HTTPS?</b><span class="a">HTTPS adds TLS encryption and authentication on top of HTTP; port 443 vs 80.</span></li>
+<li><b>3. MAC vs IP address?</b><span class="a">MAC is a fixed physical Layer-2 address; IP is a logical, routable Layer-3 address.</span></li>
+<li><b>4. IPv4 vs IPv6?</b><span class="a">32-bit vs 128-bit address space; IPv6 removes the need for NAT and simplifies the header.</span></li>
+<li><b>5. Hub vs Switch?</b><span class="a">Hub broadcasts to all ports (Layer 1); switch forwards intelligently by MAC (Layer 2), one collision domain per port.</span></li>
+<li><b>6. Switch vs Router?</b><span class="a">Switch operates within one LAN using MAC addresses; router connects different networks using IP addresses.</span></li>
+<li><b>7. Flow control vs Congestion control?</b><span class="a">Flow control protects the receiver; congestion control protects the network.</span></li>
+<li><b>8. Public IP vs Private IP?</b><span class="a">Public is globally routable; private is only valid inside a local network and needs NAT to reach the internet.</span></li>
+<li><b>9. Symmetric vs Asymmetric encryption?</b><span class="a">Symmetric uses one shared key (fast); asymmetric uses a public/private key pair (solves key exchange, slower).</span></li>
+<li><b>10. ARP vs DNS?</b><span class="a">ARP resolves IP→MAC on the local network; DNS resolves domain name→IP globally.</span></li>
+<li><b>11. Authentication vs Authorization?</b><span class="a">Authentication verifies identity; authorization checks what that identity is allowed to do.</span></li>
+<li><b>12. Bandwidth vs Throughput?</b><span class="a">Bandwidth is theoretical max capacity; throughput is the actual achieved rate.</span></li>
+<li><b>13. Latency vs Throughput?</b><span class="a">Latency is delay per unit of data; throughput is volume of data delivered per second — independent metrics.</span></li>
+<li><b>14. Stateful vs Stateless?</b><span class="a">Stateful systems retain context between requests (sessions, stateful firewalls); stateless systems treat each request independently (raw HTTP).</span></li>
+<li><b>15. Forward proxy vs Reverse proxy?</b><span class="a">Forward proxy represents/hides clients; reverse proxy represents/hides servers.</span></li>
+<li><b>16. TCP handshake vs TCP termination?</b><span class="a">Handshake is a 3-way SYN/SYN-ACK/ACK setup; termination is a 4-way FIN/ACK teardown (each side closes independently).</span></li>
+<li><b>17. HTTP/1.1 vs HTTP/2 vs HTTP/3?</b><span class="a">1.1: one request at a time per connection. 2: multiplexed over TCP. 3: multiplexed over QUIC/UDP, avoiding TCP head-of-line blocking.</span></li>
+<li><b>18. Distance-vector vs Link-state routing?</b><span class="a">Distance-vector shares routing tables with neighbors; link-state shares full topology and computes paths independently.</span></li>
+<li><b>19. Unicast vs Multicast vs Broadcast?</b><span class="a">One-to-one, one-to-group, one-to-all respectively.</span></li>
+<li><b>20. Recursive resolver vs Authoritative server (DNS)?</b><span class="a">Recursive resolver does the full lookup on behalf of the client; authoritative server holds the actual answer for a specific domain.</span></li>
+</ul></div></div>
+</section>
+
+<section id="internal15">
+<div class="section-head"><span class="badge p1">🔥</span><h2>17. Top 15 "What Happens Internally?" Questions</h2></div>
+<div class="grid single"><div class="card c6"><ul class="qa-list">
+<li><b>1. What happens internally during a TCP handshake?</b><span class="a">SYN(seq=x) → SYN-ACK(seq=y, ack=x+1) → ACK(ack=y+1); both sides sync sequence numbers and confirm bidirectional reachability.</span></li>
+<li><b>2. What happens internally when a DNS query is made?</b><span class="a">Cache checks at browser/OS → recursive resolver queries root → TLD → authoritative server → answer cached and returned.</span></li>
+<li><b>3. What happens internally during a TLS handshake?</b><span class="a">ClientHello/ServerHello → certificate sent and verified → key exchange → symmetric session key derived → encrypted Finished messages exchanged.</span></li>
+<li><b>4. What happens internally when you type a URL and hit Enter?</b><span class="a">DNS resolution → TCP handshake → TLS handshake → HTTP request/response → browser renders.</span></li>
+<li><b>5. What happens internally during TCP connection termination?</b><span class="a">FIN → ACK → FIN → ACK, with the closing side entering TIME_WAIT afterward.</span></li>
+<li><b>6. What happens internally when a packet is lost in TCP?</b><span class="a">Either 3 duplicate ACKs trigger fast retransmit, or no ACK arrives before the retransmission timeout and the segment is resent.</span></li>
+<li><b>7. What happens internally during ARP resolution?</b><span class="a">Host broadcasts "who has this IP?", the owner replies with its MAC, and the mapping is cached.</span></li>
+<li><b>8. What happens internally during DHCP?</b><span class="a">Discover (broadcast) → Offer → Request → Ack (DORA), assigning IP/gateway/DNS to the client.</span></li>
+<li><b>9. What happens internally at each OSI layer when data is sent?</b><span class="a">Each layer encapsulates the data from above with its own header as it moves down the stack (Application→...→Physical).</span></li>
+<li><b>10. What happens internally when a router forwards a packet?</b><span class="a">It checks the destination IP against its routing table, decrements TTL, and forwards to the matching next hop.</span></li>
+<li><b>11. What happens internally during TCP slow start?</b><span class="a">Congestion window starts small and doubles roughly every RTT until a threshold or loss is hit, then switches to linear growth.</span></li>
+<li><b>12. What happens internally when a switch receives a frame for an unknown MAC?</b><span class="a">It floods the frame out all ports except the one it arrived on, then learns the MAC from any reply to update its table.</span></li>
+<li><b>13. What happens internally during NAT translation?</b><span class="a">The router rewrites the private source IP:port to its public IP:port, records the mapping in a NAT table, and reverses it for the response.</span></li>
+<li><b>14. What happens internally when a browser gets a 304 response?</b><span class="a">It skips downloading the body and reuses its locally cached copy of the resource.</span></li>
+<li><b>15. What happens internally during HTTP/2 multiplexing?</b><span class="a">Multiple request/response streams are broken into frames and interleaved over a single TCP connection, then reassembled at each end.</span></li>
+</ul></div></div>
+</section>
+
+<section id="scenario15">
+<div class="section-head"><span class="badge p1">🔥</span><h2>18. Top 15 Scenario Questions</h2></div>
+<div class="grid single"><div class="card c1"><ul class="qa-list">
+<li><b>1. "Ping works but the website doesn't load" — how do you debug?</b><span class="a">ICMP success only proves Layer-3 reachability; check TCP/443 with curl or telnet, since a firewall can block HTTP while allowing ping.</span></li>
+<li><b>2. "One site is down but all others work" — what's likely?</b><span class="a">Likely DNS or that specific server's issue, not your local network — check nslookup for that domain and curl its status code.</span></li>
+<li><b>3. "High bandwidth connection but the app still feels slow" — why?</b><span class="a">Bandwidth ≠ latency; check RTT/traceroute — a high-bandwidth but high-latency (e.g. satellite) link still feels slow.</span></li>
+<li><b>4. "You updated a DNS record but users still see the old server" — why?</b><span class="a">Cached DNS entries at resolvers/clients haven't expired yet (TTL not elapsed) — DNS propagation delay.</span></li>
+<li><b>5. "A server can't accept new connections though it's clearly up" — what would you check?</b><span class="a">Check if it's out of ephemeral ports/file descriptors, or the backlog queue is full — inspect with ss/netstat for connection states like TIME_WAIT buildup.</span></li>
+<li><b>6. "Users behind the same office network can't reach each other by hostname but can by IP" — why?</b><span class="a">Likely a local DNS/hosts resolution issue, not a routing issue — IP connectivity works, name resolution doesn't.</span></li>
+<li><b>7. "API calls intermittently time out under load" — where do you look first?</b><span class="a">Check for connection pool exhaustion, backend queueing, or packet loss/congestion — traceroute plus server-side connection metrics.</span></li>
+<li><b>8. "Browser shows a certificate warning" — what are the possible causes?</b><span class="a">Expired/self-signed cert, hostname mismatch, or an untrusted CA — never bypass this in production, it may indicate a MITM.</span></li>
+<li><b>9. "Two devices on the same subnet can't reach the internet, but can reach each other" — why?</b><span class="a">Default gateway misconfiguration or the gateway/router itself being down — local Layer-2 connectivity works, Layer-3 routing out doesn't.</span></li>
+<li><b>10. "A file download is corrupted only occasionally over an unreliable link" — TCP or UDP being used, and what does that imply?</b><span class="a">If TCP, corruption shouldn't happen (it guarantees integrity via checksums+retransmit) — this points to app-level bugs; if it's actually UDP-based, that's expected behavior without app-level integrity checks.</span></li>
+<li><b>11. "You add more servers behind a load balancer but latency doesn't improve" — why might that be?</b><span class="a">The bottleneck may not be compute capacity — could be a shared DB, DNS resolution, or network path latency unaffected by adding servers.</span></li>
+<li><b>12. "A mobile user's video call drops when switching from Wi-Fi to cellular" — how would QUIC/HTTP-3 help here?</b><span class="a">QUIC identifies connections by connection ID rather than IP/port, so it can survive a network change without dropping the session.</span></li>
+<li><b>13. "curl works from the server itself but not from outside" — what do you check?</b><span class="a">Firewall/security group rules, NAT/port-forwarding config, and whether the service is bound to localhost only vs 0.0.0.0.</span></li>
+<li><b>14. "Two services on the same host both need port 443" — how do you resolve it?</b><span class="a">Use a reverse proxy in front to route by hostname/path, since only one process can bind a given port at a time.</span></li>
+<li><b>15. "Requests succeed but are very slow only on the first request of the day" — why?</b><span class="a">Likely a cold connection — DNS cache expired and/or TCP+TLS handshake had to happen fresh; subsequent requests reuse the warm connection.</span></li>
+</ul></div></div>
+</section>
+<section id="comparisons">
+<div class="section-head"><span class="badge p2">📊</span><h2>19. Mandatory Comparison Tables</h2></div>
+<div class="grid wide">
+
+<div class="card c2"><h3 style="font-size:18px;">TCP vs UDP</h3>
+<table><tr><th></th><th>TCP</th><th>UDP</th></tr>
+<tr><td>Connection</td><td>Connection-oriented</td><td>Connectionless</td></tr>
+<tr><td>Reliability</td><td>Guaranteed</td><td>Best-effort</td></tr>
+<tr><td>Speed</td><td>Slower</td><td>Faster</td></tr>
+<tr><td>Use case</td><td>File transfer, web, email</td><td>Video calls, DNS, gaming</td></tr></table></div>
+
+<div class="card c3"><h3 style="font-size:18px;">HTTP vs HTTPS</h3>
+<table><tr><th></th><th>HTTP</th><th>HTTPS</th></tr>
+<tr><td>Port</td><td>80</td><td>443</td></tr>
+<tr><td>Encryption</td><td>No</td><td>Yes (TLS)</td></tr>
+<tr><td>Auth</td><td>No</td><td>Yes (certificates)</td></tr></table></div>
+
+<div class="card c4"><h3 style="font-size:18px;">HTTP/1.1 vs HTTP/2 vs HTTP/3</h3>
+<table><tr><th></th><th>1.1</th><th>2</th><th>3</th></tr>
+<tr><td>Transport</td><td>TCP</td><td>TCP</td><td>QUIC/UDP</td></tr>
+<tr><td>Multiplexing</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Head-of-line block</td><td>Yes</td><td>At TCP level</td><td>No</td></tr></table></div>
+
+<div class="card c5"><h3 style="font-size:18px;">MAC vs IP</h3>
+<table><tr><th></th><th>MAC</th><th>IP</th></tr>
+<tr><td>Layer</td><td>2</td><td>3</td></tr>
+<tr><td>Scope</td><td>Local network</td><td>Global/routable</td></tr>
+<tr><td>Assigned by</td><td>Manufacturer (fixed)</td><td>Network/DHCP (changeable)</td></tr></table></div>
+
+<div class="card c6"><h3 style="font-size:18px;">IPv4 vs IPv6</h3>
+<table><tr><th></th><th>IPv4</th><th>IPv6</th></tr>
+<tr><td>Bits</td><td>32</td><td>128</td></tr>
+<tr><td>NAT needed</td><td>Usually</td><td>No</td></tr></table></div>
+
+<div class="card c1"><h3 style="font-size:18px;">Hub vs Switch</h3>
+<table><tr><th></th><th>Hub</th><th>Switch</th></tr>
+<tr><td>Layer</td><td>1</td><td>2</td></tr>
+<tr><td>Forwarding</td><td>Broadcasts all</td><td>By MAC table</td></tr></table></div>
+
+<div class="card c2"><h3 style="font-size:18px;">Switch vs Router</h3>
+<table><tr><th></th><th>Switch</th><th>Router</th></tr>
+<tr><td>Layer</td><td>2</td><td>3</td></tr>
+<tr><td>Connects</td><td>Same LAN</td><td>Different networks</td></tr></table></div>
+
+<div class="card c3"><h3 style="font-size:18px;">Flow vs Congestion Control</h3>
+<table><tr><th></th><th>Flow control</th><th>Congestion control</th></tr>
+<tr><td>Protects</td><td>Receiver</td><td>Network</td></tr>
+<tr><td>Driven by</td><td>Receiver window</td><td>Sender's congestion window</td></tr></table></div>
+
+<div class="card c4"><h3 style="font-size:18px;">Public IP vs Private IP</h3>
+<table><tr><th></th><th>Public</th><th>Private</th></tr>
+<tr><td>Routable on internet</td><td>Yes</td><td>No</td></tr>
+<tr><td>Needs NAT</td><td>No</td><td>Yes (for internet access)</td></tr></table></div>
+
+<div class="card c5"><h3 style="font-size:18px;">Symmetric vs Asymmetric Encryption</h3>
+<table><tr><th></th><th>Symmetric</th><th>Asymmetric</th></tr>
+<tr><td>Keys</td><td>One shared key</td><td>Public/private pair</td></tr>
+<tr><td>Speed</td><td>Fast</td><td>Slow</td></tr></table></div>
+
+<div class="card c6"><h3 style="font-size:18px;">ARP vs DNS</h3>
+<table><tr><th></th><th>ARP</th><th>DNS</th></tr>
+<tr><td>Resolves</td><td>IP → MAC</td><td>Domain name → IP</td></tr>
+<tr><td>Scope</td><td>Local network only</td><td>Global</td></tr></table></div>
+
+<div class="card c1"><h3 style="font-size:18px;">Authentication vs Authorization</h3>
+<table><tr><th></th><th>Authentication</th><th>Authorization</th></tr>
+<tr><td>Answers</td><td>Who are you?</td><td>What can you do?</td></tr></table></div>
+
+<div class="card c2"><h3 style="font-size:18px;">Bandwidth vs Throughput</h3>
+<table><tr><th></th><th>Bandwidth</th><th>Throughput</th></tr>
+<tr><td>Nature</td><td>Theoretical max capacity</td><td>Actual achieved rate</td></tr></table></div>
+
+<div class="card c3"><h3 style="font-size:18px;">Latency vs Throughput</h3>
+<table><tr><th></th><th>Latency</th><th>Throughput</th></tr>
+<tr><td>Measures</td><td>Delay</td><td>Volume/sec</td></tr></table></div>
+
+<div class="card c4"><h3 style="font-size:18px;">Stateful vs Stateless</h3>
+<table><tr><th></th><th>Stateful</th><th>Stateless</th></tr>
+<tr><td>Retains context</td><td>Yes</td><td>No — each request independent</td></tr></table></div>
+
+</div>
+</section>
+<section id="last15">
+<div class="section-head"><span class="badge p1">⏱️ LAST 15-MINUTE CN REVISION</span><h2>20. Final Revision</h2></div>
+<div class="grid single">
+<div class="card c6">
+<div class="blk"><span class="blk-label">Definitions to say out loud once</span>
+<ul class="tight">
+<li>TCP = reliable, connection-oriented. UDP = fast, connectionless.</li>
+<li>MAC = physical/local. IP = logical/routable.</li>
+<li>DNS = name → IP. ARP = IP → MAC (local only).</li>
+<li>Flow control = protect receiver. Congestion control = protect network.</li>
+<li>401 = not authenticated. 403 = not authorized.</li>
+<li>HTTP is stateless — cookies/sessions/tokens add state.</li>
+</ul></div>
+<div class="blk"><span class="blk-label">Flows to be able to draw</span>
+<div class="flow">TCP handshake:     SYN → SYN-ACK → ACK
+TCP termination:   FIN → ACK → FIN → ACK
+DNS lookup:        Cache → Resolver → Root → TLD → Authoritative
+TLS handshake:     ClientHello → ServerHello+Cert → Key exchange → Encrypted session
+google.com flow:   DNS → TCP → TLS → HTTP req → Server → HTTP res → Render</div></div>
+<div class="blk"><span class="blk-label">Comparisons to have ready</span>
+<ul class="tight"><li>TCP vs UDP · HTTP vs HTTPS · MAC vs IP · IPv4 vs IPv6 · Switch vs Router · Flow vs Congestion control</li></ul></div>
+<div class="blk"><span class="blk-label">Commands to name confidently</span>
+<ul class="tight"><li><span class="mono">ping</span> (reachability) · <span class="mono">traceroute</span> (path) · <span class="mono">nslookup/dig</span> (DNS) · <span class="mono">curl</span> (HTTP) · <span class="mono">ss/netstat</span> (sockets)</li></ul></div>
+</div>
+</div>
+</section>
+
+<section id="traps">
+<div class="section-head"><span class="badge p2">⚠️ COMMON INTERVIEW TRAPS</span><h2>21. Traps to Avoid</h2></div>
+<div class="grid wide">
+<div class="trap-box">Saying "ping works so the network is fine" — ping is ICMP only, doesn't prove TCP/app-layer connectivity.</div>
+<div class="trap-box">Mixing up 401 (not authenticated) and 403 (not authorized).</div>
+<div class="trap-box">Saying "TCP is always better than UDP" — it depends on the use case; UDP is the right choice for real-time media.</div>
+<div class="trap-box">Forgetting that ARP is local-only — you never ARP for a remote/internet IP, only for your gateway.</div>
+<div class="trap-box">Confusing bandwidth (capacity) with speed/latency (delay) — high bandwidth ≠ fast-feeling app.</div>
+<div class="trap-box">Saying HTTPS "replaces" TCP — it's HTTP + TLS running on top of TCP, not a replacement transport.</div>
+<div class="trap-box">Forgetting DNS can be UDP <i>or</i> TCP (TCP for large responses/zone transfers).</div>
+<div class="trap-box">Saying a switch "routes" — switches forward by MAC, they don't route by IP.</div>
+</div>
+</section>
+
+<section id="takeaways">
+<div class="section-head"><span class="badge p2">✅ KEY TAKEAWAYS</span><h2>22. Key Takeaways</h2></div>
+<div class="grid single"><div class="card c1">
+<ul class="tight">
+<li>Every protocol exists to solve a specific problem — always be ready to say <i>why</i>, not just <i>what</i>.</li>
+<li>Structure every answer as: definition → why it's needed → how it works internally.</li>
+<li>For any "what happens when…" question, answer as a numbered flow, not prose.</li>
+<li>Interviewers love layer-by-layer reasoning — anchor answers to OSI layers when relevant.</li>
+<li>Always mention the trade-off in a comparison (speed vs reliability, security vs overhead).</li>
+<li>Practical troubleshooting flow > memorized facts: narrow down layer by layer (physical → app).</li>
+</ul>
+</div></div>
+</section>
+
+<section id="angles">
+<div class="section-head"><span class="badge p2">🎯 COMMON INTERVIEW ANGLES</span><h2>23. Common Interview Angles</h2></div>
+<div class="grid wide">
+<div class="mini-card"><b>The classic opener</b> — "What happens when you type a URL in the browser?" Almost always asked in some form.</div>
+<div class="mini-card"><b>Reliability trade-offs</b> — "Why would you choose UDP over TCP here?" for a given scenario (gaming, streaming, DNS).</div>
+<div class="mini-card"><b>Security reasoning</b> — "How does HTTPS actually secure a connection?" tests TLS + encryption understanding.</div>
+<div class="mini-card"><b>Debugging mindset</b> — "Site is down, walk me through how you'd debug it" tests structured, layered troubleshooting.</div>
+<div class="mini-card"><b>Systems-design crossover</b> — "How would you scale this API?" often pulls in load balancers, CDNs, reverse proxies.</div>
+<div class="mini-card"><b>Precision checks</b> — quick-fire "define X in one line" to test if you actually understand or just memorized keywords.</div>
+</div>
+</section>
+
+<div class="grid single" style="margin-top:40px;">
+<div class="card c4" style="text-align:center; border-left:none; border:2px solid var(--p1);">
+<h3 style="font-size:26px;">REMEMBER: DNS → TCP → TLS → HTTP → Response → Render</h3>
+</div>
+</div>
+
+</main>
+</div>
+
+<footer>Built for CN interview revision — D. E. Shaw SDE prep · good luck</footer>
+
+<script>
+const searchInput = document.getElementById('search');
+const allCards = document.querySelectorAll('main .card, main .mini-card');
+const allSections = document.querySelectorAll('main > section');
+
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim().toLowerCase();
+
+  // clear old marks
+  document.querySelectorAll('main mark').forEach(m => {
+    m.replaceWith(document.createTextNode(m.textContent));
+  });
+
+  if(!q){
+    allCards.forEach(c => c.classList.remove('hidden'));
+    allSections.forEach(s => s.classList.remove('hidden'));
+    return;
+  }
+
+  allSections.forEach(section => {
+    let anyVisible = false;
+    section.querySelectorAll(':scope .card, :scope .mini-card').forEach(card => {
+      const text = card.textContent.toLowerCase();
+      if(text.includes(q)){
+        card.classList.remove('hidden');
+        anyVisible = true;
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+    // sections without card/mini-card structure (like the final banner) always show
+    if(section.querySelectorAll(':scope .card, :scope .mini-card').length === 0){
+      section.classList.remove('hidden');
+    } else {
+      section.classList.toggle('hidden', !anyVisible);
+    }
+  });
+});
+</script>
+</body>
+</html>
